@@ -103,9 +103,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     }
 
     return (
-      <div className="flex h-screen w-full overflow-hidden">
+      <div className="flex h-dvh w-full overflow-hidden">
         <SidebarNavbar />
-        <main className="flex-1 overflow-y-auto bg-[#f6f6f8] text-slate-900">
+        <main className="flex-1 overflow-y-auto overscroll-contain bg-[#f6f6f8] text-slate-900 pb-[env(safe-area-inset-bottom,0px)] max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden">
           {children}
         </main>
       </div>

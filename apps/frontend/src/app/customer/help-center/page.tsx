@@ -44,18 +44,11 @@ const articles = [
 export default function HelpPage() {
   return (
       <main className="flex-1 overflow-y-auto">
-        
-        {/* Mobile Header */}
-        <div className="md:hidden flex items-center justify-between p-4 bg-white border-b border-slate-100 sticky top-0">
-          <h1 className="text-lg font-semibold">Samadhan</h1>
-          <span className="material-symbols-outlined">menu</span>
-        </div>
-
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+        <div className="max-w-5xl mx-auto px-3 pt-4 pb-10 sm:px-6 lg:px-8 md:py-16">
 
           {/* Search */}
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-semibold mb-8">
+          <div className="text-left sm:text-center mb-8 sm:mb-12">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold mb-5 sm:mb-8 pr-14 md:pr-0">
               How can we help you today?
             </h2>
 
@@ -69,17 +62,17 @@ export default function HelpPage() {
               <input
                 type="text"
                 placeholder="Search for router setup, speed tests..."
-                className="w-full h-14 md:h-16 pl-14 pr-4 rounded-full shadow-[0_20px_40px_-10px_rgba(0,0,0,0.08)] focus:ring-2 focus:ring-[#2513ec] outline-none"
+                className="w-full h-12 sm:h-14 md:h-16 pl-14 pr-4 rounded-full bg-white shadow-[0_20px_40px_-10px_rgba(0,0,0,0.08)] focus:ring-2 focus:ring-[#2513ec] outline-none"
               />
             </div>
           </div>
 
           {/* Pills */}
-          <div className="flex overflow-x-auto gap-3 mb-10 pb-2">
+          <div className="flex overflow-x-auto no-scrollbar gap-2.5 sm:gap-3 mb-7 sm:mb-10 pb-1">
             {["All Topics", "Wi-Fi & Connection", "Billing & Payments", "Hardware Setup", "Outages"].map((item, i) => (
               <button
                 key={item}
-                className={`whitespace-nowrap px-5 py-2.5 rounded-full text-sm font-medium ${
+                className={`whitespace-nowrap px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-sm font-medium ${
                   i === 0
                     ? "bg-[#2513ec] text-white"
                     : "bg-white border border-slate-100 hover:bg-indigo-50 hover:text-[#2513ec]"
@@ -91,9 +84,9 @@ export default function HelpPage() {
           </div>
 
           {/* Grid (NOT masonry — see note below) */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {articles.map((a) => (
-              <div key={a.title} className="bg-white rounded-2xl p-6 border border-slate-50 shadow-sm hover:-translate-y-1 hover:shadow-lg transition">
+              <div key={a.title} className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-50 shadow-sm sm:hover:-translate-y-1 sm:hover:shadow-lg transition">
                 <div className="flex justify-between mb-4">
                   <div className="w-10 h-10 flex items-center justify-center rounded-full bg-indigo-50 text-[#2513ec]">
                     <span className="material-symbols-outlined">{a.icon}</span>

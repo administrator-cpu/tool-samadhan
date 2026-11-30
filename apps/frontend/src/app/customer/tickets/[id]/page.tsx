@@ -325,7 +325,7 @@ export default function TicketDetailPage() {
 
   if (error || !ticket) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#faf9fa] p-6 text-center">
+      <div className="min-h-full flex flex-col items-center justify-center bg-[#faf9fa] p-6 text-center">
         <h1 className="text-2xl font-bold text-slate-800 mb-4">{error || "Ticket not found"}</h1>
         <Link href="/customer/tickets" className="text-primary font-medium hover:underline">
           Back to My Tickets
@@ -337,27 +337,27 @@ export default function TicketDetailPage() {
   const severityConfig = getSeverityConfig(ticket.subject);
 
   return (
-    <div className="h-screen flex flex-col bg-[#faf9fa] text-slate-900 overflow-hidden">
+    <div className="h-dvh flex flex-col bg-[#faf9fa] text-slate-900 overflow-hidden">
       {/* Header */}
-      <header className="flex items-center px-6 py-4 bg-white border-b border-gray-100 shadow-sm z-10">
+      <header className="flex flex-wrap items-center gap-2 px-3 py-3 pr-16 md:px-6 md:py-4 md:pr-6 bg-white border-b border-gray-100 shadow-sm z-10">
         <Link
           href="/customer/tickets"
-          className="mr-4 flex h-10 w-10 items-center justify-center rounded-full hover:bg-gray-100"
+          className="mr-1 sm:mr-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-gray-100 active:scale-95 transition-transform"
         >
           <span className="material-symbols-outlined">arrow_back</span>
         </Link>
 
-        <div>
-          <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-xl font-semibold break-words">{ticket.subject}</h1>
-            <span className={`px-2.5 py-0.5 rounded-md text-[12px] font-black uppercase tracking-widest border ${severityConfig.classes}`}>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <h1 className="text-base sm:text-xl font-semibold break-words leading-snug">{ticket.subject}</h1>
+            <span className={`shrink-0 px-2 py-0.5 rounded-md text-[11px] sm:text-[12px] font-black uppercase tracking-widest border ${severityConfig.classes}`}>
               {severityConfig.label}
             </span>
           </div>
-          <p className="text-sm font-medium text-slate-500"><span className="text-sm font-medium text-slate-500">{ticket.contact_phone ? "Opened by Operator" : ""}</span> ⋅ #{ticket.ticket_no} </p>
+          <p className="text-xs sm:text-sm font-medium text-slate-500 truncate"><span className="text-xs sm:text-sm font-medium text-slate-500">{ticket.contact_phone ? "Opened by Operator" : ""}</span> ⋅ #{ticket.ticket_no} </p>
         </div>
 
-        <div className="ml-auto flex items-center gap-6">
+        <div className="ml-auto flex items-center gap-2 sm:gap-4 shrink-0">
           <LanguageToggle />
           {ticket.status === "RESOLVED" && ticket.resolved_at && (() => {
             const resolvedAt = new Date(ticket.resolved_at);
@@ -368,7 +368,7 @@ export default function TicketDetailPage() {
               return (
                 <button
                   onClick={() => setIsReopenModalOpen(true)}
-                  className="flex items-center gap-2 px-3 py-2 bg-[#F5821F]/10 text-primary border border-primary/20 rounded-xl text-sm font-semibold active:scale-95 transition-transform hover:bg-[#F5821F]/20"
+                  className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 bg-[#F5821F]/10 text-primary border border-primary/20 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap active:scale-95 transition-transform hover:bg-[#F5821F]/20"
                 >
                   <span className="material-symbols-outlined text-sm">restart_alt</span>
                   Reopen Ticket
@@ -382,7 +382,50 @@ export default function TicketDetailPage() {
 
       {/* Layout */}
       <main className="flex flex-1 overflow-hidden max-w-[1400px] mx-auto w-full">
-        <section className="flex-1 flex flex-col relative px-5 overflow-y-auto pt-6">
+        <section className="flex-1 flex flex-col relative px-3 sm:px-5 overflow-y-auto overscroll-contain pt-4 sm:pt-6">
+          {/* Mobile Ticket Summary Strip (mirrors desktop right sidebar) */}
+          <div className="mb-4 rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-xs lg:hidden shrink-0">
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Status</p>
+                <div className="mt-1 flex items-center gap-1.5">
+                  <span className="relative flex h-2 w-2 shrink-0">
+                    {ticket.status !== "CLOSED" && (
+                      <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${statusConfig.pingClass}`} />
+                    )}
+                    <span className={`relative inline-flex rounded-full h-2 w-2 ${statusConfig.dotClass}`} />
+                  </span>
+                  <span className={`truncate font-bold uppercase ${statusConfig.textClass}`}>
+                    {ticket.status.replace(/_/g, " ")}
+                  </span>
+                </div>
+              </div>
+
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Agent</p>
+                <p className="mt-1 truncate font-semibold text-slate-800">
+                  {ticket.assigned_employee?.name || "Assigning..."}
+                </p>
+              </div>
+
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Created</p>
+                <p className="mt-0.5 truncate font-medium text-slate-700 tabular-nums">
+                  {format(new Date(ticket.created_at), "MMM d, h:mm a")}
+                </p>
+              </div>
+
+              {ticket.circuit_description && (
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Circuit</p>
+                  <p className="mt-0.5 truncate font-medium text-slate-700">
+                    {ticket.circuit_description}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
           <Timeline 
             events={events} 
             onTranslationUpdate={(eventId, lang, text) => {
@@ -396,16 +439,16 @@ export default function TicketDetailPage() {
 
           {ticket.allow_customer_reply && !["RESOLVED", "CLOSED"].includes(ticket.status) && (
             <div className={`mt-4 mb-6 rounded-lg border bg-white p-2 shadow-xl transition-all shrink-0 ${sending ? "border-slate-200 opacity-80" : "border-slate-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10"}`}>
-              <div className="px-4 pt-3 flex items-center justify-between mb-1">
-                <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary text-[18px]">chat</span>
-                  <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">Send a Reply</h3>
+              <div className="px-3 sm:px-4 pt-3 flex items-center justify-between gap-2 mb-1">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="material-symbols-outlined text-primary text-[18px] shrink-0">chat</span>
+                  <h3 className="text-xs sm:text-sm font-black uppercase tracking-widest text-slate-900 truncate">Send a Reply</h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={sending || selectedFiles.length >= 10}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-500 hover:text-primary hover:bg-[#F5821F]/10 rounded-lg transition-colors disabled:opacity-50"
+                  className="shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-slate-500 hover:text-primary hover:bg-[#F5821F]/10 rounded-lg transition-colors disabled:opacity-50"
                   title="Attach images (Max 10)"
                 >
                   <span className="material-symbols-outlined text-[18px]">attach_file</span>
@@ -422,7 +465,7 @@ export default function TicketDetailPage() {
               </div>
 
               {selectedFiles.length > 0 && (
-                <div className="px-4 py-2 flex flex-wrap gap-3">
+                <div className="px-3 sm:px-4 py-2 flex flex-wrap gap-3">
                   {selectedFiles.map((file, idx) => (
                     <div key={idx} className="relative group">
                       <div className="w-16 h-16 rounded-lg border border-slate-200 overflow-hidden bg-slate-50">
@@ -437,7 +480,8 @@ export default function TicketDetailPage() {
                       {!sending && (
                         <button
                           onClick={() => removeFile(idx)}
-                          className="absolute -top-2 -right-2 bg-slate-800 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500"
+                          aria-label="Remove attachment"
+                          className="absolute -top-2 -right-2 bg-slate-800 text-white rounded-full w-6 h-6 sm:w-5 sm:h-5 flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity hover:bg-red-500"
                         >
                           <span className="material-symbols-outlined text-[14px]">close</span>
                         </button>
@@ -460,14 +504,14 @@ export default function TicketDetailPage() {
                 }}
                 disabled={sending}
                 placeholder={selectedFiles.length > 0 ? "Add an optional message..." : "Agent requested more information. Type your message here..."}
-                className="w-full min-h-[100px] resize-none border-none bg-transparent p-4 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:ring-0 outline-hidden disabled:bg-transparent"
+                className="w-full min-h-[100px] resize-none border-none bg-transparent p-3 sm:p-4 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:ring-0 outline-hidden disabled:bg-transparent"
               />
-              <div className="flex items-center justify-between px-4 pb-2 pt-2 border-t border-slate-50">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 pb-2 pt-2 border-t border-slate-50">
                 <p className="text-[10px] font-bold text-slate-400">Agent will be notified immediately.</p>
                 <button
                   onClick={handleSendReply}
                   disabled={sending || (!replyMessage.trim() && selectedFiles.length === 0)}
-                  className="flex items-center gap-2 rounded-lg bg-brand-gradient px-6 py-2.5 text-sm font-black text-white hover:opacity-90 transition-all disabled:opacity-50"
+                  className="flex w-full sm:w-auto min-h-[42px] items-center justify-center gap-2 rounded-lg bg-brand-gradient px-6 py-2.5 text-sm font-black text-white hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50"
                 >
                   {sending ? (
                     <>
@@ -486,13 +530,13 @@ export default function TicketDetailPage() {
           )}
 
           {["RESOLVED", "CLOSED"].includes(ticket.status) && ticket.rca && (
-            <div className="mt-0 mb-6 rounded-lg border border-primary/20 bg-[#F5821F]/5 p-6 shadow-xs backdrop-blur-xs shrink-0">
+            <div className="mt-0 mb-6 rounded-lg border border-primary/20 bg-[#F5821F]/5 p-4 sm:p-6 shadow-xs backdrop-blur-xs shrink-0">
               <div className="flex items-start gap-2">
-                <span className="material-symbols-outlined text-2xl font-bold text-primary">verified</span>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
+                <span className="material-symbols-outlined text-2xl font-bold text-primary shrink-0">verified</span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-sm font-black uppercase tracking-wider text-primary">Root Cause Analysis (RCA)</h3>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#F5821F]/10 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-primary">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F5821F]/10 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-primary">
                       OFFICIAL REPORT
                     </span>
                   </div>
@@ -723,8 +767,8 @@ function RatingSection({ ticket, onUpdateRating }: { ticket: Ticket; onUpdateRat
 
   if (!isEditing) {
     return (
-      <div className="mt-4 mb-6 rounded-lg border border-slate-200 bg-white p-6 shadow-xs shrink-0">
-        <div className="flex items-center justify-between">
+      <div className="mt-4 mb-6 rounded-lg border border-slate-200 bg-white p-4 sm:p-6 shadow-xs shrink-0">
+        <div className="flex items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-black uppercase tracking-wider text-slate-900">Your Feedback</h3>
             <p className="mt-0.5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
@@ -733,7 +777,7 @@ function RatingSection({ ticket, onUpdateRating }: { ticket: Ticket; onUpdateRat
           </div>
           <button
             onClick={() => setIsEditing(true)}
-            className="flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-primary transition-colors"
+            className="flex shrink-0 items-center gap-1 text-xs font-bold text-slate-500 hover:text-primary transition-colors"
           >
             <span className="material-symbols-outlined text-[16px]">edit</span>
             Edit Feedback
@@ -769,7 +813,7 @@ function RatingSection({ ticket, onUpdateRating }: { ticket: Ticket; onUpdateRat
   }
 
   return (
-    <div className="mt-4 mb-6 rounded-lg border border-slate-200 bg-white p-6 shadow-xs shrink-0 transition-all">
+    <div className="mt-4 mb-6 rounded-lg border border-slate-200 bg-white p-4 sm:p-6 shadow-xs shrink-0 transition-all">
       <div>
         <h3 className="text-sm font-black uppercase tracking-wider text-slate-900">Rate Your Experience</h3>
         <p className="mt-0.5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
@@ -836,7 +880,7 @@ function RatingSection({ ticket, onUpdateRating }: { ticket: Ticket; onUpdateRat
           type="button"
           onClick={handleSubmit}
           disabled={loading || rating === 0}
-          className="px-5 py-2.5 bg-brand-gradient hover:opacity-90 disabled:opacity-50 text-white rounded-lg text-sm font-bold shadow-sm transition-all"
+          className="px-5 py-2.5 bg-brand-gradient hover:opacity-90 active:scale-[0.97] disabled:opacity-50 text-white rounded-lg text-sm font-bold shadow-sm transition-all"
         >
           {loading ? "Submitting..." : ticket.rating ? "Update Feedback" : "Submit Feedback"}
         </button>

@@ -92,7 +92,7 @@ export default function MetricHighlightCards({ data: externalData }: MetricHighl
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {rawCards.map((c, index) => {
         const item = c.item || {};
         const theme = item.theme || "emerald";
@@ -105,7 +105,7 @@ export default function MetricHighlightCards({ data: externalData }: MetricHighl
         return (
           <div
             key={c.id}
-            className={`group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${style.border}`}
+            className={`group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-4 sm:p-5 shadow-sm transition-all duration-300 sm:hover:-translate-y-1 sm:hover:shadow-xl ${style.border}`}
           >
             {/* Subtle Ambient Radial Glow */}
             <div
@@ -114,9 +114,9 @@ export default function MetricHighlightCards({ data: externalData }: MetricHighl
 
             <div className="relative z-10 flex flex-col gap-3">
               {/* Top Row: Icon & Pill Badge */}
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-lg transition-transform duration-300 group-hover:scale-110 ${style.iconBg}`}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-transform duration-300 group-hover:scale-110 ${style.iconBg}`}
                 >
                   <span className="material-symbols-outlined text-[20px]">
                     {icon}
@@ -124,14 +124,14 @@ export default function MetricHighlightCards({ data: externalData }: MetricHighl
                 </div>
 
                 <span
-                  className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-bold tracking-wide ${style.badge}`}
+                  className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-bold tracking-wide tabular-nums ${style.badge}`}
                 >
                   {badge}
                 </span>
               </div>
 
               {/* Middle & Bottom: Headline Metric & Subtitle */}
-              <div className="flex flex-col gap-1">
+              <div className="flex min-w-0 flex-col gap-1">
                 <h4
                   className="text-base font-bold tracking-tight text-slate-900 group-hover:text-slate-950"
                   style={{ fontFamily: "'Outfit', sans-serif" }}

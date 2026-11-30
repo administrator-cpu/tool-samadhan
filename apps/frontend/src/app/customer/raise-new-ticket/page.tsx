@@ -169,7 +169,7 @@ export default function CreateTicketPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f6f6f8] text-slate-900 antialiased font-sans">
+    <div className="min-h-full flex flex-col bg-[#f6f6f8] text-slate-900 antialiased font-sans">
       {showAppPromo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
@@ -245,15 +245,15 @@ export default function CreateTicketPage() {
       </header> */}
 
       {/* Main */}
-      <main className="flex flex-1 items-center justify-center w-full p-4 sm:p-6 md:p-6">
-        <div className="w-full max-w-150 rounded-xl bg-white p-6 sm:p-10 md:px-12 md:py-8 sm:shadow-[0_20px_40px_-10px_rgba(0,0,0,0.05)]">
+      <main className="flex flex-1 items-start sm:items-center justify-center w-full p-3 pt-4 pb-10 sm:p-6 md:p-6">
+        <div className="w-full max-w-150 rounded-xl bg-white p-4 sm:p-10 md:px-12 md:py-8 shadow-xs sm:shadow-[0_20px_40px_-10px_rgba(0,0,0,0.05)]">
           
           {/* Heading */}
-          <div className="mb-8">
-            <h1 className="text-[32px] font-semibold leading-tight text-slate-900 mb-2">
+          <div className="mb-6 sm:mb-8 pr-12 md:pr-0">
+            <h1 className="text-2xl sm:text-[32px] font-semibold leading-tight text-slate-900 mb-1.5 sm:mb-2">
               How can we help today?
             </h1>
-            <p className="text-base text-slate-500">
+            <p className="text-sm sm:text-base text-slate-500">
               Fill out the form below and we'll get right on it.
             </p>
           </div>
@@ -400,16 +400,16 @@ export default function CreateTicketPage() {
             </div>
 
             {/* Attachments */}
-            <div className="flex flex-col gap-2 -mt-4">
-              <div className="flex items-center justify-between">
-                <label className="text-sm font-medium text-slate-700">
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-sm font-medium text-slate-700 min-w-0">
                   Attachments <span className="text-slate-400 font-normal">(Optional)</span>
                 </label>
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={loading || attachments.length >= 10 || isConnectionBlocked}
-                  className="p-2 flex items-center gap-1.5 text-sm font-medium text-primary hover:text-[#cc3e0b] disabled:opacity-50 transition-colors"
+                  className="shrink-0 whitespace-nowrap p-2 flex items-center gap-1.5 text-sm font-medium text-primary hover:text-[#cc3e0b] disabled:opacity-50 transition-colors"
                 >
                   <Paperclip size={16} />
                   Add Images
@@ -453,7 +453,7 @@ export default function CreateTicketPage() {
               <button
                 type="submit"
                 disabled={loading || isConnectionBlocked}
-                className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-gradient text-white text-[15px] font-bold shadow-md transition-all hover:bg-brand-gradient-hover disabled:opacity-50 disabled:cursor-not-allowed enabled:hover:cursor-pointer border-none"
+                className="flex min-h-[48px] h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-gradient text-white text-[15px] font-bold shadow-md transition-all active:scale-[0.98] hover:bg-brand-gradient-hover disabled:opacity-50 disabled:cursor-not-allowed enabled:hover:cursor-pointer border-none"
               >
                 {loading ? (
                   <span>Submitting...</span>

@@ -57,21 +57,21 @@ export default function Home() {
   }, [user?.role]);
 
   return (
-    <div className="mx-auto flex max-w-[1400px] flex-col gap-10 px-6 py-10 md:px-12 md:py-14">
+    <div className="mx-auto flex max-w-[1400px] flex-col gap-6 sm:gap-10 px-3 pt-4 pb-10 sm:px-6 md:px-12 md:py-14">
       
       {/* Status Card */}
-      <section className="relative overflow-hidden rounded-2xl border border-slate-100/50 bg-white px-8 py-8 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.05)] backdrop-blur-sm">
+      <section className="relative overflow-hidden rounded-2xl border border-slate-100/50 bg-white px-4 py-4 pr-14 sm:px-8 sm:py-8 md:pr-8 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.05)] backdrop-blur-sm">
         <div className="absolute -right-10 -top-20 h-64 w-90 rounded-full bg-[#F5821F]/10 blur-3xl transition-colors duration-700" />
 
         <div className="relative z-10 flex flex-col gap-2">
-          <div className="flex items-center gap-4">
+          <div className="flex items-start sm:items-center gap-3 sm:gap-4">
             <h2
-              className="text-3xl font-bold tracking-tight text-slate-900"
+              className="text-xl sm:text-3xl font-bold leading-snug tracking-tight text-slate-900"
               style={{ fontFamily: "'Outfit', sans-serif" }}
             >
               Samadhan - Delivering Reliable Support Service
             </h2>
-            <div className="relative flex h-4 w-4 items-center justify-center">
+            <div className="relative mt-1.5 sm:mt-0 flex h-4 w-4 shrink-0 items-center justify-center">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-40" />
               <span className="relative inline-flex h-3 w-3 rounded-full bg-primary shadow-[0_0_10px_rgba(245,130,31,0.8)]" />
             </div>
@@ -173,31 +173,31 @@ export default function Home() {
               <Link
                 key={ticket.id}
                 href={`/customer/tickets/${ticket.id}`}
-                className="group flex cursor-pointer items-center gap-4 rounded-[1rem] border border-slate-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-10px_rgba(0,0,0,0.05)]"
+                className="group flex flex-col sm:flex-row cursor-pointer sm:items-center justify-between gap-3 sm:gap-4 rounded-[1rem] border border-slate-100 bg-white p-4 sm:p-5 shadow-sm transition-all duration-200 active:scale-[0.99] sm:hover:-translate-y-1 sm:hover:shadow-[0_20px_40px_-10px_rgba(0,0,0,0.05)]"
               >
-                <div className="flex flex-1 items-center gap-5">
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-slate-100 bg-slate-50 text-slate-500 transition-colors group-hover:bg-[#F5821F]/10 group-hover:text-primary">
-                    <span className="material-symbols-outlined">
+                <div className="flex min-w-0 flex-1 items-center gap-3.5 sm:gap-5">
+                  <div className="flex h-11 w-11 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-xl border border-slate-100 bg-slate-50 text-slate-500 transition-colors group-hover:bg-[#F5821F]/10 group-hover:text-primary">
+                    <span className="material-symbols-outlined text-[20px] sm:text-[24px]">
                       confirmation_number
                     </span>
                   </div>
 
-                  <div className="flex flex-col justify-center gap-1">
+                  <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
                     <p
-                      className="text-lg font-semibold leading-none text-slate-900"
+                      className="truncate text-base sm:text-lg font-semibold leading-snug text-slate-900"
                       style={{ fontFamily: "'Outfit', sans-serif" }}
                     >
                       {ticket.subject}
                     </p>
-                    <p className="text-sm font-medium leading-none text-slate-500">
+                    <p className="truncate text-xs sm:text-sm font-medium leading-snug text-slate-500">
                       #{ticket.ticket_no} • Opened {formatDistanceToNow(new Date(ticket.created_at), { addSuffix: true })}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-4">
+                <div className="flex shrink-0 items-center justify-between sm:justify-end gap-3 pl-14 sm:pl-0">
                   <div
-                    className="inline-flex h-8 items-center justify-center rounded-full px-4 text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-700"
+                    className="inline-flex h-7 sm:h-8 items-center justify-center whitespace-nowrap rounded-full px-3 sm:px-4 text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-700"
                   >
                     {ticket.status.replace(/_/g, " ")}
                   </div>
@@ -212,20 +212,20 @@ export default function Home() {
       </section>
 
       {/* Support Guidelines Link */}
-      <section className="mt-4 border-t border-slate-100 pt-8">
-        <div className="flex items-center justify-between rounded-2xl bg-gradient-to-r from-slate-50 to-[#F5821F]/5 p-6 border border-slate-200/70">
-          <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-sm text-primary">
+      <section className="mt-2 sm:mt-4 border-t border-slate-100 pt-6 sm:pt-8">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-slate-50 to-[#F5821F]/5 p-4 sm:p-6 border border-slate-200/70">
+          <div className="flex min-w-0 items-start sm:items-center gap-3.5 sm:gap-4">
+            <div className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full bg-white shadow-sm text-primary">
               <span className="material-symbols-outlined">policy</span>
             </div>
-            <div>
-              <h4 className="text-lg font-bold text-slate-900 font-outfit">Support & Escalation Guidelines</h4>
-              <p className="text-sm font-medium text-slate-500">Learn about our SLA commitments and resolution times.</p>
+            <div className="min-w-0">
+              <h4 className="text-base sm:text-lg font-bold text-slate-900 font-outfit">Support & Escalation Guidelines</h4>
+              <p className="text-xs sm:text-sm font-medium text-slate-500">Learn about our SLA commitments and resolution times.</p>
             </div>
           </div>
           <Link 
             href="/customer/support-guidelines"
-            className="flex items-center gap-2 rounded-full bg-white border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:bg-[#F5821F]/5 hover:text-primary hover:border-primary/30"
+            className="flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-all active:scale-[0.98] hover:bg-[#F5821F]/5 hover:text-primary hover:border-primary/30"
           >
             View Guidelines
             <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
@@ -234,20 +234,20 @@ export default function Home() {
       </section>
 
       {/* Download Remotix Section */}
-      <section className="mt-2 border-t border-slate-100 pt-2">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between rounded-2xl bg-gradient-to-r from-slate-50 to-[#F5821F]/5 p-6 border border-slate-200/70 gap-4">
-          <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white shadow-sm text-primary">
-              <Monitor size={24} />
+      <section className="mt-1 sm:mt-2 border-t border-slate-100 pt-2">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between rounded-2xl bg-gradient-to-r from-slate-50 to-[#F5821F]/5 p-4 sm:p-6 border border-slate-200/70 gap-4">
+          <div className="flex min-w-0 items-start sm:items-center gap-3.5 sm:gap-4">
+            <div className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full bg-white shadow-sm text-primary">
+              <Monitor size={22} />
             </div>
-            <div>
-              <h4 className="text-lg font-bold text-slate-900 font-outfit">Download Samadhan Desk</h4>
-              <p className="text-sm font-medium text-slate-500">Install our remote access tool so agents can quickly troubleshoot your system.</p>
+            <div className="min-w-0">
+              <h4 className="text-base sm:text-lg font-bold text-slate-900 font-outfit">Download Samadhan Desk</h4>
+              <p className="text-xs sm:text-sm font-medium text-slate-500">Install our remote access tool so agents can quickly troubleshoot your system.</p>
             </div>
           </div>
           <Link 
             href="/download"
-            className="flex shrink-0 items-center gap-2 rounded-full bg-white border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:bg-[#F5821F]/5 hover:text-primary hover:border-primary/30"
+            className="flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-all active:scale-[0.98] hover:bg-[#F5821F]/5 hover:text-primary hover:border-primary/30"
           >
             <DownloadCloud size={18} />
             Download Now

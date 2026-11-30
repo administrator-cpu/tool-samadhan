@@ -195,15 +195,15 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 antialiased selection:bg-primary selection:text-white">
+    <div className="min-h-svh bg-slate-50 antialiased selection:bg-primary selection:text-white">
       {/* Background blobs */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-40">
         <div className="absolute -left-40 -top-40 h-[800px] w-[800px] rounded-full bg-[#F5821F]/20 blur-[120px] mix-blend-multiply" />
         <div className="absolute bottom-0 right-0 h-[600px] w-[600px] rounded-full bg-[#D9430F]/20 blur-[100px] mix-blend-multiply" />
       </div>
 
-      <main className="relative z-10 flex min-h-screen items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-[440px] rounded-3xl border border-slate-200/70 bg-white p-7 sm:p-10 shadow-[0_10px_40px_-10px_rgba(42,20,180,0.08)]">
+      <main className="relative z-10 flex min-h-svh items-center justify-center px-3 py-6 sm:p-6">
+        <div className="w-full max-w-[440px] rounded-3xl border border-slate-200/70 bg-white p-5 sm:p-10 shadow-[0_10px_40px_-10px_rgba(42,20,180,0.08)]">
           {/* Header */}
           <div className="mb-8 flex flex-col items-center text-center">
             <div className="mb-5 flex items-center justify-center">
@@ -380,6 +380,7 @@ export default function LoginPage() {
                     name="phone"
                     type="tel"
                     inputMode="numeric"
+                    enterKeyHint="go"
                     autoComplete="tel-national"
                     maxLength={14}
                     value={formData.phone}

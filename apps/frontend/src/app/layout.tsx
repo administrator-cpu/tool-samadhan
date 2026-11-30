@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {Caveat, Plus_Jakarta_Sans, Outfit, Geist } from "next/font/google";
 
 import { Toaster } from "sonner";
@@ -36,6 +36,17 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f6f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -51,7 +62,15 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
       </head>
       <body className="h-full">
-        <Toaster position="bottom-right" richColors/>
+        <Toaster
+          position="bottom-right"
+          richColors
+          mobileOffset={{
+            bottom: "calc(16px + env(safe-area-inset-bottom, 0px))",
+            left: "12px",
+            right: "12px",
+          }}
+        />
         <GlobalAuthHandler />
         <SocketInitializer />
         <AppShell>

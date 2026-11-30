@@ -190,7 +190,7 @@ function InfoField({
   if (!value || !value.trim()) return null;
 
   return (
-    <div className="flex items-start justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 min-w-0">
+    <div className="flex items-start justify-between gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 p-3 sm:p-3.5 min-w-0">
       <div className="min-w-0 flex-1">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
           {label}
@@ -211,7 +211,7 @@ function InfoField({
 
 function MyInternetSkeleton() {
   return (
-    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-6 px-4 py-8 sm:px-8 md:py-10 animate-pulse motion-reduce:animate-none">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 sm:gap-6 px-3 pt-4 pb-16 sm:px-6 md:px-8 md:py-10 animate-pulse motion-reduce:animate-none">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-2">
           <div className="h-8 w-48 rounded-lg bg-slate-200" />
@@ -411,10 +411,10 @@ function MyInternetContent() {
   const nasLikelyDown = snapshot?.nasStatus?.status === "likely_down";
 
   return (
-    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-6 px-4 py-8 pb-24 sm:px-8 md:py-10">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 sm:gap-6 px-3 pt-4 pb-24 sm:px-6 md:px-8 md:py-10">
       {/* Header */}
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 flex-1">
+      <header className="flex flex-col gap-3.5 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-4">
+        <div className="min-w-0 flex-1 pr-14 md:pr-0">
           <h1
             className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900"
             style={{ fontFamily: "'Outfit', sans-serif" }}
@@ -426,23 +426,23 @@ function MyInternetContent() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:items-center shrink-0">
           <button
             type="button"
             onClick={() => (devMode === "live" ? fetchAll(true) : toast.info("Showing dev fixture data"))}
             disabled={refreshing}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-slate-50 active:scale-[0.97] disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 sm:gap-2 rounded-xl border border-slate-200 bg-white px-3 sm:px-4 py-2.5 text-[13px] sm:text-sm font-semibold text-slate-700 shadow-xs transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-slate-50 active:scale-[0.97] active:bg-slate-100 disabled:opacity-60"
           >
             <RefreshCw className={`h-4 w-4 shrink-0 ${refreshing ? "animate-spin" : ""}`} />
-            <span>{refreshing ? "Refreshing…" : "Refresh Status"}</span>
+            <span className="truncate">{refreshing ? "Refreshing…" : "Refresh Status"}</span>
           </button>
 
           <Link
             href="/customer/raise-new-ticket"
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-gradient px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-brand-gradient-hover active:scale-[0.97]"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 sm:gap-2 rounded-xl bg-brand-gradient px-3 sm:px-4 py-2.5 text-[13px] sm:text-sm font-semibold text-white shadow-sm transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-brand-gradient-hover active:scale-[0.97]"
           >
             <Wrench className="h-4 w-4 shrink-0" />
-            <span>Report Issue</span>
+            <span className="truncate">Report Issue</span>
           </Link>
         </div>
       </header>
@@ -451,7 +451,7 @@ function MyInternetContent() {
       {(snapshot?.openIncident || nasLikelyDown) && (
         <section
           role="alert"
-          className="rounded-2xl border border-amber-200 bg-amber-50/90 p-5 text-amber-950 shadow-xs"
+          className="rounded-2xl border border-amber-200 bg-amber-50/90 p-4 sm:p-5 text-amber-950 shadow-xs"
         >
           <div className="flex items-start gap-3.5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
@@ -492,13 +492,13 @@ function MyInternetContent() {
       )}
 
       {/* Top Row: Live Connection Status + Active Plan */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
         {/* Live Connection Card */}
-        <section className="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-xs lg:col-span-2 min-w-0">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex items-start gap-3.5 min-w-0 flex-1">
+        <section className="rounded-2xl border border-slate-200/70 bg-white p-4 sm:p-6 shadow-xs lg:col-span-2 min-w-0">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-start gap-3 min-w-0 flex-1">
               <div
-                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
+                className={`flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl ${
                   snapshot?.online === true
                     ? "bg-emerald-50 text-emerald-600"
                     : snapshot?.online === false
@@ -507,16 +507,16 @@ function MyInternetContent() {
                 }`}
               >
                 {snapshot?.online === false ? (
-                  <WifiOff className="h-6 w-6" />
+                  <WifiOff className="h-5 w-5 sm:h-6 sm:w-6" />
                 ) : (
-                  <Wifi className="h-6 w-6" />
+                  <Wifi className="h-5 w-5 sm:h-6 sm:w-6" />
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">
                   Live Connection Status
                 </p>
-                <h2 className="mt-1 text-xl font-bold text-slate-900">
+                <h2 className="mt-0.5 text-lg sm:text-xl font-bold text-slate-900">
                   {snapshot?.online === true
                     ? "Connected & Online"
                     : snapshot?.online === false
@@ -607,7 +607,7 @@ function MyInternetContent() {
         </section>
 
         {/* Plan & Expiry Card */}
-        <section className="flex flex-col justify-between rounded-2xl border border-slate-200/70 bg-white p-6 shadow-xs min-w-0">
+        <section className="flex flex-col justify-between rounded-2xl border border-slate-200/70 bg-white p-4 sm:p-6 shadow-xs min-w-0">
           <div>
             <div className="flex items-start justify-between gap-2">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -672,9 +672,9 @@ function MyInternetContent() {
       </div>
 
       {/* Middle Row: Technical Connection Details + Subscriber Profile */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
         {/* Technical Connection & KYC */}
-        <section className="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-xs min-w-0">
+        <section className="rounded-2xl border border-slate-200/70 bg-white p-4 sm:p-6 shadow-xs min-w-0">
           <div className="mb-4 flex items-center gap-2.5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
               <RouterIcon className="h-4 w-4" />
@@ -715,7 +715,7 @@ function MyInternetContent() {
         </section>
 
         {/* Subscriber Contact & Location */}
-        <section className="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-xs min-w-0">
+        <section className="rounded-2xl border border-slate-200/70 bg-white p-4 sm:p-6 shadow-xs min-w-0">
           <div className="mb-4 flex items-center gap-2.5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
               <UserIcon className="h-4 w-4" />
@@ -745,8 +745,8 @@ function MyInternetContent() {
       </div>
 
       {/* Bottom Row: Payments, Invoices & Recharge History */}
-      <section className="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-xs min-w-0">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <section className="rounded-2xl border border-slate-200/70 bg-white p-4 sm:p-6 shadow-xs min-w-0">
+        <div className="flex flex-col gap-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between border-b border-slate-100 pb-4">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
               <Receipt className="h-4 w-4" />
@@ -763,11 +763,11 @@ function MyInternetContent() {
             </div>
           </div>
 
-          {/* Filter Pills */}
+          {/* Filter Pills (horizontal single-row scroll on mobile, wrapped on sm:+) */}
           <div
             role="tablist"
             aria-label="Filter transactions by type"
-            className="flex flex-wrap items-center gap-1.5"
+            className="-mx-1 flex items-center gap-1.5 overflow-x-auto px-1 py-0.5 no-scrollbar sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
           >
             {(
               [
