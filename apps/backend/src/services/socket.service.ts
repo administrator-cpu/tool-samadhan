@@ -4,6 +4,7 @@ import ticketEventEmitter from '../lib/event-emitter.js';
 import { db } from '../config/database.js';
 import { sql } from 'drizzle-orm';
 import { logger } from '../lib/logger.js';
+import { isCustomerRole } from '../types/enums.js';
 import { env } from '../config/environment.js';
 import { registerCallSignaling } from '../sockets/callSignaling.js';
 
@@ -81,7 +82,7 @@ export const initSocket = (server: any) => {
           missedEvents = missedEvents.slice(0, 200);
         }
 
-        if (role === 'USER') {
+        if (isCustomerRole(role)) {
           missedEvents = missedEvents.filter(e => e.visible_to_customer);
         }
 

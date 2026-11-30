@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
+import { useAuthStore } from "@/store/useAuthStore";
 import { formatDistanceToNow } from "date-fns";
 import Marquee from "react-fast-marquee";
 import { formatINR } from "@/lib/formatINR";
@@ -19,6 +20,7 @@ interface Ticket {
 }
 
 export default function Home() {
+  const { user } = useAuthStore();
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
   const [outstandingBalance, setOutstandingBalance] = useState<number>(0);
@@ -40,18 +42,19 @@ export default function Home() {
     };
 
     const fetchOutstandingBalance = async () => {
+      if (user?.role === "END_USER") return;
       try {
-        const response = await api.get( `/users/outstanding-balance`);
+        const response = await api.get(`/users/outstanding-balance`);
         const outstandingBalance = response.data.outstandingBalance ?? null;
         setOutstandingBalance(outstandingBalance);
       } catch (err) {
-        console.error("Failed to fetch active tickets:", err);
+        console.error("Failed to fetch outstanding balance:", err);
       }
     };
 
     fetchOutstandingBalance();
     fetchActiveTickets();
-  }, []);
+  }, [user?.role]);
 
   return (
     <div className="mx-auto flex max-w-[1400px] flex-col gap-10 px-6 py-10 md:px-12 md:py-14">

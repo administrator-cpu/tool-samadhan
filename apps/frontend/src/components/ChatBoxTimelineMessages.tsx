@@ -1,6 +1,7 @@
 import { format } from "date-fns";
 import { useState } from "react";
 import { useAuthStore } from "@/store/useAuthStore";
+import { isCustomerRole } from "@/lib/roles";
 import FAB5Logo from "@/assets/FAB5-logo.webp";
 import Image from "next/image";
 import Lightbox from "@/components/Lightbox";
@@ -16,7 +17,7 @@ interface TimelineProps {
 
 export default function Timeline({ events, onTranslationUpdate }: TimelineProps) {
   const { user } = useAuthStore();
-  const isEmployee = !!user && user.role !== "USER";
+  const isEmployee = !!user && !isCustomerRole(user.role);
   const [lightboxData, setLightboxData] = useState<{ images: string[], currentIndex: number } | null>(null);
   
   const { targetLang } = useLanguageStore();

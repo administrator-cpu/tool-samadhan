@@ -13,6 +13,7 @@ import ticketRoutes from './routes/ticket.routes.js';
 import eventRoutes from './routes/event.routes.js';
 import guestRoutes from './routes/guest.routes.js';
 import callRoutes from './routes/call.routes.js';
+import endUserRoutes from './routes/end-user.routes.js';
 
 const app = express();
 
@@ -56,6 +57,7 @@ app.use('/api/tickets', ticketRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/guest', guestRoutes);
 app.use('/api/calls', callRoutes);
+app.use('/api/end-user', endUserRoutes);
 
 // Catch 404
 app.use((req, res, next) => {

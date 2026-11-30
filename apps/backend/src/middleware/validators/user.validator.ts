@@ -15,6 +15,11 @@ export const loginSchema = z.object({
   password: z.string(),
 });
 
+export const phoneLoginSchema = z.object({
+  phone: z.string().trim().min(10, 'Enter a valid 10-digit phone number').max(15),
+  deviceId: z.string().trim().min(4).max(128).optional(),
+});
+
 export const updateProfileSchema = z.object({
   name: z.string().min(2).max(100).optional(),
   email: z.string().email().optional(),
@@ -47,6 +52,7 @@ export const resetPasswordSchema = z.object({
 
 export const validateRegister = validateBody(registerSchema);
 export const validateLogin = validateBody(loginSchema);
+export const validatePhoneLogin = validateBody(phoneLoginSchema);
 export const validateUpdateProfile = validateBody(updateProfileSchema);
 export const validateChangePassword = validateBody(changePasswordSchema);
 export const validateForgotPassword = validateBody(forgotPasswordSchema);
@@ -55,5 +61,6 @@ export const validateResetPassword = validateBody(resetPasswordSchema);
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+export type PhoneLoginInput = z.infer<typeof phoneLoginSchema>;
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;

@@ -48,7 +48,10 @@ export default function GuestLoginPage() {
     setIsLoading(true);
     try {
       const response = await api.post("/guest/verify-otp", { email, otpCode });
-      const { accessToken } = response.data;
+      const { accessToken } = response?.data ?? {};
+      if (!accessToken) {
+        throw new Error("Invalid OTP. Please try again.");
+      }
       
       // Save the guest token
       setAuth({ id: "0", name: "Guest", email, role: "GUEST" } as any, accessToken);

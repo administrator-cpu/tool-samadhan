@@ -13,6 +13,10 @@ export default function GlobalAuthHandler() {
     const handleExpiry = () => {
       console.log("[GlobalAuthHandler] Session expired event received.");
       clearAuth();
+      const currentPath = typeof window !== "undefined" ? window.location.pathname : "";
+      if (currentPath.startsWith("/auth/login") || currentPath.startsWith("/guest/login")) {
+        return;
+      }
       toast.error("Session Expired", {
         description: "Your session has expired. Please login again.",
         duration: 5000,

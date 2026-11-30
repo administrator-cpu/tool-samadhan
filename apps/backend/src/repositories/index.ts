@@ -8,3 +8,4 @@ export * from './issue-category.repository.js';
 export * from './password-reset.repository.js';
 export * from './automated-email-log.repository.js';
 export * from './push-token.repository.js';
+export * from './end-user-profile.repository.js';

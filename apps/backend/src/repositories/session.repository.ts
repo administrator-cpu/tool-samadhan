@@ -11,7 +11,8 @@ export class SessionRepository {
     jti: string,
     userAgent: string | null,
     ipAddress: string | null,
-    expiresAt: Date
+    expiresAt: Date,
+    assurance: 'standard' | 'low' = 'standard'
   ): Promise<void> {
     await tx.insert(sessions).values({
       user_id: parseInt(userId, 10),
@@ -19,6 +20,7 @@ export class SessionRepository {
       jti: jti,
       user_agent: userAgent,
       ip_address: ipAddress,
+      assurance,
       expires_at: expiresAt,
       last_used_at: sql`NOW()`
     });

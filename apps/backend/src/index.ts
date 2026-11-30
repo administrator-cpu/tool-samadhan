@@ -19,7 +19,8 @@ initSocket(server);
 // Start server function
 const startServer = async () => {
   try {
-    // Wait for DB to be ready
+    // Verify real DB connectivity before logging readiness or running migrations
+    await postgresPool.query('SELECT 1');
     logger.info('[DB] Database is ready.');
 
     // Automatically apply migrations

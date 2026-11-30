@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
+import { isCustomerRole } from "@/lib/roles";
 import SidebarNavbar from "@/components/SideBarNavbar";
 import ForcePasswordChange from "@/components/ForcePasswordChange";
 import { Loader2 } from "lucide-react";
@@ -38,14 +39,26 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       }
 
       // RBAC: If agent/admin tries to access customer routes, redirect back
-      if (user.role !== "USER" && pathname.startsWith("/customer")) {
+      if (!isCustomerRole(user.role) && pathname.startsWith("/customer")) {
         console.warn("[RBAC] Employee attempted to access customer route. Redirecting...");
         router.replace(getDashboardPath());
         return;
       }
 
+      // RBAC: End-Users do not have access to the legacy CRM connections page
+      if (user.role === "END_USER" && pathname.startsWith("/customer/my-connections")) {
+        router.replace("/customer/my-internet");
+        return;
+      }
+
+      // RBAC: Only END_USER can access the BharatRadius My Internet page
+      if (user.role !== "END_USER" && pathname.startsWith("/customer/my-internet")) {
+        router.replace(getDashboardPath());
+        return;
+      }
+
       // RBAC: If customer tries to access employee routes, redirect back
-      if (user.role === "USER" && pathname.startsWith("/employee")) {
+      if (isCustomerRole(user.role) && pathname.startsWith("/employee")) {
         console.warn("[RBAC] Customer attempted to access employee route. Redirecting...");
         router.replace(getDashboardPath());
         return;

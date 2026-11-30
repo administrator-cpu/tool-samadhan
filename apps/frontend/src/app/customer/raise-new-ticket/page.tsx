@@ -8,10 +8,19 @@ import { useCategoryStore } from "@/store/useCategoryStore";
 import Image from "next/image";
 import { Paperclip, X, ChevronDown, Smartphone, ExternalLink } from "lucide-react";
 import { useConnectionStore } from "../../../store/useConnectionStore";
+import { useAuthStore } from "@/store/useAuthStore";
 
 
 export default function CreateTicketPage() {
+  const { user } = useAuthStore();
+  const isEndUser = user?.role === "END_USER";
   const { connections, loadingConnection, hasFetched, connectionError, fetchConnections } = useConnectionStore();
+  const endUserConnectionId =
+    user?.endUserProfile?.pppoe_username ||
+    user?.endUserProfile?.customer_number ||
+    user?.phone ||
+    "SUBSCRIBER";
+  const isConnectionBlocked = !isEndUser && (connections.length === 0 || loadingConnection);
 
 
   const router = useRouter();
@@ -68,14 +77,21 @@ export default function CreateTicketPage() {
   }, [fetchCategories]);
   
   useEffect(() => {
+    if (isEndUser) {
+      setFormData((prev) => ({
+        ...prev,
+        circuitDescription: prev.circuitDescription || endUserConnectionId,
+      }));
+      return;
+    }
     fetchConnections();
-  }, [fetchConnections]);
+  }, [fetchConnections, isEndUser, endUserConnectionId]);
 
   useEffect(() => {
-    if ( hasFetched && !connectionError && connections.length === 0 ) {
+    if (!isEndUser && hasFetched && !connectionError && connections.length === 0) {
       toast.error("No active circuits found for your account. Please contact support if you believe this is incorrect.");
     }
-  }, [hasFetched, connectionError, connections]);
+  }, [isEndUser, hasFetched, connectionError, connections]);
 
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement | HTMLTextAreaElement | HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -89,7 +105,7 @@ export default function CreateTicketPage() {
       return;
     }
 
-    if (formData.circuitDescription.trim().length > 20) {
+    if (!isEndUser && formData.circuitDescription.trim().length > 20) {
       toast.error("Circuit description cannot exceed 20 characters");
       return;
     }
@@ -245,47 +261,62 @@ export default function CreateTicketPage() {
           {/* Form */}
           <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
 
-            {/* Circuit Description */}
-            
-           <div className="flex flex-col gap-2">
-              <label htmlFor="circuitDescription" className="text-sm font-medium text-slate-700">
-                Circuit Description
-             </label>
-
-              <div className="relative">
-                <select
+            {/* Circuit / Connection Description */}
+            {isEndUser ? (
+              <div className="flex flex-col gap-2">
+                <label htmlFor="circuitDescription" className="text-sm font-medium text-slate-700">
+                  Connection ID
+                </label>
+                <input
+                  id="circuitDescription"
                   name="circuitDescription"
-                  value={formData.circuitDescription}
-                  onChange={handleChange}
-                  disabled={loadingConnection || !!connectionError || connections.length === 0}
-                  className="h-12 w-full appearance-none rounded-lg border border-slate-200 bg-white px-4 pr-12 text-base text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 focus:outline-none"
-
-                >
-                  {loadingConnection ? (
-                    <option>Loading circuits...</option>
-                  ) : connectionError ? (
-                    <option>Failed to load circuits</option>
-                  ) : connections.length === 0 ? (
-                    <option>No circuits available</option>
-                  ) : (
-                    <>
-                      <option value="" disabled>Select Circuit ID</option>
-                
-                      {connections.map((conn) => (
-                        <option key={conn.id} value={conn.fabCircuitId}>
-                          {conn.opportunityId}
-                        </option>
-                      ))}
-                    </>
-                  )}
-                </select>
-              
-                <ChevronDown
-                  className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
-                  size={20}
+                  type="text"
+                  readOnly
+                  value={formData.circuitDescription || endUserConnectionId}
+                  className="h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-4 text-base text-slate-700 font-medium focus:outline-none"
                 />
               </div>
-            </div>
+            ) : (
+             <div className="flex flex-col gap-2">
+                <label htmlFor="circuitDescription" className="text-sm font-medium text-slate-700">
+                  Circuit Description
+               </label>
+
+                <div className="relative">
+                  <select
+                    name="circuitDescription"
+                    value={formData.circuitDescription}
+                    onChange={handleChange}
+                    disabled={loadingConnection || !!connectionError || connections.length === 0}
+                    className="h-12 w-full appearance-none rounded-lg border border-slate-200 bg-white px-4 pr-12 text-base text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 focus:outline-none"
+
+                  >
+                    {loadingConnection ? (
+                      <option>Loading circuits...</option>
+                    ) : connectionError ? (
+                      <option>Failed to load circuits</option>
+                    ) : connections.length === 0 ? (
+                      <option>No circuits available</option>
+                    ) : (
+                      <>
+                        <option value="" disabled>Select Circuit ID</option>
+                  
+                        {connections.map((conn) => (
+                          <option key={conn.id} value={conn.fabCircuitId}>
+                            {conn.opportunityId}
+                          </option>
+                        ))}
+                      </>
+                    )}
+                  </select>
+                
+                  <ChevronDown
+                    className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
+                    size={20}
+                  />
+                </div>
+              </div>
+            )}
 
 
        
@@ -302,7 +333,7 @@ export default function CreateTicketPage() {
                   name="categoryId"
                   value={formData.categoryId}
                   onChange={handleChange}
-                  disabled={ connections.length === 0 || loadingConnection}
+                  disabled={isConnectionBlocked}
                   className="h-12 w-full appearance-none rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 transition-shadow cursor-pointer focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
                 >
                   <option value="" disabled>
@@ -344,7 +375,7 @@ export default function CreateTicketPage() {
                 multiple
                 value={formData.alternateEmail}
                 onChange={handleChange}
-                disabled={ connections.length === 0 || loadingConnection}
+                disabled={isConnectionBlocked}
                 placeholder="user1@eg.com, user2@eg.com, user3@eg.com"
                 className="h-12 w-full rounded-lg border border-slate-200 bg-white px-4 text-base text-slate-900 placeholder:text-slate-400 transition-shadow focus:border-primary focus:ring-1 focus:ring-primary outline-none focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
               />
@@ -362,7 +393,7 @@ export default function CreateTicketPage() {
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
-                disabled={ connections.length === 0 || loadingConnection}
+                disabled={isConnectionBlocked}
                 placeholder="Tell us exactly what's happening..."
                 className="h-40 w-full resize-none rounded-lg border border-slate-200 bg-white p-4 text-base text-slate-900 placeholder:text-slate-400 transition-shadow focus:border-primary focus:ring-1 focus:ring-primary disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 outline-none focus:outline-none"
               />
@@ -377,7 +408,7 @@ export default function CreateTicketPage() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  disabled={loading || attachments.length >= 10 || connections.length === 0 || loadingConnection}
+                  disabled={loading || attachments.length >= 10 || isConnectionBlocked}
                   className="p-2 flex items-center gap-1.5 text-sm font-medium text-primary hover:text-[#cc3e0b] disabled:opacity-50 transition-colors"
                 >
                   <Paperclip size={16} />
@@ -421,7 +452,7 @@ export default function CreateTicketPage() {
             <div className="pt-2">
               <button
                 type="submit"
-                disabled={loading || connections.length === 0 || loadingConnection}
+                disabled={loading || isConnectionBlocked}
                 className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-gradient text-white text-[15px] font-bold shadow-md transition-all hover:bg-brand-gradient-hover disabled:opacity-50 disabled:cursor-not-allowed enabled:hover:cursor-pointer border-none"
               >
                 {loading ? (

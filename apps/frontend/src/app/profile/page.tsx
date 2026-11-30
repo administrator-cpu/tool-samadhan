@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
+import { isCustomerRole, formatRoleLabel } from "@/lib/roles";
 import { useUICacheStore } from "@/store/useUICacheStore";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
@@ -253,7 +254,7 @@ export default function ProfilePage() {
               <h2 className="text-3xl font-black tracking-tight text-slate-900">{user.name}</h2>
               <div className="mt-2 flex items-center justify-center gap-2">
                 <span className="rounded-full bg-[#F5821F]/10 px-3 mt-2 py-1 text-[10px] font-black uppercase tracking-widest text-primary border border-primary/20">
-                  {user.role === 'USER' ? 'Customer' : user.role.replace('_', ' ')}
+                  {formatRoleLabel(user.role)}
                 </span>
               </div>
             </div>
@@ -360,7 +361,7 @@ export default function ProfilePage() {
                     <ProfileDetail 
                       icon={<Mail className="text-slate-400" size={18} />} 
                       label="Email Address" 
-                      value={user.email} 
+                      value={user.email || "Not provided"} 
                     />
                     <ProfileDetail 
                       icon={<Phone className="text-slate-400" size={18} />} 
@@ -374,7 +375,7 @@ export default function ProfilePage() {
  
             {/* Actions */}
             <div className="mt-12 flex w-full flex-col gap-4">
-              {!isEditing && (
+              {!isEditing && !isCustomerRole(user.role) && (
                 <button 
                   onClick={() => setIsEditing(true)}
                   className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-gradient text-sm font-black text-white hover:bg-brand-gradient-hover transition-all active:scale-[0.98]"

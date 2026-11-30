@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { useAuthStore } from "@/store/useAuthStore";
+import { formatRoleLabel } from "@/lib/roles";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import FAB5Logo from "@/assets/FAB5-logo.webp";
@@ -98,7 +99,7 @@ const SidebarContent = ({ collapsed, mobile, navItems, pathname, setIsMobileOpen
         >
           <span className="text-sm font-semibold text-slate-900 truncate">{user?.name}</span>
           <span className="text-xs font-medium text-slate-500 truncate uppercase">
-            {user?.role === "USER" ? "Customer" : user?.role.replace("_", " ")}
+            {formatRoleLabel(user?.role)}
           </span>
         </div>
       </Link>
@@ -159,6 +160,16 @@ const SidebarNavbar = () => {
     { label: "Profile", icon: "person", href: "/profile" },
   ];
 
+  const endUserItems: NavItem[] = [
+    { label: "Dashboard", icon: "home", href: "/customer" },
+    { label: "Raise Ticket", icon: "report", href: "/customer/raise-new-ticket" },
+    { label: "My Tickets", icon: "confirmation_number", href: "/customer/tickets" },
+    { label: "My Internet", icon: "wifi", href: "/customer/my-internet" },
+    { label: "Drishti", icon: "analytics", href: "/customer/drishti" },
+    { label: "Guidelines", icon: "policy", href: "/customer/support-guidelines" },
+    { label: "Profile", icon: "person", href: "/profile" },
+  ];
+
   const employeeItems: NavItem[] = [
     { label: "Dashboard", icon: "dashboard", href: "/employee/support-agent" },
     { label: "All Tickets", icon: "list_alt", href: "/employee/support-agent/tickets" },
@@ -187,6 +198,7 @@ const SidebarNavbar = () => {
 
   const roleNavMap: Record<string, NavItem[]> = {
     USER: customerItems,
+    END_USER: endUserItems,
     SUPPORT_AGENT: employeeItems,
     MANAGER: employeeItems,
     ADMIN: employeeAdminItems,
