@@ -1,10 +1,14 @@
 export enum UserRole {
   USER = 'USER',
+  END_USER = 'END_USER',
   SUPPORT_AGENT = 'SUPPORT_AGENT',
   ADMIN = 'ADMIN',
   SALES = 'SALES',
   GUEST = 'GUEST'
 }
+
+export const isCustomerRole = (role?: string | null): boolean =>
+  role === UserRole.USER || role === UserRole.END_USER;
 
 export enum TicketStatus {
   OPEN = 'OPEN',

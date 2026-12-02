@@ -60,13 +60,13 @@ export default function CustomerMetricsPage() {
   };
 
   return (
-    <div className="mx-auto flex max-w-[1400px] flex-col gap-8 px-6 py-10 md:px-12 md:py-14">
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div className="mx-auto flex max-w-[1400px] flex-col gap-6 sm:gap-8 px-3 pt-4 pb-10 sm:px-6 md:px-12 md:py-14">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pr-14 md:pr-0">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 font-outfit">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 font-outfit">
             Network Analytics
           </h1>
-          <p className="text-slate-500 mt-1">
+          <p className="text-sm sm:text-base text-slate-500 mt-1">
             Track performance and support metrics for your circuits.
           </p>
         </div>
@@ -96,22 +96,22 @@ export default function CustomerMetricsPage() {
           <div className="h-10 w-10 animate-spin rounded-full border-b-2 border-indigo-500"></div>
         </div>
       ) : metrics ? (
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-5 sm:gap-8">
 
 
           {/* Executive SLA Performance Cards */}
           {/* <MetricHighlightCards data={metrics} /> */}
 
           <motion.div 
-            className="grid grid-cols-1 lg:grid-cols-2 gap-6"
+            className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6"
             variants={containerVariants}
             initial="hidden"
             animate="show"
           >
           {/* 1. Monthly Uptime Trend - FULL WIDTH */}
-          <motion.div variants={itemVariants} className="md:col-span-2 lg:col-span-2 rounded-2xl border border-slate-200/60 bg-white/80 backdrop-blur-sm p-6 shadow-sm transition-shadow hover:shadow-md">
-            <h3 className="mb-4 text-lg font-semibold text-slate-800">Monthly Uptime Trend</h3>
-            <div className="h-[350px] w-full">
+          <motion.div variants={itemVariants} className="md:col-span-2 lg:col-span-2 rounded-2xl border border-slate-200/60 bg-white/80 backdrop-blur-sm p-3.5 sm:p-6 shadow-sm transition-shadow hover:shadow-md">
+            <h3 className="mb-3 sm:mb-4 text-base sm:text-lg font-semibold text-slate-800">Monthly Uptime Trend</h3>
+            <div className="h-[240px] sm:h-[340px] w-full">
               <ChartContainer config={{}} className="h-full w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={metrics.monthlyUptimeTrend} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
@@ -144,9 +144,9 @@ export default function CustomerMetricsPage() {
           </motion.div>
 
           {/* 2. Total Faults by Month */}
-          <motion.div variants={itemVariants} className="rounded-2xl border border-slate-200/60 bg-white/80 backdrop-blur-sm p-6 shadow-sm transition-shadow hover:shadow-md">
-            <h3 className="mb-4 text-lg font-semibold text-slate-800">Total Faults by Month</h3>
-            <div className="h-[300px] w-full">
+          <motion.div variants={itemVariants} className="rounded-2xl border border-slate-200/60 bg-white/80 backdrop-blur-sm p-3.5 sm:p-6 shadow-sm transition-shadow hover:shadow-md">
+            <h3 className="mb-3 sm:mb-4 text-base sm:text-lg font-semibold text-slate-800">Total Faults by Month</h3>
+            <div className="h-[240px] sm:h-[300px] w-full">
               <ChartContainer config={{}} className="h-full w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={metrics.totalFaultsByMonth}>
@@ -178,9 +178,9 @@ export default function CustomerMetricsPage() {
           </motion.div>
 
           {/* 3. Fault Severity */}
-          <motion.div variants={itemVariants} className="rounded-2xl border border-slate-200/60 bg-white/80 backdrop-blur-sm p-6 shadow-sm transition-shadow hover:shadow-md">
-            <h3 className="mb-4 text-lg font-semibold text-slate-800">Fault Severity</h3>
-            <div className="h-[300px] w-full">
+          <motion.div variants={itemVariants} className="rounded-2xl border border-slate-200/60 bg-white/80 backdrop-blur-sm p-3.5 sm:p-6 shadow-sm transition-shadow hover:shadow-md">
+            <h3 className="mb-3 sm:mb-4 text-base sm:text-lg font-semibold text-slate-800">Fault Severity</h3>
+            <div className="h-[240px] sm:h-[300px] w-full">
               <ChartContainer config={{}} className="h-full w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={metrics.faultSeverity}>
@@ -188,7 +188,7 @@ export default function CustomerMetricsPage() {
                     <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: "#64748b", fontSize: 12 }} dy={10} />
                     <YAxis axisLine={false} tickLine={false} tick={{ fill: "#64748b", fontSize: 12 }} dx={-10} allowDecimals={false} />
                     <Tooltip content={<ChartTooltipContent />} cursor={false} />
-                    <Legend wrapperStyle={{ paddingTop: "20px", fontSize: "12px" }} />
+                    <Legend wrapperStyle={{ paddingTop: "12px", fontSize: "12px" }} />
                     <Bar dataKey="Critical" stackId="a" fill="#ef4444" maxBarSize={50} isAnimationActive={true} animationBegin={1400} animationDuration={1000} activeBar={{ stroke: '#dc2626', strokeWidth: 2, fillOpacity: 0.8 }} />
                     <Bar dataKey="Medium" stackId="a" fill="#f59e0b" maxBarSize={50} isAnimationActive={true} animationBegin={1400} animationDuration={1200} activeBar={{ stroke: '#d97706', strokeWidth: 2, fillOpacity: 0.8 }} />
                     <Bar dataKey="Low" stackId="a" fill="#3b82f6" radius={[6, 6, 0, 0]} maxBarSize={50} isAnimationActive={true} animationBegin={1400} animationDuration={1400} activeBar={{ stroke: '#2563eb', strokeWidth: 2, fillOpacity: 0.8 }} />
@@ -199,9 +199,9 @@ export default function CustomerMetricsPage() {
           </motion.div>
 
           {/* 4. Fault Category Distribution */}
-          <motion.div variants={itemVariants} className="rounded-2xl border border-slate-200/60 bg-white/80 backdrop-blur-sm p-6 shadow-sm transition-shadow hover:shadow-md">
-            <h3 className="mb-4 text-lg font-semibold text-slate-800">Fault Category Distribution</h3>
-            <div className="h-[300px] w-full">
+          <motion.div variants={itemVariants} className="rounded-2xl border border-slate-200/60 bg-white/80 backdrop-blur-sm p-3.5 sm:p-6 shadow-sm transition-shadow hover:shadow-md">
+            <h3 className="mb-3 sm:mb-4 text-base sm:text-lg font-semibold text-slate-800">Fault Category Distribution</h3>
+            <div className="h-[260px] sm:h-[300px] w-full">
               {metrics.faultCategoryDistribution.length === 0 ? (
                 <div className="flex h-full items-center justify-center text-slate-500">No data available</div>
               ) : (
@@ -211,9 +211,9 @@ export default function CustomerMetricsPage() {
                       <Pie
                         data={metrics.faultCategoryDistribution}
                         cx="50%"
-                        cy="50%"
-                        innerRadius={70}
-                        outerRadius={100}
+                        cy="46%"
+                        innerRadius={52}
+                        outerRadius={78}
                         paddingAngle={3}
                         dataKey="value"
                         stroke="none"
@@ -230,7 +230,7 @@ export default function CustomerMetricsPage() {
                         ))}
                       </Pie>
                       <Tooltip content={<ChartTooltipContent />} />
-                      <Legend layout="vertical" verticalAlign="middle" align="right" wrapperStyle={{ fontSize: "12px" }} />
+                      <Legend layout="horizontal" verticalAlign="bottom" align="center" wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
                     </PieChart>
                   </ResponsiveContainer>
                 </ChartContainer>
@@ -239,9 +239,9 @@ export default function CustomerMetricsPage() {
           </motion.div>
 
           {/* 5. Repeat Fault Comparison */}
-          <motion.div variants={itemVariants} className="rounded-2xl border border-slate-200/60 bg-white/80 backdrop-blur-sm p-6 shadow-sm transition-shadow hover:shadow-md">
-            <h3 className="mb-4 text-lg font-semibold text-slate-800">Repeat Fault Comparison</h3>
-            <div className="h-[300px] w-full">
+          <motion.div variants={itemVariants} className="rounded-2xl border border-slate-200/60 bg-white/80 backdrop-blur-sm p-3.5 sm:p-6 shadow-sm transition-shadow hover:shadow-md">
+            <h3 className="mb-3 sm:mb-4 text-base sm:text-lg font-semibold text-slate-800">Repeat Fault Comparison</h3>
+            <div className="h-[250px] sm:h-[300px] w-full">
               <ChartContainer config={{}} className="h-full w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={metrics.repeatFaultComparison}>
@@ -249,7 +249,7 @@ export default function CustomerMetricsPage() {
                     <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: "#64748b", fontSize: 12 }} dy={10} />
                     <YAxis axisLine={false} tickLine={false} tick={{ fill: "#64748b", fontSize: 12 }} dx={-10} allowDecimals={false} />
                     <Tooltip content={<ChartTooltipContent />} cursor={false} />
-                    <Legend wrapperStyle={{ paddingTop: "20px", fontSize: "12px" }} />
+                    <Legend wrapperStyle={{ paddingTop: "12px", fontSize: "12px" }} />
                     <Bar dataKey="Link Down" fill="#f43f5e" radius={[4, 4, 0, 0]} maxBarSize={16} isAnimationActive={true} animationBegin={800} animationDuration={1000} activeBar={{ stroke: '#e11d48', strokeWidth: 2, fillOpacity: 0.8 }} />
                     <Bar dataKey="Packet Drops" fill="#f59e0b" radius={[4, 4, 0, 0]} maxBarSize={16} isAnimationActive={true} animationBegin={900} animationDuration={1100} activeBar={{ stroke: '#d97706', strokeWidth: 2, fillOpacity: 0.8 }} />
                     <Bar dataKey="Latency Very High" fill="#8b5cf6" radius={[4, 4, 0, 0]} maxBarSize={16} isAnimationActive={true} animationBegin={1000} animationDuration={1200} activeBar={{ stroke: '#7c3aed', strokeWidth: 2, fillOpacity: 0.8 }} />
@@ -261,9 +261,9 @@ export default function CustomerMetricsPage() {
           </motion.div>
 
           {/* 6. MTTR Trend - FULL WIDTH */}
-          <motion.div variants={itemVariants} className="md:col-span-2 lg:col-span-2 rounded-2xl border border-slate-200/60 bg-white/80 backdrop-blur-sm p-6 shadow-sm transition-shadow hover:shadow-md">
-            <h3 className="mb-4 text-lg font-semibold text-slate-800">MTTR Trend (Hours)</h3>
-            <div className="h-[350px] w-full">
+          <motion.div variants={itemVariants} className="md:col-span-2 lg:col-span-2 rounded-2xl border border-slate-200/60 bg-white/80 backdrop-blur-sm p-3.5 sm:p-6 shadow-sm transition-shadow hover:shadow-md">
+            <h3 className="mb-3 sm:mb-4 text-base sm:text-lg font-semibold text-slate-800">MTTR Trend (Hours)</h3>
+            <div className="h-[240px] sm:h-[340px] w-full">
               <ChartContainer config={{}} className="h-full w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={metrics.mttrTrend}>

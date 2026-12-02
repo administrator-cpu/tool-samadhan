@@ -78,12 +78,14 @@ export class MetricService {
       query = sql`${query} AND t.circuit_description = ${circuitId}`;
     }
 
-    // If totalCircuits is omitted, query CRM for connection count as fallback
+    // If totalCircuits is omitted, query CRM for connection count as fallback (legacy USER only)
     if (!totalCircuits || totalCircuits <= 0) {
-      const userRes = await db.execute(sql`SELECT name FROM users WHERE id = ${parsedUserId}`);
-      const userName = userRes.rows[0]?.name as string | undefined;
-      if (userName) {
-        totalCircuits = await fetchCustomerConnectionsCountFromCrm(userName);
+      const userRes = await db.execute(sql`SELECT name, role FROM users WHERE id = ${parsedUserId}`);
+      const userRow = userRes.rows[0] as { name?: string; role?: string } | undefined;
+      if (userRow?.role === 'END_USER') {
+        totalCircuits = 1;
+      } else if (userRow?.name) {
+        totalCircuits = await fetchCustomerConnectionsCountFromCrm(userRow.name);
       }
     }
 

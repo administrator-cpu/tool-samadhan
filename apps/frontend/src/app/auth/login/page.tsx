@@ -6,9 +6,28 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
-import { ArrowRight, Lock, Mail, Loader2, Eye, EyeOff, AlertCircle, AlertTriangle } from "lucide-react";
+import {
+  ArrowRight,
+  Lock,
+  Mail,
+  Phone,
+  Loader2,
+  Eye,
+  EyeOff,
+  AlertTriangle,
+} from "lucide-react";
 import icon from "@/assets/Samadhan-Logo.png";
 import Image from "next/image";
+
+type LoginMode = "email" | "phone";
+
+interface FormErrors {
+  email?: string;
+  password?: string;
+  phone?: string;
+  general?: string;
+  isDeactivated?: boolean;
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -32,22 +51,23 @@ export default function LoginPage() {
     }
   }, [isAuthenticated, isSessionChecked, _hasHydrated, router, getDashboardPath, user, clearAuth]);
 
-  interface FormErrors {
-    email?: string;
-    password?: string;
-    general?: string;
-    isDeactivated?: boolean;
-  }
-
+  const [mode, setMode] = useState<LoginMode>("email");
   const [formData, setFormData] = useState({
     email: "",
     password: "",
+    phone: "",
   });
   const [errors, setErrors] = useState<FormErrors>({});
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const validate = () => {
+  const switchMode = (nextMode: LoginMode) => {
+    if (nextMode === mode) return;
+    setMode(nextMode);
+    setErrors({});
+  };
+
+  const validateEmailLogin = () => {
     const newErrors: FormErrors = {};
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -67,12 +87,31 @@ export default function LoginPage() {
     return Object.keys(newErrors).length === 0;
   };
 
+  const validatePhoneLogin = () => {
+    const newErrors: FormErrors = {};
+    const digits = formData.phone.replace(/\D/g, "");
+    const stripped =
+      digits.length === 12 && digits.startsWith("91")
+        ? digits.slice(2)
+        : digits.length === 11 && digits.startsWith("0")
+        ? digits.slice(1)
+        : digits;
+
+    if (!formData.phone.trim()) {
+      newErrors.phone = "Phone number is required";
+    } else if (!/^[6-9]\d{9}$/.test(stripped)) {
+      newErrors.phone = "Enter a valid 10-digit Indian mobile number";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
     }));
-    // Clear errors when user starts modifying fields
     setErrors((prev) => ({
       ...prev,
       [e.target.name]: undefined,
@@ -81,42 +120,74 @@ export default function LoginPage() {
     }));
   };
 
+  const getOrCreateDeviceId = (): string | undefined => {
+    if (typeof window === "undefined") return undefined;
+    try {
+      const storageKey = "samadhan_device_id";
+      let id = localStorage.getItem(storageKey);
+      if (!id) {
+        id =
+          typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+            ? `web-${crypto.randomUUID()}`
+            : `web-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        localStorage.setItem(storageKey, id);
+      }
+      return id;
+    } catch {
+      return undefined;
+    }
+  };
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!validate()) return;
-    
+    const isValid = mode === "email" ? validateEmailLogin() : validatePhoneLogin();
+    if (!isValid) return;
+
     setIsLoading(true);
 
     try {
-      const response = await api.post("/login", formData);
-      const { user, accessToken } = response.data;
+      const response =
+        mode === "email"
+          ? await api.post("/login", { email: formData.email, password: formData.password })
+          : await api.post("/login/phone", {
+              phone: formData.phone.trim(),
+              deviceId: getOrCreateDeviceId(),
+            });
 
-      setAuth(user, accessToken);
-      toast.success(`Welcome back, ${user.name}!`);
-      const dashboardPath = getDashboardPath();
+      const { user: loggedInUser, accessToken } = response?.data ?? {};
+      if (!loggedInUser || !accessToken) {
+        throw new Error(
+          mode === "phone"
+            ? "No active subscriber account found for this phone number."
+            : "Invalid credentials. Please try again."
+        );
+      }
+
+      setAuth(loggedInUser, accessToken);
+      toast.success(`Welcome back, ${loggedInUser.name || "User"}!`);
+      const dashboardPath = useAuthStore.getState().getDashboardPath();
       router.push(dashboardPath);
     } catch (error: any) {
       console.warn("[AUTH] Login failed:", error?.message || error);
-      const message = error?.message || "Invalid credentials. Please try again.";
-      toast.error(message);
-      
+      const message =
+        error?.message ||
+        (mode === "phone"
+          ? "No active subscriber account found for this phone number."
+          : "Invalid credentials. Please try again.");
+
       if (error?.code === "ACCOUNT_INACTIVE" || error?.statusCode === 403) {
         setErrors({
           general: error.message || "Your account has been deactivated. Please contact support.",
           isDeactivated: true,
         });
       } else if (error?.code === "INVALID_CREDENTIALS" || error?.statusCode === 401) {
-        setErrors({
-          general: "Invalid email or password. Please try again.",
-        });
-      } else if (message.toLowerCase().includes("email")) {
-        setErrors((prev) => ({ ...prev, email: message }));
-      } else if (message.toLowerCase().includes("password")) {
-        setErrors((prev) => ({ ...prev, password: message }));
+        toast.error(
+          mode === "phone"
+            ? message
+            : "Invalid email or password. Please try again."
+        );
       } else {
-        setErrors({
-          general: message,
-        });
+        toast.error(message);
       }
     } finally {
       setIsLoading(false);
@@ -124,173 +195,246 @@ export default function LoginPage() {
   };
 
   return (
-    <div className={`min-h-screen bg-slate-50 antialiased selection:bg-primary selection:text-white`}>
-      
+    <div className="min-h-svh bg-slate-50 antialiased selection:bg-primary selection:text-white">
       {/* Background blobs */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-40">
         <div className="absolute -left-40 -top-40 h-[800px] w-[800px] rounded-full bg-[#F5821F]/20 blur-[120px] mix-blend-multiply" />
         <div className="absolute bottom-0 right-0 h-[600px] w-[600px] rounded-full bg-[#D9430F]/20 blur-[100px] mix-blend-multiply" />
       </div>
 
-      <main className="relative z-10 flex min-h-screen items-center justify-center p-6">
-        <div className="w-full max-w-[440px] rounded-3xl border border-slate-200/70 bg-white p-10 shadow-[0_10px_40px_-10px_rgba(42,20,180,0.08)]">
+      <main className="relative z-10 flex min-h-svh items-center justify-center px-3 py-6 sm:p-6">
+        <div className="w-full max-w-[440px] rounded-3xl border border-slate-200/70 bg-white p-5 sm:p-10 shadow-[0_10px_40px_-10px_rgba(42,20,180,0.08)]">
           {/* Header */}
-          <div className="mb-12 flex flex-col items-center text-center">
-            <div className="mb-6 flex items-center justify-center">
-              <Image src={icon} alt="icon" width={60} height={60} />
+          <div className="mb-8 flex flex-col items-center text-center">
+            <div className="mb-5 flex items-center justify-center">
+              <Image src={icon} alt="Samadhan" width={60} height={60} />
             </div>
 
-            <h1 className="mb-2 text-4xl font-bold tracking-tight text-slate-900 font-heading">
+            <h1 className="mb-2 text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 font-heading">
               Welcome Back
             </h1>
 
-            <p className="text-slate-500 font-body">
-              Sign in to continue to Samadhan
+            <p className="text-sm sm:text-base text-slate-500 font-body">
+              {mode === "phone"
+                ? "Sign in with your registered broadband mobile number"
+                : "Sign in to continue to Samadhan"}
             </p>
           </div>
 
+          {/* Segmented Login Mode Toggle (GPU transform-only sliding thumb) */}
+          <div
+            role="tablist"
+            aria-label="Sign in method"
+            className="relative mb-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg bg-white shadow-xs transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+              style={{
+                transform: mode === "phone" ? "translateX(100%)" : "translateX(0%)",
+              }}
+            />
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "email"}
+              onClick={() => switchMode("email")}
+              className={`relative z-10 flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-colors duration-150 ${
+                mode === "email" ? "text-slate-900" : "text-slate-500 hover:text-slate-700"
+              }`}
+            >
+              <Mail className="h-4 w-4 shrink-0" />
+              <span>Email</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "phone"}
+              onClick={() => switchMode("phone")}
+              className={`relative z-10 flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-colors duration-150 ${
+                mode === "phone" ? "text-slate-900" : "text-slate-500 hover:text-slate-700"
+              }`}
+            >
+              <Phone className="h-4 w-4 shrink-0" />
+              <span>Phone (Subscriber)</span>
+            </button>
+          </div>
+
           {/* Form */}
-          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
-            {/* General / Deactivation Error Alert Banner */}
-            {errors.general && (
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+            {/* Account Deactivated Alert Banner */}
+            {errors.isDeactivated && errors.general && (
               <div
                 role="alert"
-                className={`flex items-start gap-3 rounded-xl border p-4 text-sm transition-all duration-200 animate-in fade-in slide-in-from-top-1 ${
-                  errors.isDeactivated
-                    ? "border-amber-200 bg-amber-50/90 text-amber-900"
-                    : "border-red-200 bg-red-50/90 text-red-900"
-                }`}
+                className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/90 p-4 text-sm text-amber-900 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
               >
-                {errors.isDeactivated ? (
-                  <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />
-                ) : (
-                  <AlertCircle className="h-5 w-5 shrink-0 text-red-600 mt-0.5" />
-                )}
-                <div className="flex-1">
-                  <p className="font-semibold">
-                    {errors.isDeactivated ? "Account Deactivated" : "Sign In Failed"}
-                  </p>
-                  <p className="mt-0.5 text-xs sm:text-sm leading-relaxed opacity-90">
+                <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">Account Deactivated</p>
+                  <p className="mt-0.5 text-xs sm:text-sm leading-relaxed opacity-90 [overflow-wrap:anywhere]">
                     {errors.general}
                   </p>
-                  {errors.isDeactivated && (
-                    <div className="mt-2 text-xs">
-                      <a
-                        href="mailto:support@samadhan.com"
-                        className="font-medium text-amber-900 underline hover:text-amber-950"
-                      >
-                        Contact Support &rarr;
-                      </a>
-                    </div>
-                  )}
+                  <div className="mt-2 text-xs">
+                    <a
+                      href="mailto:support@samadhan.com"
+                      className="font-medium text-amber-900 underline hover:text-amber-950"
+                    >
+                      Contact Support &rarr;
+                    </a>
+                  </div>
                 </div>
               </div>
             )}
 
-            {/* Email */}
-            <div className="flex flex-col gap-2">
-              <label
-                htmlFor="email"
-                className="text-sm font-medium text-slate-900"
-              >
-                Email Address
-              </label>
+            {mode === "email" ? (
+              <>
+                {/* Email */}
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="email" className="text-sm font-medium text-slate-900">
+                    Email Address
+                  </label>
 
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+                  <div className="relative">
+                    <Mail className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
 
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="name@company.com"
-                  className={`w-full rounded-lg border ${errors.email ? 'border-red-500 focus:ring-red-200' : 'border-slate-300 focus:border-primary focus:ring-primary'} bg-white py-4 pl-12 pr-4 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:outline-none focus:ring-1`}
-                />
-              </div>
-              {errors.email && (
-                <p className="text-xs font-medium text-red-500 ml-1">{errors.email}</p>
-              )}
-            </div>
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      placeholder="name@company.com"
+                      className={`w-full rounded-lg border ${
+                        errors.email
+                          ? "border-red-500 focus:ring-red-200"
+                          : "border-slate-300 focus:border-primary focus:ring-primary"
+                      } bg-white py-4 pl-12 pr-4 text-slate-900 placeholder:text-slate-400 shadow-sm transition-colors duration-150 focus:outline-none focus:ring-1`}
+                    />
+                  </div>
+                  {errors.email && (
+                    <p className="text-xs font-medium text-red-500 ml-1">{errors.email}</p>
+                  )}
+                </div>
 
-            {/* Password */}
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor="password"
-                  className="text-sm font-medium text-slate-900"
-                >
-                  Password
+                {/* Password */}
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor="password" className="text-sm font-medium text-slate-900">
+                      Password
+                    </label>
+
+                    <Link
+                      href="/auth/forgot-password"
+                      className="text-sm font-medium text-primary transition-colors hover:underline"
+                    >
+                      Forgot Password?
+                    </Link>
+                  </div>
+
+                  <div className="relative">
+                    <Lock className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+
+                    <input
+                      id="password"
+                      name="password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="current-password"
+                      value={formData.password}
+                      onChange={handleChange}
+                      placeholder="••••••••"
+                      className={`w-full rounded-lg border ${
+                        errors.password
+                          ? "border-red-500 focus:ring-red-200"
+                          : "border-slate-300 focus:border-primary focus:ring-primary"
+                      } bg-white py-4 pl-12 pr-12 text-slate-900 placeholder:text-slate-400 shadow-sm transition-colors duration-150 focus:outline-none focus:ring-1`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 transition-[color,transform] duration-150 hover:text-slate-600 focus:outline-none active:scale-95"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                    >
+                      {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                    </button>
+                  </div>
+                  {errors.password && (
+                    <p className="text-xs font-medium text-red-500 ml-1">{errors.password}</p>
+                  )}
+                </div>
+              </>
+            ) : (
+              /* Phone-Only End-User Login */
+              <div className="flex flex-col gap-2">
+                <label htmlFor="phone" className="text-sm font-medium text-slate-900">
+                  Registered Mobile Number
                 </label>
 
-                <Link
-                  href="/auth/forgot-password"
-                  className="text-sm font-medium text-primary transition hover:underline"
-                >
-                  Forgot Password?
-                </Link>
+                <div className="relative flex items-center">
+                  <span className="pointer-events-none absolute left-3.5 flex items-center gap-1.5 border-r border-slate-200 pr-2.5 text-sm font-semibold text-slate-500 tabular-nums">
+                    +91
+                  </span>
+
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    inputMode="numeric"
+                    enterKeyHint="go"
+                    autoComplete="tel-national"
+                    maxLength={14}
+                    value={formData.phone}
+                    onChange={handleChange}
+                    placeholder="98XXX XXX10"
+                    className={`w-full rounded-lg border ${
+                      errors.phone
+                        ? "border-red-500 focus:ring-red-200"
+                        : "border-slate-300 focus:border-primary focus:ring-primary"
+                    } bg-white py-4 pl-16 pr-4 text-slate-900 tabular-nums placeholder:text-slate-400 shadow-sm transition-colors duration-150 focus:outline-none focus:ring-1`}
+                  />
+                </div>
+                {errors.phone ? (
+                  <p className="text-xs font-medium text-red-500 ml-1">{errors.phone}</p>
+                ) : (
+                  <p className="text-xs text-slate-500 ml-1">
+                    End-user login only — no password required.
+                  </p>
+                )}
               </div>
+            )}
 
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-
-                <input
-                  id="password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="••••••••"
-                  className={`w-full rounded-lg border ${errors.password ? 'border-red-500 focus:ring-red-200' : 'border-slate-300 focus:border-primary focus:ring-primary'} bg-white py-4 pl-12 pr-12 text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:outline-none focus:ring-1`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 transition-all  hover:text-slate-600 focus:outline-none active:scale-95"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-5 w-5" />
-                  ) : (
-                    <Eye className="h-5 w-5" />
-                  )}
-                </button>
-              </div>
-              {errors.password && (
-                <p className="text-xs font-medium text-red-500 ml-1">{errors.password}</p>
-              )}
-            </div>
-
-            {/* Button */}
+            {/* Submit Button */}
             <button
               type="submit"
               disabled={isLoading}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-brand-gradient px-6 py-4 text-xs font-semibold uppercase tracking-widest text-white shadow-lg shadow-ember/20 transition duration-200 hover:bg-brand-gradient-hover border-none active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-brand-gradient px-6 py-4 text-xs font-semibold uppercase tracking-widest text-white shadow-lg shadow-ember/20 transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-brand-gradient-hover border-none active:scale-[0.97] disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Signing In...
+                  {mode === "phone" ? "Verifying Number..." : "Signing In..."}
                 </>
               ) : (
                 <>
-                  Sign In to Dashboard
-                  <ArrowRight className="h-4 w-4" />
+                  {mode === "phone" ? "Continue with Phone" : "Sign In to Dashboard"}
+                  <ArrowRight className="h-4 w-4 shrink-0" />
                 </>
               )}
             </button>
           </form>
 
           <div className="mt-8 text-center border-t border-slate-100 pt-6">
-            <Link 
-              href="/guest/login" 
-              className="text-sm font-medium text-slate-600 hover:text-primary transition"
+            <Link
+              href="/guest/login"
+              className="text-sm font-medium text-slate-600 hover:text-primary transition-colors"
             >
-              Want to raise a ticket without an account?<br/><span className="text-primary underline underline-offset-4 font-semibold">Continue as Guest</span>
+              Want to raise a ticket without an account?
+              <br />
+              <span className="text-primary underline underline-offset-4 font-semibold">
+                Continue as Guest
+              </span>
             </Link>
           </div>
-
         </div>
       </main>
     </div>

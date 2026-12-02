@@ -12,7 +12,7 @@ import { AppError } from '../errors/AppError.js';
 import { ErrorCodes } from '../errors/error-codes.js';
 import { UserService } from './user.service.js';
 import ticketEventEmitter from '../lib/event-emitter.js';
-import { UserRole } from '../types/dto.js';
+import { UserRole, isCustomerRole } from '../types/dto.js';
 import { formatTicketEvent } from '../utils/event-formatter.js';
 import { ticketAutomationQueue, translationQueue } from '../config/redis.js';
 import { logger } from '../lib/logger.js';
@@ -24,7 +24,7 @@ export class TicketService {
     const result = await db.transaction(async (tx) => {
       let customerId: string | null = null;
 
-      if (actorRole === UserRole.USER) {
+      if (isCustomerRole(actorRole)) {
         const user = await UserRepository.findById(tx, actorUserId);
         if (user && user.is_active === false) {
           throw new AppError(403, 'Your account has been deactivated. Please contact support.', ErrorCodes.ACCOUNT_INACTIVE);
@@ -45,7 +45,7 @@ export class TicketService {
         } else if (dto.customerEmail) {
           const user = await UserRepository.findByEmail(tx, dto.customerEmail);
           if (!user) throw new AppError(404, 'Customer with this email not found', ErrorCodes.CUSTOMER_NOT_FOUND);
-          if (user.role !== UserRole.USER) throw new AppError(400, 'Provided email does not belong to a customer', ErrorCodes.VALIDATION_ERROR);
+          if (!isCustomerRole(user.role)) throw new AppError(400, 'Provided email does not belong to a customer', ErrorCodes.VALIDATION_ERROR);
           if (user.is_active === false) {
             throw new AppError(400, 'Customer account is inactive.', ErrorCodes.CUSTOMER_INACTIVE);
           }
@@ -67,7 +67,7 @@ export class TicketService {
 
       const ticket = await TicketRepository.create(tx, {
         customerId: customerId as string,
-        createdByUserId: (actorRole !== UserRole.USER && actorRole !== 'GUEST') ? actorUserId : null,
+        createdByUserId: (!isCustomerRole(actorRole) && actorRole !== 'GUEST') ? actorUserId : null,
         assignedEmployeeId: null,
         issueCategoryId: dto.issueCategoryId,
         circuitDescription: dto.circuitDescription ? String(dto.circuitDescription) : '',
@@ -214,25 +214,27 @@ export class TicketService {
         searchQuery: filters.searchQuery,
         sortField: filters.sortField,
         sortOrder: filters.sortOrder,
-        isCustomer: role === UserRole.USER,
+        isCustomer: isCustomerRole(role),
       };
 
-      if (role === UserRole.USER) {
+      if (isCustomerRole(role)) {
         const cust = await CustomerRepository.findByUserId(tx, userId);
         if (!cust) return { tickets: [], pagination: { totalPages: 0, currentPage: page, limit, totalCount: 0 } };
         queryFilters.customerId = cust.id;
 
-        // Fetch circuits from CRM
-        const user = await UserRepository.findById(tx, userId);
-        if (user) {
-           try {
-             const crmData = await UserService.getCustomerConnectionsFromCrm(user.name);
-             if (crmData && crmData.connections) {
-                queryFilters.crmCircuitIds = crmData.connections.map(c => c.id).filter(Boolean);
+        // Only legacy B2B customers (USER) have CRM circuits; END_USER subscribers live in BharatRadius
+        if (role === UserRole.USER) {
+          const user = await UserRepository.findById(tx, userId);
+          if (user) {
+             try {
+               const crmData = await UserService.getCustomerConnectionsFromCrm(user.name);
+               if (crmData && crmData.connections) {
+                  queryFilters.crmCircuitIds = crmData.connections.map(c => c.id).filter(Boolean);
+               }
+             } catch (e) {
+               console.error("Failed to fetch CRM connections for ticket filtering");
              }
-           } catch (e) {
-             console.error("Failed to fetch CRM connections for ticket filtering");
-           }
+          }
         }
       } else if (role === UserRole.SUPPORT_AGENT) {
         const emp = await EmployeeRepository.findByUserId(tx, userId);
@@ -267,7 +269,7 @@ export class TicketService {
       const ticketInfo = await TicketRepository.findTicketTimelineInfo(tx, ticketId);
       if (!ticketInfo) throw new AppError(404, 'Ticket not found', ErrorCodes.TICKET_NOT_FOUND);
 
-      if (role === UserRole.USER && !await TicketRepository.checkCustomerOwnership(tx, ticketInfo.customer_row_id, userId)) {
+      if (isCustomerRole(role) && !await TicketRepository.checkCustomerOwnership(tx, ticketInfo.customer_row_id, userId)) {
         throw new AppError(403, 'You do not have access to this ticket', ErrorCodes.FORBIDDEN);
       }
       
@@ -286,7 +288,7 @@ export class TicketService {
         events = eventRes.events;
         hasMore = eventRes.hasMore;
       } else {
-        events = await TicketEventRepository.findByTicketId(tx, ticketId, role === UserRole.USER);
+        events = await TicketEventRepository.findByTicketId(tx, ticketId, isCustomerRole(role));
       }
 
       events = events.map(e => formatTicketEvent(e));
@@ -327,14 +329,14 @@ export class TicketService {
         throw new AppError(403, 'Cannot add events to a closed ticket', ErrorCodes.TICKET_CLOSED);
       }
 
-      if (role === UserRole.USER && !ticket.allow_customer_reply) {
+      if (isCustomerRole(role) && !ticket.allow_customer_reply) {
         throw new AppError(403, 'Replies are currently disabled for this ticket', ErrorCodes.TICKET_LOCKED);
       }
 
       let eventType = 'INTERNAL_NOTE';
       let visibleToCustomer = dto.visibleToCustomer !== false;
       
-      if (role === UserRole.USER) {
+      if (isCustomerRole(role)) {
         eventType = 'USER_REPLY';
         visibleToCustomer = true;
       } else if (role === UserRole.SUPPORT_AGENT) {

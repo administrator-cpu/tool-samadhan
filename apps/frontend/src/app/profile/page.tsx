@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
+import { isCustomerRole, formatRoleLabel } from "@/lib/roles";
 import { useUICacheStore } from "@/store/useUICacheStore";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
@@ -197,43 +198,62 @@ export default function ProfilePage() {
   const canEditImage = true;
 
   return (
-    <div className="min-h-screen bg-white pb-20 antialiased flex justify-center flex-col items-center">
+    <div className="min-h-full bg-white pb-16 sm:pb-20 antialiased flex justify-start flex-col items-center">
       {/* Premium Header Banner */}
-      <div className="h-64 w-full bg-slate-900 relative overflow-hidden">
+      <div className="h-36 sm:h-64 w-full bg-slate-900 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-[#F5821F]/20 to-transparent" />
         <div className="absolute -bottom-24 -right-24 h-64 w-64 rounded-full bg-white/5 blur-3xl" />
       </div>
 
-      <div className="mx-auto -mt-32 max-w-2xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto -mt-16 sm:-mt-32 w-full max-w-2xl px-3 sm:px-6 lg:px-8">
         <div className="overflow-hidden">
           
           {/* Main Profile Section */}
-          <div className="flex flex-col items-center px-8 py-12 text-center">
+          <div className="flex flex-col items-center px-1 py-4 sm:px-8 sm:py-12 text-center">
             
             {/* Avatar */}
-            <div className="relative mb-6 group">
-              <div className="relative flex h-42 w-42 items-center justify-center rounded-full bg-slate-50 text-indigo-600 ring-8 ring-white shadow-2xl overflow-hidden">
+            <div className="relative mb-4 sm:mb-6 group">
+              {canEditImage && (
+                <input 
+                  id="profile-photo-input"
+                  type="file" 
+                  accept="image/jpeg, image/png, image/webp, image/heic" 
+                  className="hidden" 
+                  onChange={handleImageSelect}
+                  disabled={uploadingImage}
+                />
+              )}
+              <div className="relative flex h-28 w-28 sm:h-42 sm:w-42 items-center justify-center rounded-full bg-slate-50 text-indigo-600 ring-4 sm:ring-8 ring-white shadow-2xl overflow-hidden">
                 {uploadingImage ? (
                   <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
                 ) : user.profile_image ? (
                   <Image src={user.profile_image} alt="Profile Image" fill className="object-cover" />
                 ) : (
-                  <User size={56} strokeWidth={1.5} />
+                  <User className="h-11 w-11 sm:h-14 sm:w-14" strokeWidth={1.5} />
                 )}
 
-                {/* Hover Overlay */}
-                {canEditImage && ( <label className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center bg-black/50 text-white opacity-0 transition-opacity group-hover:opacity-100">
-                  <Camera size={24} />
-                  <span className="mt-1 text-xs font-medium">Change</span>
-                  <input 
-                    type="file" 
-                    accept="image/jpeg, image/png, image/webp, image/heic" 
-                    className="hidden" 
-                    onChange={handleImageSelect}
-                    disabled={uploadingImage}
-                  />
-                </label>)}
+                {/* Desktop Hover Overlay */}
+                {canEditImage && (
+                  <label
+                    htmlFor="profile-photo-input"
+                    className="absolute inset-0 hidden sm:flex cursor-pointer flex-col items-center justify-center bg-black/50 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                  >
+                    <Camera size={24} />
+                    <span className="mt-1 text-xs font-medium">Change</span>
+                  </label>
+                )}
               </div>
+
+              {/* Mobile Touch-Visible Camera Badge */}
+              {canEditImage && !uploadingImage && (
+                <label
+                  htmlFor="profile-photo-input"
+                  aria-label="Change profile photo"
+                  className="sm:hidden absolute bottom-0 right-0 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-slate-900 text-white ring-2 ring-white shadow-md active:scale-95 transition-transform"
+                >
+                  <Camera size={16} />
+                </label>
+              )}
 
               {/* Remove Image Button */}
               {user.profile_image && !uploadingImage && canEditImage && (
@@ -249,11 +269,11 @@ export default function ProfilePage() {
             </div>
 
             {/* Name & Role */}
-            <div className="mb-10">
-              <h2 className="text-3xl font-black tracking-tight text-slate-900">{user.name}</h2>
+            <div className="mb-6 sm:mb-10">
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">{user.name}</h2>
               <div className="mt-2 flex items-center justify-center gap-2">
-                <span className="rounded-full bg-[#F5821F]/10 px-3 mt-2 py-1 text-[10px] font-black uppercase tracking-widest text-primary border border-primary/20">
-                  {user.role === 'USER' ? 'Customer' : user.role.replace('_', ' ')}
+                <span className="rounded-full bg-[#F5821F]/10 px-3 mt-1 py-1 text-[10px] font-black uppercase tracking-widest text-primary border border-primary/20">
+                  {formatRoleLabel(user.role)}
                 </span>
               </div>
             </div>
@@ -304,7 +324,7 @@ export default function ProfilePage() {
                     setUpdatingProfile(false);
                   }
                 }}
-                className="min-w-[500px] space-y-6 text-left border-t border-slate-50 pt-10"
+                className="w-full space-y-6 text-left border-t border-slate-100 pt-6 sm:pt-10"
               >
                 <div>
                   <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Full Name</label>
@@ -355,12 +375,12 @@ export default function ProfilePage() {
             ) : (
               <>
                 {/* Account Information (Mixed) */}
-                <div className="w-full space-y-6 border-t border-slate-50 pt-10">
-                  <div className="grid grid-cols-1 gap-6 text-left sm:grid-cols-2">
+                <div className="w-full space-y-4 sm:space-y-6 border-t border-slate-100 pt-6 sm:pt-10">
+                  <div className="grid grid-cols-1 gap-3.5 sm:gap-6 text-left sm:grid-cols-2">
                     <ProfileDetail 
                       icon={<Mail className="text-slate-400" size={18} />} 
                       label="Email Address" 
-                      value={user.email} 
+                      value={user.email || "Not provided"} 
                     />
                     <ProfileDetail 
                       icon={<Phone className="text-slate-400" size={18} />} 
@@ -373,8 +393,8 @@ export default function ProfilePage() {
             )}
  
             {/* Actions */}
-            <div className="mt-12 flex w-full flex-col gap-4">
-              {!isEditing && (
+            <div className="mt-6 sm:mt-12 flex w-full flex-col gap-3 sm:gap-4">
+              {!isEditing && !isCustomerRole(user.role) && (
                 <button 
                   onClick={() => setIsEditing(true)}
                   className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-gradient text-sm font-black text-white hover:bg-brand-gradient-hover transition-all active:scale-[0.98]"
@@ -470,13 +490,13 @@ export default function ProfilePage() {
 
 function ProfileDetail({ icon, label, value }: { icon: React.ReactNode, label: string, value: string }) {
   return (
-    <div className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100 shadow-sm ">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-100 ">
+    <div className="flex items-center gap-3.5 sm:gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100 shadow-sm">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-100">
         {icon}
       </div>
-      <div className="flex flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{label}</span>
-        <span className="text-sm font-bold text-slate-800 truncate max-w-[180px]">{value}</span>
+        <span className="text-sm font-bold text-slate-800 [overflow-wrap:anywhere]">{value}</span>
       </div>
     </div>
   );

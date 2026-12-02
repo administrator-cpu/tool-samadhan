@@ -1,15 +1,25 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { useUICacheStore } from "./useUICacheStore";
+import { isCustomerRole } from "@/lib/roles";
+
+export interface EndUserSummary {
+  subscriber_id: string;
+  customer_number?: string | null;
+  pppoe_username?: string | null;
+  plan_name?: string | null;
+}
 
 interface User {
-  id: number;
+  id: number | string;
   name: string;
-  email: string;
+  email?: string | null;
+  phone?: string | null;
   role: string;
   must_change_password?: boolean;
   specialties?: string[];
   profile_image?: string | null;
+  endUserProfile?: EndUserSummary | null;
 }
 
 interface AuthState {
@@ -34,6 +44,10 @@ export const useAuthStore = create<AuthState>()(
       _hasHydrated: false,
       isSessionChecked: false,
       setAuth: (user, accessToken) => {
+        if (!user || !accessToken || accessToken === "undefined" || accessToken === "null") {
+          console.warn("[AUTH] Ignored invalid setAuth payload");
+          return;
+        }
         if (typeof window !== "undefined") {
           localStorage.setItem("accessToken", accessToken);
         }
@@ -61,7 +75,7 @@ export const useAuthStore = create<AuthState>()(
       getDashboardPath: () => {
         const { user } = get();
         if (!user) return "/";
-        if (user.role === "USER") return "/customer";
+        if (isCustomerRole(user.role)) return "/customer";
         if (user.role === "SUPPORT_AGENT") return "/employee/support-agent";
         if (user.role === "ADMIN") return "/employee/admin";
         if (user.role === "SALES") return "/employee/sales";
@@ -70,7 +84,7 @@ export const useAuthStore = create<AuthState>()(
       getReportPath: () => {
         const { user, isAuthenticated } = get();
         if (!isAuthenticated || !user) return "/auth/login?redirect=report";
-        if (user.role === "USER") return "/customer/raise-new-ticket";
+        if (isCustomerRole(user.role)) return "/customer/raise-new-ticket";
         if (user.role === "SUPPORT_AGENT") return "/employee/support-agent/raise-new-ticket";
         if (user.role === "ADMIN") return "/employee/admin/raise-new-ticket";
         if (user.role === "SALES") return "/employee/sales/raise-ticket";
@@ -96,6 +110,9 @@ export const useAuthStore = create<AuthState>()(
         } as any;
       },
       onRehydrateStorage: () => (state) => {
+        if (state && state.isAuthenticated && !state.user) {
+          state.clearAuth();
+        }
         state?.setHasHydrated(true);
       },
     }

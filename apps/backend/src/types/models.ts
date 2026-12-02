@@ -3,14 +3,44 @@ import { UserRole, TicketStatus, TicketEventType } from './enums.js';
 export interface User {
   id: string; // BIGINT is returned as string by node-postgres
   name: string;
-  email: string;
+  email: string | null;
   phone: string | null;
-  password?: string;
+  password?: string | null;
   role: UserRole;
   profile_image?: string | null;
   is_active?: boolean;
   must_change_password?: boolean;
   translated_names?: Record<string, string>;
+  created_at?: Date;
+  updated_at?: Date;
+}
+
+export interface EndUserProfile {
+  id: string;
+  user_id: string;
+  subscriber_id: string;
+  tenant_id: string | null;
+  customer_number: string | null;
+  pppoe_username: string | null;
+  alternate_phone: string | null;
+  address: string | null;
+  pop_area: string | null;
+  latitude: string | null;
+  longitude: string | null;
+  plan_name: string | null;
+  plan_expiry: Date | null;
+  account_status: string | null;
+  billing_type: string | null;
+  reseller_id: string | null;
+  reseller_name: string | null;
+  nas_name: string | null;
+  static_ip: string | null;
+  mac_binding: string | null;
+  kyc_status: string | null;
+  masked_aadhaar: string | null;
+  masked_pan: string | null;
+  subscriber_created_at: Date | null;
+  last_synced_at: Date | null;
   created_at?: Date;
   updated_at?: Date;
 }

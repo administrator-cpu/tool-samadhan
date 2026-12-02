@@ -2,7 +2,7 @@ import { pgTable, bigint, varchar, text, boolean, timestamp, pgEnum, jsonb, seri
 import { relations, sql } from 'drizzle-orm';
 
 // Enums
-export const userRoleEnum = pgEnum('user_role', ['USER', 'SUPPORT_AGENT', 'ADMIN', 'SALES', 'GUEST']);
+export const userRoleEnum = pgEnum('user_role', ['USER', 'END_USER', 'SUPPORT_AGENT', 'ADMIN', 'SALES', 'GUEST']);
 export const ticketStatusEnum = pgEnum('ticket_status', ['OPEN', 'IN_PROGRESS', 'ESCALATED', 'RESOLVED', 'CLOSED']);
 
 // Sequences
@@ -14,9 +14,9 @@ export const ticketNumberSeq = pgSequence('ticket_number_seq', { startWith: 1000
 export const users = pgTable('users', {
   id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
   name: varchar('name', { length: 255 }).notNull(),
-  email: varchar('email', { length: 255 }).notNull().unique(),
+  email: varchar('email', { length: 255 }).unique(),
   phone: varchar('phone', { length: 15 }),
-  password: text('password').notNull(),
+  password: text('password'),
   role: userRoleEnum('role').default('USER').notNull(),
   must_change_password: boolean('must_change_password').default(true).notNull(),
   profile_image: text('profile_image'),
@@ -26,7 +26,8 @@ export const users = pgTable('users', {
   created_at: timestamp('created_at', { withTimezone: true }).default(sql`CURRENT_TIMESTAMP`).notNull(),
   updated_at: timestamp('updated_at', { withTimezone: true }).default(sql`CURRENT_TIMESTAMP`).notNull(),
 }, (table) => ({
-  roleIdx: index('idx_users_role').on(table.role)
+  roleIdx: index('idx_users_role').on(table.role),
+  phoneIdx: index('idx_users_phone').on(table.phone),
 }));
 
 // Employees Table
@@ -45,6 +46,37 @@ export const customers = pgTable('customers', {
   joined_at: timestamp('joined_at', { withTimezone: true }).default(sql`CURRENT_TIMESTAMP`).notNull(),
 });
 
+// End-User Profiles Table (BharatRadius subscriber copy stored in Samadhan)
+export const endUserProfiles = pgTable('end_user_profiles', {
+  id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  user_id: bigint('user_id', { mode: 'number' }).notNull().unique().references(() => users.id, { onDelete: 'cascade' }),
+  subscriber_id: varchar('subscriber_id', { length: 128 }).notNull().unique(),
+  tenant_id: varchar('tenant_id', { length: 128 }),
+  customer_number: varchar('customer_number', { length: 100 }),
+  pppoe_username: varchar('pppoe_username', { length: 128 }),
+  alternate_phone: varchar('alternate_phone', { length: 20 }),
+  address: text('address'),
+  pop_area: varchar('pop_area', { length: 255 }),
+  latitude: varchar('latitude', { length: 32 }),
+  longitude: varchar('longitude', { length: 32 }),
+  plan_name: varchar('plan_name', { length: 255 }),
+  plan_expiry: timestamp('plan_expiry', { withTimezone: true }),
+  account_status: varchar('account_status', { length: 64 }),
+  billing_type: varchar('billing_type', { length: 64 }),
+  reseller_id: varchar('reseller_id', { length: 128 }),
+  reseller_name: varchar('reseller_name', { length: 255 }),
+  nas_name: varchar('nas_name', { length: 255 }),
+  static_ip: varchar('static_ip', { length: 64 }),
+  mac_binding: varchar('mac_binding', { length: 64 }),
+  kyc_status: varchar('kyc_status', { length: 64 }),
+  masked_aadhaar: varchar('masked_aadhaar', { length: 32 }),
+  masked_pan: varchar('masked_pan', { length: 32 }),
+  subscriber_created_at: timestamp('subscriber_created_at', { withTimezone: true }),
+  last_synced_at: timestamp('last_synced_at', { withTimezone: true }).default(sql`CURRENT_TIMESTAMP`).notNull(),
+  created_at: timestamp('created_at', { withTimezone: true }).default(sql`CURRENT_TIMESTAMP`).notNull(),
+  updated_at: timestamp('updated_at', { withTimezone: true }).default(sql`CURRENT_TIMESTAMP`).notNull(),
+});
+
 // Sessions Table
 export const sessions = pgTable('sessions', {
   id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
@@ -53,6 +85,7 @@ export const sessions = pgTable('sessions', {
   jti: uuid('jti').notNull().unique(),
   user_agent: text('user_agent'),
   ip_address: text('ip_address'),
+  assurance: varchar('assurance', { length: 16 }).default('standard').notNull(),
   expires_at: timestamp('expires_at', { withTimezone: true }).notNull(),
   revoked: boolean('revoked').default(false).notNull(),
   revoked_at: timestamp('revoked_at', { withTimezone: true }),
@@ -153,9 +186,14 @@ export const ticketEvents = pgTable('ticket_events', {
 export const usersRelations = relations(users, ({ one, many }) => ({
   employee: one(employees, { fields: [users.id], references: [employees.user_id] }),
   customer: one(customers, { fields: [users.id], references: [customers.user_id] }),
+  endUserProfile: one(endUserProfiles, { fields: [users.id], references: [endUserProfiles.user_id] }),
   sessions: many(sessions),
   pushTokens: many(pushTokens),
   ticketsCreated: many(tickets, { relationName: 'createdBy' })
+}));
+
+export const endUserProfilesRelations = relations(endUserProfiles, ({ one }) => ({
+  user: one(users, { fields: [endUserProfiles.user_id], references: [users.id] }),
 }));
 
 export const employeesRelations = relations(employees, ({ one, many }) => ({

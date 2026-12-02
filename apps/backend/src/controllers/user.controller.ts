@@ -4,7 +4,7 @@ import { UserService } from '../services/user.service.js';
 import { PasswordResetService } from '../services/password-reset.service.js';
 import { isProd, env } from '../config/environment.js';
 import { sendResponse } from '../utils/response.js';
-import { UserRole } from '../types/dto.js';
+import { UserRole, isCustomerRole } from '../types/dto.js';
 import { PushTokenRepository } from '../repositories/index.js';
 import { AppError } from '../errors/AppError.js';
 import { ErrorCodes } from '../errors/error-codes.js';
@@ -22,6 +22,35 @@ export class UserController {
       const result = await AuthService.loginUser(req.body, {
         userAgent: req.headers['user-agent'] || '',
         ipAddress: req.ip || '',
+      });
+
+      res.cookie('accessToken', result.accessToken, { ...cookieOptions, maxAge: 3 * 24 * 60 * 60 * 1000 });
+      res.cookie('refreshToken', result.refreshToken, { ...cookieOptions, maxAge: 7 * 24 * 60 * 60 * 1000 });
+
+      return sendResponse({
+        res,
+        message: 'Login successful',
+        data: { user: result.user, accessToken: result.accessToken, refreshToken: result.refreshToken }
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async loginWithPhone(req: Request, res: Response, next: NextFunction) {
+    try {
+      const forwardedFor = req.headers['x-forwarded-for'];
+      const rawIp = Array.isArray(forwardedFor)
+        ? forwardedFor[0]
+        : typeof forwardedFor === 'string'
+          ? forwardedFor.split(',')[0].trim()
+          : req.ip || '';
+      const clientIp = rawIp.replace(/^::ffff:/, '');
+
+      const result = await AuthService.loginEndUserByPhone(req.body.phone, {
+        userAgent: req.headers['user-agent'] || '',
+        ipAddress: clientIp,
+        deviceId: req.body.deviceId,
       });
 
       res.cookie('accessToken', result.accessToken, { ...cookieOptions, maxAge: 3 * 24 * 60 * 60 * 1000 });
@@ -215,7 +244,7 @@ export class UserController {
 
   static async updateProfile(req: Request, res: Response, next: NextFunction) {
     try {
-      if (req.user!.role === UserRole.USER) {
+      if (isCustomerRole(req.user!.role)) {
         return sendResponse({ res, statusCode: 403, success: false, message: 'Customers are not allowed to update profile details' });
       }
       const user = await UserService.updateUserProfile(req.user!.userId, req.body);

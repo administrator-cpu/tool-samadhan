@@ -1,12 +1,20 @@
 import { db } from '../config/database.js';
 import { users } from '../database/drizzle/schema.js';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { User } from '../types/models.js';
+import { UserRole } from '../types/enums.js';
 
 export class UserRepository {
   static async findByEmail(tx: any, email: string): Promise<User | null> {
     const result = await tx.query.users.findFirst({
       where: eq(users.email, email.toLowerCase())
+    });
+    return result ? ({ ...result, id: String(result.id) } as any) : null;
+  }
+
+  static async findEndUserByPhone(tx: any, phone: string): Promise<User | null> {
+    const result = await tx.query.users.findFirst({
+      where: and(eq(users.phone, phone), eq(users.role, UserRole.END_USER)),
     });
     return result ? ({ ...result, id: String(result.id) } as any) : null;
   }
@@ -19,15 +27,25 @@ export class UserRepository {
   }
 
   static async create(tx: any, data: Partial<User>): Promise<User> {
-    const { name, email, password, role, phone, is_active } = data;
+    const { name, email, password, role, phone, is_active, must_change_password } = data;
+    const normalizedEmail = email ? email.trim().toLowerCase() : null;
     const result = await tx.insert(users).values({
       name: name!,
-      email: email?.toLowerCase() || '',
-      password: password!,
+      email: normalizedEmail,
+      password: password ?? null,
       role: role as any,
       phone: phone || null,
       is_active: is_active !== undefined ? is_active : true,
-    }).returning({ id: users.id, name: users.name, email: users.email, role: users.role, phone: users.phone, is_active: users.is_active });
+      ...(must_change_password !== undefined ? { must_change_password } : {}),
+    }).returning({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+      role: users.role,
+      phone: users.phone,
+      is_active: users.is_active,
+      must_change_password: users.must_change_password,
+    });
     
     return { ...result[0], id: String(result[0].id) } as any;
   }

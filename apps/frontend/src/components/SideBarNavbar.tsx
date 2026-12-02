@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { useAuthStore } from "@/store/useAuthStore";
+import { formatRoleLabel } from "@/lib/roles";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import FAB5Logo from "@/assets/FAB5-logo.webp";
@@ -20,7 +21,27 @@ interface SidebarContentProps {
 }
 
 const SidebarContent = ({ collapsed, mobile, navItems, pathname, setIsMobileOpen, user, handleLogout }: SidebarContentProps) => (
-  <div className={`flex h-full flex-col overflow-y-auto overflow-x-hidden ${mobile ? "p-6" : "p-4 md:p-6 lg:p-3"}`}>
+  <div
+    className={`flex h-full flex-col overflow-y-auto overflow-x-hidden overscroll-contain max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden ${
+      mobile
+        ? "px-4 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pb-[calc(1rem+env(safe-area-inset-bottom,0px))]"
+        : "p-4 md:p-6 lg:p-3"
+    }`}
+  >
+    {/* Mobile Top-Right Close Button (above logo) */}
+    {mobile && (
+      <div className="flex w-full items-center justify-end shrink-0">
+        <button
+          type="button"
+          onClick={() => setIsMobileOpen(false)}
+          aria-label="Close navigation menu"
+          className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition-[transform,background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-slate-100 hover:text-slate-800 active:scale-[0.95]"
+        >
+          <span className="material-symbols-outlined">close</span>
+        </button>
+      </div>
+    )}
+
     {/* Logo */}
     <div className="flex flex-col items-center gap-0 shrink-0">
       <Image
@@ -28,36 +49,27 @@ const SidebarContent = ({ collapsed, mobile, navItems, pathname, setIsMobileOpen
         alt="Samadhan-Logo"
         width={100}
         height={100}
-        className={` ${collapsed && !mobile ? "mt-5 mb-5" : "mt-10 mb-10"} transition-all duration-300`}
-      />
-      {/* <h2
         className={`${
-          collapsed && !mobile ? "opacity-0 invisible w-0" : "opacity-100 visible w-auto"
-        } transition-all duration-300 text-slate-900 text-2xl font-bold tracking-tight pt-1`}
-      >
-        Samadhan
-      </h2> */}
-
-      {mobile && (
-        <button
-          onClick={() => setIsMobileOpen(false)}
-          className="ml-auto md:hidden text-slate-400 hover:text-slate-600"
-        >
-          <span className="material-symbols-outlined">close</span>
-        </button>
-      )}
+          mobile
+            ? "mt-1 mb-5"
+            : collapsed
+            ? "mt-5 mb-5"
+            : "mt-10 mb-10"
+        } transition-all duration-300`}
+      />
     </div>
 
     {/* Navigation */}
-    <nav className="flex flex-1 flex-col gap-2 shrink-0 my-4">
+    <nav className={`flex flex-1 flex-col gap-1.5 shrink-0 ${mobile ? "my-2" : "my-4"}`}>
       {navItems.map((item) => {
         const isActive = pathname === item.href;
         return (
           <Link
             key={item.label}
             href={item.href}
-            className={`group flex items-center gap-2 rounded-lg px-3 py-3 transition-colors ${isActive ? "bg-indigo-50" : "hover:bg-slate-50"
-              }`}
+            className={`group flex items-center gap-2.5 rounded-xl px-3 py-3 transition-[transform,background-color,color] duration-150 active:scale-[0.98] ${
+              isActive ? "bg-indigo-50" : "hover:bg-slate-50 active:bg-slate-100"
+            }`}
           >
             <div
               className={`transition-colors shrink-0 ${isActive ? "text-[#2513ec]" : "text-slate-500 group-hover:text-[#2513ec]"
@@ -98,7 +110,7 @@ const SidebarContent = ({ collapsed, mobile, navItems, pathname, setIsMobileOpen
         >
           <span className="text-sm font-semibold text-slate-900 truncate">{user?.name}</span>
           <span className="text-xs font-medium text-slate-500 truncate uppercase">
-            {user?.role === "USER" ? "Customer" : user?.role.replace("_", " ")}
+            {formatRoleLabel(user?.role)}
           </span>
         </div>
       </Link>
@@ -131,6 +143,16 @@ const SidebarNavbar = () => {
     setIsMobileOpen(false);
   }, [pathname]);
 
+  // Close mobile drawer on Escape
+  useEffect(() => {
+    if (!isMobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isMobileOpen]);
+
   const handleLogout = async () => {
     try {
       await api.post("/logout");
@@ -154,6 +176,16 @@ const SidebarNavbar = () => {
     { label: "Raise Ticket", icon: "report", href: "/customer/raise-new-ticket" },
     { label: "My Tickets", icon: "confirmation_number", href: "/customer/tickets" },
     { label: "My connection", icon: "cable", href: "/customer/my-connections" },
+    { label: "Drishti", icon: "analytics", href: "/customer/drishti" },
+    { label: "Guidelines", icon: "policy", href: "/customer/support-guidelines" },
+    { label: "Profile", icon: "person", href: "/profile" },
+  ];
+
+  const endUserItems: NavItem[] = [
+    { label: "Dashboard", icon: "home", href: "/customer" },
+    { label: "Raise Ticket", icon: "report", href: "/customer/raise-new-ticket" },
+    { label: "My Tickets", icon: "confirmation_number", href: "/customer/tickets" },
+    { label: "My Internet", icon: "wifi", href: "/customer/my-internet" },
     { label: "Drishti", icon: "analytics", href: "/customer/drishti" },
     { label: "Guidelines", icon: "policy", href: "/customer/support-guidelines" },
     { label: "Profile", icon: "person", href: "/profile" },
@@ -187,6 +219,7 @@ const SidebarNavbar = () => {
 
   const roleNavMap: Record<string, NavItem[]> = {
     USER: customerItems,
+    END_USER: endUserItems,
     SUPPORT_AGENT: employeeItems,
     MANAGER: employeeItems,
     ADMIN: employeeAdminItems,
@@ -197,28 +230,37 @@ const SidebarNavbar = () => {
 
   return (
     <>
-      {/* Mobile Hamburger Button */}
-      <div className="md:hidden fixed top-4 left-4 z-40">
+      {/* Mobile Hamburger Button (top-right, safe-area aware, 44px touch target) */}
+      <div className="md:hidden fixed right-3 top-[calc(0.75rem+env(safe-area-inset-top,0px))] z-40">
         <button
+          type="button"
           onClick={() => setIsMobileOpen(true)}
-          className="flex h-10 w-10 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-600 shadow-sm"
+          aria-label="Open navigation menu"
+          className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/95 backdrop-blur-sm border border-slate-200/90 text-slate-700 shadow-sm transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.95] active:bg-slate-100"
         >
           <span className="material-symbols-outlined">menu</span>
         </button>
       </div>
 
-      {/* Mobile Sidebar (Drawer) */}
-      <div className={`md:hidden fixed inset-0 z-50 transition-visibility duration-300 ${isMobileOpen ? "visible" : "invisible" }`} >
+      {/* Mobile Sidebar (Drawer sliding from the left) */}
+      <div
+        aria-hidden={!isMobileOpen}
+        className={`md:hidden fixed inset-0 z-50 transition-[visibility] duration-250 ${
+          isMobileOpen ? "visible" : "invisible pointer-events-none"
+        }`}
+      >
         {/* Backdrop */}
         <div
-          className={`absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity duration-300 ${isMobileOpen ? "opacity-100" : "opacity-0"
-            }`}
+          className={`absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity duration-250 ${
+            isMobileOpen ? "opacity-100" : "opacity-0"
+          }`}
           onClick={() => setIsMobileOpen(false)}
         />
         {/* Panel */}
         <aside
-          className={`absolute top-0 left-0 h-full w-[280px] bg-white transition-transform duration-300 ease-in-out transform ${isMobileOpen ? "translate-x-0" : "-translate-x-full"
-            }`}
+          className={`absolute top-0 left-0 h-dvh w-[280px] max-w-[85vw] bg-white shadow-2xl transition-transform duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${
+            isMobileOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
         >
           <SidebarContent
             mobile={true}

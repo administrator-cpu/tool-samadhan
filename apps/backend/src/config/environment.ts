@@ -88,6 +88,14 @@ export const env = {
   googleProjectId: getEnvStr('GOOGLE_CLOUD_PROJECT_ID', ''),
   googleTranslateApiKey: getEnvStr('GOOGLE_CLOUD_APPLICATION_CREDENTIALS', ''),
 
+  bharatRadius: {
+    baseUrl: getEnvStr('BHARATRADIUS_BASE_URL', 'https://bharatradius.com').replace(/\/+$/, ''),
+    customerKey: getEnvStr('BHARATRADIUS_CUSTOMER_KEY', ''),
+    staffKey: getEnvStr('BHARATRADIUS_STAFF_KEY', ''),
+    // Live BharatRadius uses Authorization: Bearer <key>
+    authHeader: getEnvStr('BHARATRADIUS_AUTH_HEADER', 'Authorization'),
+  },
+
   notifications: {
     // Publish ticket events to the Notification Service queue.
     queueEnabled: getEnvBool('NOTIFICATION_QUEUE_ENABLED', false),

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { api } from "@/lib/api";
 import { useConnectionStore } from "./useConnectionStore";
+import { useAuthStore } from "./useAuthStore";
 
 const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 Hours
 
@@ -45,13 +46,20 @@ export const useCustomerMetricsStore = create<MetricsState>((set, get) => ({
     set({ loadingMetrics: true, metricError: null });
 
     try {
-      // Ensure connection store is fetched to obtain connection count
-      const connStore = useConnectionStore.getState();
-      if (!connStore.hasFetched) {
-        await connStore.fetchConnections();
+      const role = useAuthStore.getState().user?.role;
+      let totalCircuitsParam = "";
+
+      if (role === "END_USER") {
+        totalCircuitsParam = "&totalCircuits=1";
+      } else {
+        // Ensure connection store is fetched to obtain connection count for legacy customers
+        const connStore = useConnectionStore.getState();
+        if (!connStore.hasFetched) {
+          await connStore.fetchConnections();
+        }
+        const connLength = useConnectionStore.getState().connections.length;
+        totalCircuitsParam = connLength > 0 ? `&totalCircuits=${connLength}` : "";
       }
-      const connLength = useConnectionStore.getState().connections.length;
-      const totalCircuitsParam = connLength > 0 ? `&totalCircuits=${connLength}` : "";
 
       const response = await api.get(
         `/tickets/customer-metrics?circuitId=${circuitId}${totalCircuitsParam}`

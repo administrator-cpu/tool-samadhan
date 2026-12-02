@@ -18,7 +18,7 @@ router.get('/', TicketController.getTickets);
 router.get('/stats', requireRole([UserRole.ADMIN, UserRole.SALES]), TicketController.getAdminStats);
 router.get('/admin-dristhi', requireRole([UserRole.ADMIN]), TicketController.getAdminDristhi);
 router.get('/agent-stats', requireRole([UserRole.SUPPORT_AGENT]), TicketController.getAgentStats);
-router.get('/customer-metrics', requireRole([UserRole.USER]), TicketController.getCustomerMetrics);
+router.get('/customer-metrics', requireRole([UserRole.USER, UserRole.END_USER]), TicketController.getCustomerMetrics);
 
 // Resolved Export
 router.get('/resolved', requireRole([UserRole.ADMIN]), TicketController.getResolvedTicketsExport);
@@ -32,7 +32,7 @@ router.post('/:id/events', parseTicketEventUpload, validateAddEvent, TicketContr
 
 router.patch(
   '/:id/status',
-  requireRole([UserRole.SUPPORT_AGENT, UserRole.ADMIN, UserRole.USER, UserRole.SALES]),
+  requireRole([UserRole.SUPPORT_AGENT, UserRole.ADMIN, UserRole.USER, UserRole.END_USER, UserRole.SALES]),
   validateUpdateStatus,
   TicketController.updateTicketStatus
 );
@@ -68,7 +68,7 @@ router.patch(
 
 router.post(
   '/:id/rate',
-  requireRole([UserRole.USER]),
+  requireRole([UserRole.USER, UserRole.END_USER]),
   validateRateTicket,
   TicketController.rateTicket
 );

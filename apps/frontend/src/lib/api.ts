@@ -94,6 +94,24 @@ export const refreshToken = async () => {
   return refreshPromise;
 };
 
+const PUBLIC_ROUTES = new Set([
+  "/login",
+  "/login/phone",
+  "/register",
+  "/refresh",
+  "/forgot-password",
+  "/verify-otp",
+  "/reset-password",
+  "/logout",
+  "/guest/send-otp",
+  "/guest/verify-otp",
+]);
+
+export function isPublicEndpoint(endpoint: string): boolean {
+  const pathOnly = endpoint.split("?")[0];
+  return PUBLIC_ROUTES.has(pathOnly);
+}
+
 async function apiFetch(endpoint: string, options: ApiOptions = {}) {
   const { setAuth, clearAuth } = useAuthStore.getState();
 
@@ -101,17 +119,20 @@ async function apiFetch(endpoint: string, options: ApiOptions = {}) {
   const performRefresh = refreshToken;
 
   // 2. Prevent requests if unauthenticated (except public routes)
-  const publicRoutes = ["/login", "/register", "/refresh", "/forgot-password", "/verify-otp", "/reset-password", "/logout", "/guest/send-otp", "/guest/verify-otp"];
+  const isPublic = isPublicEndpoint(endpoint);
   const isAuthenticated = useAuthStore.getState().isAuthenticated;
   let accessToken = typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
+  if (accessToken === "undefined" || accessToken === "null") {
+    accessToken = null;
+  }
 
-  if (!isAuthenticated && !publicRoutes.includes(endpoint)) {
+  if (!isAuthenticated && !isPublic) {
     console.warn(`[API] Blocked ${endpoint} while unauthenticated.`);
     return { data: {}, _isSilent: true } as any;
   }
 
   // 3. Ensure we have a token if we think we're authenticated
-  if (!accessToken && isAuthenticated && !publicRoutes.includes(endpoint)) {
+  if (!accessToken && isAuthenticated && !isPublic) {
     const refreshData = await performRefresh();
     if (refreshData) {
       console.log("[API] Refresh data successful");
@@ -132,16 +153,23 @@ async function apiFetch(endpoint: string, options: ApiOptions = {}) {
     }
   }
 
-  // 3. Prepare request
+  // 3. Prepare request (never attach stale Bearer tokens to public auth endpoints)
   const headers = new Headers(options.headers);
-  if (accessToken) {
+  if (accessToken && !isPublic) {
     headers.set("Authorization", `Bearer ${accessToken}`);
   }
 
-  if (options.body && !(options.body instanceof FormData)) {
+  let body = options.body;
+  if (body && !(body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
-    options.body = JSON.stringify(options.body);
+    body = JSON.stringify(body);
   }
+  const fetchOptions: RequestInit = {
+    ...options,
+    body,
+    headers,
+    credentials: "include",
+  };
 
   // 4. Fetch with retry logic for startup race conditions
   let response;
@@ -157,11 +185,7 @@ async function apiFetch(endpoint: string, options: ApiOptions = {}) {
         console.log(`[API] Fetching ${endpoint} (Retry ${attempt}/${MAX_RETRIES})...`);
       }
       
-      response = await fetch(`${API_URL}${endpoint}`, {
-        ...options,
-        headers,
-        credentials: "include",
-      });
+      response = await fetch(`${API_URL}${endpoint}`, fetchOptions);
       break; // Success, exit retry loop
     } catch (error: any) {
       lastNetworkError = error;
@@ -184,8 +208,8 @@ async function apiFetch(endpoint: string, options: ApiOptions = {}) {
     throw new ApiError("Network error. Please check your connection.", 0, "NETWORK_ERROR");
   }
 
-  // 5. Handle 401 (Expired token)
-  if (response.status === 401 && !["/refresh", "/login", "/register"].includes(endpoint)) {
+  // 5. Handle 401 (Expired token — never intercept public auth endpoints)
+  if (response.status === 401 && !isPublic) {
     console.log(`[API] 401 Unauthorized for ${endpoint}. Attempting refresh...`);
     const freshAccessToken = typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
 
@@ -194,9 +218,8 @@ async function apiFetch(endpoint: string, options: ApiOptions = {}) {
       console.log(`[API] Using fresh token from concurrent refresh for ${endpoint}`);
       headers.set("Authorization", `Bearer ${freshAccessToken}`);
       response = await fetch(`${API_URL}${endpoint}`, {
-        ...options,
+        ...fetchOptions,
         headers,
-        credentials: "include",
       });
     } else {
       // Cooldown check: if we just refreshed < 2s ago, don't refresh again immediately
@@ -209,40 +232,41 @@ async function apiFetch(endpoint: string, options: ApiOptions = {}) {
         const retryToken = typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
         if (retryToken && retryToken !== accessToken) {
           headers.set("Authorization", `Bearer ${retryToken}`);
-          return fetch(`${API_URL}${endpoint}`, { ...options, headers, credentials: "include" }).then(r => r.json());
+          response = await fetch(`${API_URL}${endpoint}`, { ...fetchOptions, headers });
         }
       }
 
-      const refreshData = await performRefresh();
-      if (refreshData) {
-        (window as any)._lastRefreshAt = Date.now();
-        console.log(`[API] Refresh successful. Retrying ${endpoint}`);
-        const newAccessToken = refreshData.data.accessToken;
-        if (newAccessToken) {
-          setAuth(refreshData.data.user, newAccessToken, refreshData.data.refreshToken);
-          accessToken = newAccessToken; // Update current accessToken for the retry
-        }
+      if (response.status === 401) {
+        const refreshData = await performRefresh();
+        if (refreshData) {
+          (window as any)._lastRefreshAt = Date.now();
+          console.log(`[API] Refresh successful. Retrying ${endpoint}`);
+          const newAccessToken = refreshData.data.accessToken;
+          if (newAccessToken) {
+            setAuth(refreshData.data.user, newAccessToken, refreshData.data.refreshToken);
+            accessToken = newAccessToken; // Update current accessToken for the retry
+          }
 
-        headers.set("Authorization", `Bearer ${newAccessToken}`);
-        response = await fetch(`${API_URL}${endpoint}`, {
-          ...options,
-          headers,
-          credentials: "include",
-        });
-      } else {
-        console.log(`[API] Refresh failed for ${endpoint}.`);
-
-        const stillAuthenticated = useAuthStore.getState().isAuthenticated;
-
-        clearAuth();
-
-        // Only trigger session expired event if the user was supposedly logged in
-        if (stillAuthenticated && typeof window !== "undefined") {
-          window.dispatchEvent(new CustomEvent("auth-session-expired"));
-          throw new ApiError("Session expired", 401, "SESSION_EXPIRED");
+          headers.set("Authorization", `Bearer ${newAccessToken}`);
+          response = await fetch(`${API_URL}${endpoint}`, {
+            ...fetchOptions,
+            headers,
+          });
         } else {
-          // Return a silent object instead of throwing to avoid console noise
-          return { data: {}, _isSilent: true } as any;
+          console.log(`[API] Refresh failed for ${endpoint}.`);
+
+          const stillAuthenticated = useAuthStore.getState().isAuthenticated;
+
+          clearAuth();
+
+          // Only trigger session expired event if the user was supposedly logged in
+          if (stillAuthenticated && typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent("auth-session-expired"));
+            throw new ApiError("Session expired", 401, "SESSION_EXPIRED");
+          } else {
+            // Return a silent object instead of throwing to avoid console noise
+            return { data: {}, _isSilent: true } as any;
+          }
         }
       }
     }
@@ -264,7 +288,7 @@ async function apiFetch(endpoint: string, options: ApiOptions = {}) {
       }
     }
 
-    if (!stillAuth && response.status === 401 && !publicRoutes.includes(endpoint)) {
+    if (!stillAuth && response.status === 401 && !isPublic) {
       return { data: {}, _isSilent: true } as any;
     }
 

@@ -8,7 +8,8 @@ import { CustomerRepository } from '../repositories/customer.repository.js';
 import { SessionRepository } from '../repositories/session.repository.js';
 import { AppError } from '../errors/AppError.js';
 import { ErrorCodes } from '../errors/error-codes.js';
-import { CreateEmployeeDto, CreateCustomerDto, UpdateProfileDto, ChangePasswordDto, UserRole, PaginatedResponse } from '../types/dto.js';
+import { CreateEmployeeDto, CreateCustomerDto, UpdateProfileDto, ChangePasswordDto, UserRole, isCustomerRole, PaginatedResponse } from '../types/dto.js';
+import { EndUserProfileRepository } from '../repositories/end-user-profile.repository.js';
 import { sendStaffWelcomeEmail, sendCustomerWelcomeEmail } from './email.service.js';
 import { disconnectUser } from './socket.service.js';
 import { logger } from '../lib/logger.js';
@@ -565,10 +566,22 @@ export class UserService {
 
       let employeeCategories = [];
       let relatedId = null;
+      let endUserProfile = null;
 
-      if (user.role === UserRole.USER) {
+      if (isCustomerRole(user.role)) {
         const cust = await CustomerRepository.findByUserId(tx, userId);
         relatedId = cust?.id;
+        if (user.role === UserRole.END_USER) {
+          const profile = await EndUserProfileRepository.findByUserId(tx, userId);
+          if (profile) {
+            endUserProfile = {
+              subscriber_id: profile.subscriber_id,
+              customer_number: profile.customer_number,
+              pppoe_username: profile.pppoe_username,
+              plan_name: profile.plan_name,
+            };
+          }
+        }
       } else {
         const emp = await EmployeeRepository.findByUserId(tx, userId);
         relatedId = emp?.id;
@@ -587,6 +600,7 @@ export class UserService {
         ...user,
         relatedId,
         issueCategories: employeeCategories,
+        ...(endUserProfile ? { endUserProfile } : {}),
       };
     } finally {
       // client.release();
