@@ -87,10 +87,11 @@ function formatDateOnly(iso?: string | null): string | null {
   return d ? dateOnlyFormatter.format(d) : null;
 }
 
-function formatRelativeDays(iso?: string | null): string | null {
+function formatRelativeDays(iso?: string | null, nowMs?: number): string | null {
   const d = parseSafeDate(iso);
   if (!d) return null;
-  const diffDays = Math.round((d.getTime() - Date.now()) / (24 * 60 * 60 * 1000));
+  const refNow = nowMs ?? Date.now();
+  const diffDays = Math.round((d.getTime() - refNow) / (24 * 60 * 60 * 1000));
   if (Math.abs(diffDays) <= 30) {
     return rtf.format(diffDays, "day");
   }
@@ -252,10 +253,12 @@ function MyInternetContent() {
   const [paymentsError, setPaymentsError] = useState<string | null>(null);
   const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>("all");
   const [page, setPage] = useState(1);
+  const [now, setNow] = useState(() => Date.now());
 
   const handleDevModeChange = (next: DevDatasetMode) => {
     setDevMode(next);
     setPage(1);
+    setNow(Date.now());
     const params = new URLSearchParams(searchParams.toString());
     if (next === "live") {
       params.delete("data");
@@ -298,6 +301,7 @@ function MyInternetContent() {
       );
     }
 
+    setNow(Date.now());
     setLoadingOverview(false);
     setLoadingPayments(false);
     setRefreshing(false);
@@ -382,12 +386,10 @@ function MyInternetContent() {
 
   const profile = overview?.profile;
   const snapshot = overview?.snapshot;
-  const expiryDateText = formatDateOnly(profile?.planExpiry);
-  const expiryRelative = formatRelativeDays(profile?.planExpiry);
-  const isExpired =
-    profile?.planExpiry != null &&
-    parseSafeDate(profile.planExpiry) !== null &&
-    parseSafeDate(profile.planExpiry)!.getTime() < Date.now();
+  const expiryDate = parseSafeDate(profile?.planExpiry);
+  const expiryDateText = expiryDate ? dateOnlyFormatter.format(expiryDate) : null;
+  const expiryRelative = formatRelativeDays(profile?.planExpiry, now);
+  const isExpired = expiryDate !== null && expiryDate.getTime() < now;
 
   const hasAddressOrPersonal = Boolean(
     profile?.phone ||
