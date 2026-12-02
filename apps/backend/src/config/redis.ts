@@ -51,3 +51,37 @@ export const translationQueue = new Queue('translation-queue', {
 translationQueue.on('error', (err) => {
   logger.error('[TRANSLATION QUEUE] Error:', err);
 });
+
+// Consumed by the standalone Notification Service. Do not add a Worker for this queue in the backend.
+export const NOTIFICATIONS_QUEUE_NAME = 'notifications';
+
+export const notificationsQueue = new Queue(NOTIFICATIONS_QUEUE_NAME, {
+  connection: redisConnection,
+  defaultJobOptions: {
+    attempts: 5,
+    backoff: { type: 'exponential', delay: 3000 },
+    removeOnComplete: { age: 86400 },
+    removeOnFail: { age: 604800 },
+  },
+});
+
+notificationsQueue.on('error', (err) => {
+  logger.error('[NOTIFICATIONS QUEUE] Error:', err);
+});
+
+// Consumed by the Notification Service (APNs VoIP / FCM). Latency-critical: few, fast retries.
+export const CALLS_QUEUE_NAME = 'calls';
+
+export const callsQueue = new Queue(CALLS_QUEUE_NAME, {
+  connection: redisConnection,
+  defaultJobOptions: {
+    attempts: 3,
+    backoff: { type: 'fixed', delay: 1000 },
+    removeOnComplete: { age: 3600 },
+    removeOnFail: { age: 86400 },
+  },
+});
+
+callsQueue.on('error', (err) => {
+  logger.error('[CALLS QUEUE] Error:', err);
+});

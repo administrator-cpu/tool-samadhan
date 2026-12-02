@@ -94,6 +94,18 @@ export const env = {
     staffKey: getEnvStr('BHARATRADIUS_STAFF_KEY', ''),
     // Live BharatRadius uses Authorization: Bearer <key>
     authHeader: getEnvStr('BHARATRADIUS_AUTH_HEADER', 'Authorization'),
+  notifications: {
+    // Publish ticket events to the Notification Service queue.
+    queueEnabled: getEnvBool('NOTIFICATION_QUEUE_ENABLED', false),
+    // Comma-separated event types to publish, or '*' for all (staged rollout).
+    queueEvents: getEnvStr('NOTIFICATION_QUEUE_EVENTS', '*'),
+    // Old in-process Expo push for tickets. Turn off once the Notification Service is verified.
+    legacyTicketPushEnabled: getEnvBool('LEGACY_TICKET_PUSH_ENABLED', true),
+  },
+
+  calls: {
+    // Hand call pushes to the Notification Service "calls" queue (APNs VoIP / FCM). Off = old in-process Expo push.
+    queueEnabled: getEnvBool('CALL_QUEUE_ENABLED', false),
   },
 };
 
