@@ -22,7 +22,7 @@ interface SidebarContentProps {
 
 const SidebarContent = ({ collapsed, mobile, navItems, pathname, setIsMobileOpen, user, handleLogout }: SidebarContentProps) => (
   <div
-    className={`flex h-full flex-col overflow-y-auto overflow-x-hidden overscroll-contain ${
+    className={`flex h-full flex-col overflow-y-auto overflow-x-hidden overscroll-contain max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden ${
       mobile
         ? "px-4 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pb-[calc(1rem+env(safe-area-inset-bottom,0px))]"
         : "p-4 md:p-6 lg:p-3"

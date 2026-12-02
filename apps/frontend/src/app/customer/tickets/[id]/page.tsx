@@ -339,52 +339,62 @@ export default function TicketDetailPage() {
   return (
     <div className="h-dvh flex flex-col bg-[#faf9fa] text-slate-900 overflow-hidden">
       {/* Header */}
-      <header className="flex flex-wrap items-center gap-2 px-3 py-3 pr-16 md:px-6 md:py-4 md:pr-6 bg-white border-b border-gray-100 shadow-sm z-10">
-        <Link
-          href="/customer/tickets"
-          className="mr-1 sm:mr-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-gray-100 active:scale-95 transition-transform"
-        >
-          <span className="material-symbols-outlined">arrow_back</span>
-        </Link>
+      <header className="flex flex-col gap-2 sm:flex-row sm:items-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:pr-16 md:px-6 md:py-4 md:pr-6 bg-white border-b border-gray-100 shadow-sm z-10">
+        <div className="flex items-start sm:items-center gap-2 sm:gap-3 min-w-0 flex-1 pr-14 sm:pr-0">
+          <Link
+            href="/customer/tickets"
+            aria-label="Back to My Tickets"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-gray-100 active:scale-95 transition-transform"
+          >
+            <span className="material-symbols-outlined">arrow_back</span>
+          </Link>
 
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-            <h1 className="text-base sm:text-xl font-semibold break-words leading-snug">{ticket.subject}</h1>
-            <span className={`shrink-0 px-2 py-0.5 rounded-md text-[11px] sm:text-[12px] font-black uppercase tracking-widest border ${severityConfig.classes}`}>
-              {severityConfig.label}
-            </span>
+          <div className="min-w-0 flex-1 pt-0.5 sm:pt-0">
+            <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+              <h1 className="text-base sm:text-xl font-semibold break-words leading-snug">{ticket.subject}</h1>
+              <span className={`shrink-0 px-2 py-0.5 rounded-md text-[11px] sm:text-[12px] font-black uppercase tracking-widest border ${severityConfig.classes}`}>
+                {severityConfig.label}
+              </span>
+            </div>
+            <p className="hidden sm:block text-sm font-medium text-slate-500 mt-0.5 select-text tabular-nums">
+              {ticket.contact_phone ? "Opened by Operator · " : ""}#{ticket.ticket_no}
+            </p>
           </div>
-          <p className="text-xs sm:text-sm font-medium text-slate-500 truncate"><span className="text-xs sm:text-sm font-medium text-slate-500">{ticket.contact_phone ? "Opened by Operator" : ""}</span> ⋅ #{ticket.ticket_no} </p>
         </div>
 
-        <div className="ml-auto flex items-center gap-2 sm:gap-4 shrink-0">
-          <LanguageToggle />
-          {ticket.status === "RESOLVED" && ticket.resolved_at && (() => {
-            const resolvedAt = new Date(ticket.resolved_at);
-            const now = new Date();
-            const diffHours = (now.getTime() - resolvedAt.getTime()) / (1000 * 60 * 60);
+        <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-4 pl-12 sm:pl-0 shrink-0">
+          <p className="sm:hidden text-xs font-semibold text-slate-500 tabular-nums select-text truncate">
+            {ticket.contact_phone ? "Operator · " : ""}#{ticket.ticket_no}
+          </p>
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+            <LanguageToggle />
+            {ticket.status === "RESOLVED" && ticket.resolved_at && (() => {
+              const resolvedAt = new Date(ticket.resolved_at);
+              const now = new Date();
+              const diffHours = (now.getTime() - resolvedAt.getTime()) / (1000 * 60 * 60);
 
-            if (diffHours <= 24) {
-              return (
-                <button
-                  onClick={() => setIsReopenModalOpen(true)}
-                  className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 bg-[#F5821F]/10 text-primary border border-primary/20 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap active:scale-95 transition-transform hover:bg-[#F5821F]/20"
-                >
-                  <span className="material-symbols-outlined text-sm">restart_alt</span>
-                  Reopen Ticket
-                </button>
-              );
-            }
-            return null;
-          })()}
+              if (diffHours <= 24) {
+                return (
+                  <button
+                    onClick={() => setIsReopenModalOpen(true)}
+                    className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-[#F5821F]/10 text-primary border border-primary/20 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap active:scale-95 transition-transform hover:bg-[#F5821F]/20"
+                  >
+                    <span className="material-symbols-outlined text-sm">restart_alt</span>
+                    Reopen Ticket
+                  </button>
+                );
+              }
+              return null;
+            })()}
+          </div>
         </div>
       </header>
 
       {/* Layout */}
       <main className="flex flex-1 overflow-hidden max-w-[1400px] mx-auto w-full">
-        <section className="flex-1 flex flex-col relative px-3 sm:px-5 overflow-y-auto overscroll-contain pt-4 sm:pt-6">
+        <section className="flex-1 flex flex-col relative px-3 sm:px-5 overflow-y-auto overscroll-contain pt-4 sm:pt-6 max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden">
           {/* Mobile Ticket Summary Strip (mirrors desktop right sidebar) */}
-          <div className="mb-4 rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-xs lg:hidden shrink-0">
+          <div className="mb-3 rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-xs lg:hidden shrink-0">
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Status</p>
@@ -418,7 +428,7 @@ export default function TicketDetailPage() {
               {ticket.circuit_description && (
                 <div className="min-w-0">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Circuit</p>
-                  <p className="mt-0.5 truncate font-medium text-slate-700">
+                  <p className="mt-0.5 font-medium text-slate-700 [overflow-wrap:anywhere] select-text">
                     {ticket.circuit_description}
                   </p>
                 </div>
@@ -494,6 +504,7 @@ export default function TicketDetailPage() {
               <textarea
                 value={replyMessage}
                 onChange={(e) => setReplyMessage(e.target.value)}
+                enterKeyHint="send"
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();

@@ -12,32 +12,32 @@ export default function TicketDetailSkeleton({
 
   return (
     <div
-      className={`h-screen flex flex-col ${
+      className={`h-dvh flex flex-col ${
         isCustomer ? "bg-[#faf9fa]" : "bg-[#F8FAFC]"
       } text-slate-900 antialiased overflow-hidden`}
     >
       {/* Top Header Bar */}
-      <header className="flex items-center px-6 py-4 bg-white border-b border-slate-100 shadow-xs z-10 animate-pulse">
+      <header className="flex items-center px-3 py-3 pr-16 md:px-6 md:py-4 md:pr-6 bg-white border-b border-slate-100 shadow-xs z-10 animate-pulse">
         <div
-          className={`mr-5 h-10 w-10 shrink-0 ${
+          className={`mr-3 sm:mr-5 h-10 w-10 shrink-0 ${
             isCustomer ? "rounded-full" : "rounded-xl"
           } bg-slate-200/80`}
         />
 
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="h-6 w-56 sm:w-72 rounded-lg bg-slate-200" />
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <div className="h-6 w-36 sm:w-72 rounded-lg bg-slate-200" />
             {!isCustomer && (
               <div className="h-5 w-20 rounded-md bg-slate-100 border border-slate-200/60" />
             )}
-            <div className="h-5 w-20 rounded-md bg-[#FFF7F9] border border-[#FFE4E8]" />
+            <div className="h-5 w-16 sm:w-20 rounded-md bg-[#FFF7F9] border border-[#FFE4E8]" />
           </div>
-          <div className="mt-2 h-3.5 w-40 rounded bg-slate-100" />
+          <div className="mt-2 h-3.5 w-32 sm:w-40 rounded bg-slate-100" />
         </div>
 
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto hidden sm:flex items-center gap-3">
           {/* Language Toggle Pill */}
-          <div className="h-9 w-28 rounded-xl bg-slate-100 border border-slate-200/50" />
+          <div className="h-9 w-24 sm:w-28 rounded-xl bg-slate-100 border border-slate-200/50" />
 
           {/* Staff Action Buttons */}
           {isStaff && (
@@ -57,23 +57,23 @@ export default function TicketDetailSkeleton({
         }`}
       >
         {/* Center Timeline & Composer Column */}
-        <section className="flex-1 flex flex-col relative px-5 overflow-y-auto pt-6 border-r border-slate-100 animate-pulse">
+        <section className="flex-1 flex flex-col relative px-3 sm:px-5 overflow-y-auto pt-4 sm:pt-6 border-r border-slate-100 animate-pulse max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden">
           <div
             className={`${
               isCustomer ? "w-full" : "max-w-4xl mx-auto w-full"
-            } flex-1 mt-6`}
+            } flex-1 mt-2 sm:mt-6`}
           >
-            <div className="relative pl-6 sm:pl-10 pb-8">
+            <div className="relative pl-11 sm:pl-12 pb-6 sm:pb-8">
               {/* Timeline Event 1: Ticket Created (Right-aligned customer card) */}
-              <div className="relative mb-10">
-                <div className="absolute left-[-2px] sm:left-[-17px] top-10 bottom-[-48px] w-[2px] bg-slate-200/80" />
-                <div className="absolute -left-3 sm:-left-[32px] top-1 w-8 h-8 rounded-full bg-white border-2 border-slate-200 shadow-xs" />
+              <div className="relative mb-6 sm:mb-10">
+                <div className="absolute -left-[23px] top-9 bottom-[-32px] sm:bottom-[-48px] w-[2px] bg-slate-200/80" />
+                <div className="absolute -left-[38px] top-0.5 w-8 h-8 rounded-full bg-white border-2 border-slate-200 shadow-xs" />
 
-                <div className="mb-2 ml-2 flex justify-end">
+                <div className="mb-2 flex justify-start sm:justify-end">
                   <div className="h-5 w-44 rounded-md bg-slate-200 mt-1" />
                 </div>
                 <div className="flex w-full justify-end">
-                  <div className="w-full max-w-[75%] sm:max-w-[60%] flex flex-col items-end gap-2">
+                  <div className="w-full max-w-[90%] sm:max-w-[60%] flex flex-col items-end gap-2">
                     <div className="flex items-center gap-2">
                       <div className="h-3 w-24 rounded bg-slate-200/70" />
                       <div className="h-3 w-16 rounded bg-slate-100" />
@@ -87,14 +87,14 @@ export default function TicketDetailSkeleton({
               </div>
 
               {/* Timeline Event 2: System / Assignment Node (Left-aligned) */}
-              <div className="relative mb-10">
-                <div className="absolute left-[-2px] sm:left-[-17px] top-10 bottom-[-48px] w-[2px] bg-slate-200/80" />
-                <div className="absolute -left-3 sm:-left-[32px] top-1 w-8 h-8 rounded-full bg-white border-2 border-slate-200 shadow-xs" />
+              <div className="relative mb-6 sm:mb-10">
+                <div className="absolute -left-[23px] top-9 bottom-[-32px] sm:bottom-[-48px] w-[2px] bg-slate-200/80" />
+                <div className="absolute -left-[38px] top-0.5 w-8 h-8 rounded-full bg-white border-2 border-slate-200 shadow-xs" />
 
-                <div className="mb-2 ml-2 flex justify-start">
-                  <div className="h-5 w-52 rounded-md bg-slate-200 mt-1" />
+                <div className="mb-2 flex justify-start">
+                  <div className="h-5 w-44 sm:w-52 rounded-md bg-slate-200 mt-1" />
                 </div>
-                <div className="ml-2 flex items-center gap-2">
+                <div className="flex items-center gap-2">
                   <div className="h-3 w-28 rounded bg-slate-100" />
                   <div className="h-3 w-16 rounded bg-slate-100" />
                 </div>
@@ -102,13 +102,13 @@ export default function TicketDetailSkeleton({
 
               {/* Timeline Event 3: Support Specialist Update (Left-aligned message card) */}
               <div className="relative mb-6">
-                <div className="absolute -left-3 sm:-left-[32px] top-1 w-8 h-8 rounded-full bg-white border-2 border-slate-200 shadow-xs" />
+                <div className="absolute -left-[38px] top-0.5 w-8 h-8 rounded-full bg-white border-2 border-slate-200 shadow-xs" />
 
-                <div className="mb-2 ml-2 flex justify-start">
-                  <div className="h-5 w-48 rounded-md bg-slate-200 mt-1" />
+                <div className="mb-2 flex justify-start">
+                  <div className="h-5 w-44 sm:w-48 rounded-md bg-slate-200 mt-1" />
                 </div>
-                <div className="flex w-full justify-start pl-2">
-                  <div className="w-full max-w-[78%] sm:max-w-[65%] flex flex-col items-start gap-2">
+                <div className="flex w-full justify-start">
+                  <div className="w-full max-w-[92%] sm:max-w-[65%] flex flex-col items-start gap-2">
                     <div className="flex items-center gap-2">
                       <div className="h-6 w-6 rounded-full bg-slate-200" />
                       <div className="h-3 w-28 rounded bg-slate-200/80" />

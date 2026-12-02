@@ -43,7 +43,7 @@ const articles = [
 
 export default function HelpPage() {
   return (
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 overflow-y-auto max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden">
         <div className="max-w-5xl mx-auto px-3 pt-4 pb-10 sm:px-6 lg:px-8 md:py-16">
 
           {/* Search */}
