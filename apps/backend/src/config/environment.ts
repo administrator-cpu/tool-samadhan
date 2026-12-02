@@ -94,6 +94,8 @@ export const env = {
     staffKey: getEnvStr('BHARATRADIUS_STAFF_KEY', ''),
     // Live BharatRadius uses Authorization: Bearer <key>
     authHeader: getEnvStr('BHARATRADIUS_AUTH_HEADER', 'Authorization'),
+  },
+
   notifications: {
     // Publish ticket events to the Notification Service queue.
     queueEnabled: getEnvBool('NOTIFICATION_QUEUE_ENABLED', false),
