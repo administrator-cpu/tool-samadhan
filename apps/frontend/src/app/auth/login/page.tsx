@@ -203,7 +203,7 @@ export default function LoginPage() {
       </div>
 
       <main className="relative z-10 flex min-h-svh items-center justify-center px-3 py-6 sm:p-6">
-        <div className="w-full max-w-[440px] rounded-3xl border border-slate-200/70 bg-white p-5 sm:p-10 shadow-[0_10px_40px_-10px_rgba(42,20,180,0.08)]">
+        <div className="w-full max-w-[440px] rounded-3xl border border-slate-200/70 bg-white px-4 py-5 sm:p-10 shadow-[0_10px_40px_-10px_rgba(42,20,180,0.08)]">
           {/* Header */}
           <div className="mb-8 flex flex-col items-center text-center">
             <div className="mb-5 flex items-center justify-center">
@@ -239,24 +239,24 @@ export default function LoginPage() {
               role="tab"
               aria-selected={mode === "email"}
               onClick={() => switchMode("email")}
-              className={`relative z-10 flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-colors duration-150 ${
+              className={`relative z-10 flex min-w-0 items-center justify-center gap-1 sm:gap-1.5 rounded-lg px-1.5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors duration-150 ${
                 mode === "email" ? "text-slate-900" : "text-slate-500 hover:text-slate-700"
               }`}
             >
-              <Mail className="h-4 w-4 shrink-0" />
-              <span>Email</span>
+              <Mail className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+              <span className="truncate">Email</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={mode === "phone"}
               onClick={() => switchMode("phone")}
-              className={`relative z-10 flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-colors duration-150 ${
+              className={`relative z-10 flex min-w-0 items-center justify-center gap-1 sm:gap-1.5 rounded-lg px-1.5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors duration-150 ${
                 mode === "phone" ? "text-slate-900" : "text-slate-500 hover:text-slate-700"
               }`}
             >
-              <Phone className="h-4 w-4 shrink-0" />
-              <span>Phone (Subscriber)</span>
+              <Phone className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+              <span className="truncate">Phone (Subscriber)</span>
             </button>
           </div>
 
