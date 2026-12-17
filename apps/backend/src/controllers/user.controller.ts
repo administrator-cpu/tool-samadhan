@@ -400,10 +400,22 @@ export class UserController {
         return sendResponse({ res, statusCode: 404, success: false, message: 'Customer or User not found' });
       }
 
+      // Only legacy B2B customers (USER) exist in CRM; END_USER subscribers live in BharatRadius
+      if (user.role !== UserRole.USER) {
+        return sendResponse({ res, data: { connections: [], crmFound: false } });
+      }
 
-      const { crmFound, connections } = await UserService.getCustomerConnectionsFromCrm(user.name);
-
-      return sendResponse({ res, data: { connections, crmFound } });
+      try {
+        const { crmFound, connections } = await UserService.getCustomerConnectionsFromCrm(user.name);
+        return sendResponse({ res, data: { connections, crmFound } });
+      } catch (crmError: any) {
+        return sendResponse({
+          res,
+          statusCode: 502,
+          success: false,
+          message: 'Unable to communicate with the CRM. Please try again later.',
+        });
+      }
     } catch (error) {
       next(error);
     }

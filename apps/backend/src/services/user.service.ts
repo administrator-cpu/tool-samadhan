@@ -16,6 +16,7 @@ import { logger } from '../lib/logger.js';
 import { env } from '../config/environment.js';
 import Fuse from "fuse.js";
 import { TranslationFactory } from './translation/translation.factory.js';
+import { inMemoryCache } from '../utils/cache.js';
 
 interface SuggestedCustomer {
   samadhanId: number;
@@ -368,12 +369,26 @@ export class UserService {
 
 
   
+  private static readonly CRM_CONNECTIONS_CACHE_TTL_SECONDS = 300; // 5 minutes
+  private static readonly CRM_CONNECTIONS_MISS_TTL_SECONDS = 60; // 1 minute
+
   static async getCustomerConnectionsFromCrm(userName: string): Promise<{ crmFound: boolean, connections: any[] }> {
-    const searchName = userName.trim().toUpperCase();
-      
+    const searchName = userName?.trim().toUpperCase();
+    if (!searchName || !env.crmNewApiUrl) {
+      return { crmFound: false, connections: [] };
+    }
+
+    // Per-process in-memory cache; move to redisConnection if horizontally scaled across multiple replicas.
+    const cacheKey = `crm-connections:${searchName}`;
+    const cached = inMemoryCache.get<{ crmFound: boolean; connections: any[] }>(cacheKey);
+    if (cached) {
+      return cached;
+    }
+
     const searchUrl = `${env.crmNewApiUrl}?search=${encodeURIComponent(searchName)}`;
     const searchRes = await fetch(searchUrl, {
-      headers: { 'x-api-key': env.crmApiKey }
+      headers: { 'x-api-key': env.crmApiKey },
+      signal: AbortSignal.timeout(5000),
     });
 
     let connData: any;
@@ -386,7 +401,9 @@ export class UserService {
 
     if (!searchRes.ok) {
       if (searchRes.status === 404 && connData && connData.success === false && typeof connData.message === 'string' && connData.message.toLowerCase().includes('customer not found')) {
-        return { crmFound: false, connections: [] };
+        const miss = { crmFound: false, connections: [] };
+        inMemoryCache.set(cacheKey, miss, this.CRM_CONNECTIONS_MISS_TTL_SECONDS);
+        return miss;
       }
       
       throw new Error(`CRM API error: ${searchRes.status} - ${connData?.message || searchRes.statusText}`);
@@ -405,7 +422,9 @@ export class UserService {
       }));
     }
 
-    return { crmFound: true, connections };
+    const result = { crmFound: true, connections };
+    inMemoryCache.set(cacheKey, result, this.CRM_CONNECTIONS_CACHE_TTL_SECONDS);
+    return result;
   }
 
 
@@ -455,6 +474,8 @@ export class UserService {
 
       const userId = custInfo.user_id;
 
+      const previousUser = dto.name ? await UserRepository.findById(tx, userId) : null;
+
       if (dto.name || dto.email || dto.phone) {
         if (dto.email) {
           const userCheck = await UserRepository.findByEmail(tx, dto.email);
@@ -466,6 +487,10 @@ export class UserService {
       }
 
       if (dto.name) {
+        if (previousUser?.name) {
+          inMemoryCache.delete(`crm-connections:${previousUser.name.trim().toUpperCase()}`);
+        }
+        inMemoryCache.delete(`crm-connections:${dto.name.trim().toUpperCase()}`);
         UserService.syncUserTranslations(userId, dto.name).catch(err => logger.error(err));
       }
 
