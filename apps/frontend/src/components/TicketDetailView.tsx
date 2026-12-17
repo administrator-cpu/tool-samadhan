@@ -40,6 +40,7 @@ interface TicketData {
     subject: string;
     created_at: string;
     updated_at: string;
+    customer_row_id?: string;
     customer: {
       name: string;
       customer_id?: string;
@@ -66,6 +67,30 @@ interface TicketData {
 }
 
 
+interface CrmConnection {
+  id?: string;
+  fabCircuitId?: string;
+  opportunityId?: string;
+  bEndBtsId?: string;
+}
+
+function resolveBEndBtsId(connections: CrmConnection[], circuitDescription: string): string | null {
+  const target = circuitDescription.trim().toUpperCase();
+  if (!target || !Array.isArray(connections) || connections.length === 0) return null;
+
+  const norm = (val?: string | null) => (val ? val.trim().toUpperCase() : "");
+
+  const matched =
+    connections.find((c) => norm(c.fabCircuitId) === target) ??
+    connections.find(
+      (c) => norm(c.opportunityId) === target || norm(c.id) === target || norm(c.bEndBtsId) === target
+    );
+
+  const btsId = matched?.bEndBtsId?.trim();
+  if (!btsId || btsId.toUpperCase() === "N/A") return null;
+  return btsId;
+}
+
 interface TicketDetailViewProps {
   userRole: "ADMIN" | "AGENT";
   basePath: string;
@@ -82,6 +107,8 @@ export default function TicketDetailView({ userRole, basePath, replyEventType }:
   const [savingRca, setSavingRca] = useState(false);
   const [togglingReply, setTogglingReply] = useState(false);
   const [isReopenModalOpen, setIsReopenModalOpen] = useState(false);
+  const [bEndBtsId, setBEndBtsId] = useState<string | null>(null);
+  const [loadingBtsId, setLoadingBtsId] = useState(false);
 
   const statusConfig = data?.ticket ? getStatusBadgeConfig(data.ticket.status) : { dotClass: "", pingClass: "", textClass: "" };
 
@@ -102,6 +129,43 @@ export default function TicketDetailView({ userRole, basePath, replyEventType }:
       fetchTicket();
     }
   }, [id, fetchTicket]);
+
+  const customerRowId = data?.ticket.customer_row_id;
+  const circuitDescription = data?.ticket.circuit_description;
+
+  useEffect(() => {
+    if (!customerRowId || customerRowId === "undefined" || !circuitDescription?.trim()) {
+      setBEndBtsId(null);
+      setLoadingBtsId(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoadingBtsId(true);
+    setBEndBtsId(null);
+
+    api
+      .get(`/users/customers/${customerRowId}/connections`)
+      .then((res) => {
+        if (cancelled) return;
+        const connections: CrmConnection[] = res?.data?.connections ?? [];
+        setBEndBtsId(resolveBEndBtsId(connections, circuitDescription));
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setBEndBtsId(null);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoadingBtsId(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [customerRowId, circuitDescription]);
 
   const { socket } = useSocket(id as string);
   const markEventSeen = useSocketStore((state) => state.markEventSeen);
@@ -585,6 +649,20 @@ export default function TicketDetailView({ userRole, basePath, replyEventType }:
                   <div className="-mt-2">
                     <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Circuit ID</p>
                     <p className="text-[14px] font-bold text-slate-900">{ticket.circuit_description}</p>
+                  </div>
+                )}
+
+                {/* B END BTS ID */}
+                {ticket.circuit_description && (
+                  <div className="-mt-2">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">B END BTS ID</p>
+                    {loadingBtsId ? (
+                      <div className="h-5 w-32 animate-pulse rounded bg-slate-100" />
+                    ) : bEndBtsId ? (
+                      <p className="text-[14px] font-bold text-slate-900 break-words">{bEndBtsId}</p>
+                    ) : (
+                      <p className="text-[14px] font-medium text-slate-400 italic">N/A</p>
+                    )}
                   </div>
                 )}
 
