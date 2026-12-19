@@ -13,7 +13,8 @@
     "test:coverage": "vitest run --coverage",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
-    "db:migrate": "tsx src/database/run-migration.ts"
+    "db:migrate": "tsx src/database/run-migration.ts",
+    "loadtest": "k6 run loadtest/api-loadtest.js"
   },
   "dependencies": {
     "@google-cloud/translate": "^9.4.2",

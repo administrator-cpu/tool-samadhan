@@ -1,11 +1,15 @@
+import crypto from 'crypto';
+import { performance } from 'perf_hooks';
+import { sql } from 'drizzle-orm';
 import { db } from '../config/database.js';
 import { TicketRepository } from '../repositories/ticket.repository.js';
 import { NotificationService } from './notification/notification.service.js';
 import { TicketEventRepository } from '../repositories/ticket-event.repository.js';
 import { EmployeeRepository } from '../repositories/employee.repository.js';
-import { CustomerRepository } from '../repositories/customer.repository.js';
+import { CustomerRepository, CustomerTicketContext } from '../repositories/customer.repository.js';
 import { UserRepository } from '../repositories/user.repository.js';
-import { AssignmentService } from './assignment.service.js';
+import { IssueCategoryRepository } from '../repositories/issue-category.repository.js';
+import { AssignmentService, ADVISORY_LOCK_NS, SelectedAgent } from './assignment.service.js';
 import { sendTicketConfirmationEmail, sendTicketCreatedHelpdeskEmail, sendImmediateAgentAssignmentEmails, sendTicketUpdateEmail, sendTicketStatusUpdateEmail, sendTicketRcaEmail, sendAgentReassignmentEmail, sendTicketReopenedAgentEmail } from './email.service.js';
 import { sendTicketCreatedSms, sendStaffUpdateSms, sendTicketResolvedSms, sendTicketReopenedSms, sendRootCauseAnalysisSms } from './sms.service.js';
 import { AppError } from '../errors/AppError.js';
@@ -13,216 +17,405 @@ import { ErrorCodes } from '../errors/error-codes.js';
 import { UserService } from './user.service.js';
 import ticketEventEmitter from '../lib/event-emitter.js';
 import { UserRole, isCustomerRole } from '../types/dto.js';
+import { TicketStatus } from '../types/enums.js';
 import { formatTicketEvent } from '../utils/event-formatter.js';
 import { ticketAutomationQueue, translationQueue } from '../config/redis.js';
 import { logger } from '../lib/logger.js';
 import { publishNotificationEvent } from '../lib/notification-events.js';
 import { env } from '../config/environment.js';
 
-async function enqueuePostCommit(label: string, jobs: Array<Promise<unknown>>): Promise<void> {
+const SLOW_CREATE_TX_MS = 250;
+const SLOW_CREATE_TOTAL_MS = 500;
+
+async function enqueuePostCommit(
+  label: string,
+  jobs: Array<Promise<unknown>>,
+  meta?: Record<string, unknown>
+): Promise<void> {
   if (jobs.length === 0) return;
   const settled = await Promise.allSettled(jobs);
   for (const outcome of settled) {
     if (outcome.status === 'rejected') {
-      logger.warn(`[QUEUE] Post-commit enqueue failed (${label}):`, outcome.reason);
+      if (meta) {
+        logger.warn(`[QUEUE] Post-commit enqueue failed (${label})`, { ...meta, err: outcome.reason });
+      } else {
+        logger.warn(`[QUEUE] Post-commit enqueue failed (${label}):`, outcome.reason);
+      }
     }
   }
 }
 
+async function runIsolatedNotification(
+  channel: string,
+  meta: { traceId: string; ticketId: string; ticketNo: string },
+  fn: () => Promise<unknown>
+): Promise<void> {
+  try {
+    await fn();
+  } catch (err) {
+    logger.error('[TICKET-CREATE] Post-commit notification failed', { ...meta, channel, err });
+  }
+}
+
 export class TicketService {
-  static async createTicket(dto: any, actorUserId: string, actorRole: string) {
-    const result = await db.transaction(async (tx) => {
-      let customerId: string | null = null;
+  static async createTicket(dto: any, actorUserId: string, actorRole: string, requestId?: string) {
+    const traceId = requestId || crypto.randomUUID().slice(0, 8);
+    const startTotal = performance.now();
 
-      if (isCustomerRole(actorRole)) {
-        const user = await UserRepository.findById(tx, actorUserId);
-        if (user && user.is_active === false) {
-          throw new AppError(403, 'Your account has been deactivated. Please contact support.', ErrorCodes.ACCOUNT_INACTIVE);
-        }
-        const cust = await CustomerRepository.findByUserId(tx, actorUserId);
-        if (!cust) throw new AppError(404, 'Customer record not found', ErrorCodes.CUSTOMER_NOT_FOUND);
-        customerId = cust.id;
-      } else {
-        if (dto.customerId) {
-          customerId = dto.customerId;
-          const custInfo = await CustomerRepository.findByRowId(tx, customerId);
-          if (custInfo) {
-            const user = await UserRepository.findById(tx, custInfo.user_id);
-            if (user && user.is_active === false) {
-              throw new AppError(400, 'Customer account is inactive.', ErrorCodes.CUSTOMER_INACTIVE);
-            }
-          }
-        } else if (dto.customerEmail) {
-          const user = await UserRepository.findByEmail(tx, dto.customerEmail);
-          if (!user) throw new AppError(404, 'Customer with this email not found', ErrorCodes.CUSTOMER_NOT_FOUND);
-          if (!isCustomerRole(user.role)) throw new AppError(400, 'Provided email does not belong to a customer', ErrorCodes.VALIDATION_ERROR);
-          if (user.is_active === false) {
-            throw new AppError(400, 'Customer account is inactive.', ErrorCodes.CUSTOMER_INACTIVE);
-          }
-          const cust = await CustomerRepository.findByUserId(tx, user.id);
-          if (!cust) throw new AppError(404, 'Customer record not found', ErrorCodes.CUSTOMER_NOT_FOUND);
-          customerId = cust.id;
-        }
+    // 1. Pre-transaction fast validation (zero locks held)
+    const startPrecheck = performance.now();
+    let customerLookup: { userId?: string; customerRowId?: string; email?: string } | null = null;
+
+    if (isCustomerRole(actorRole)) {
+      customerLookup = { userId: actorUserId };
+    } else if (dto.customerId) {
+      customerLookup = { customerRowId: String(dto.customerId) };
+    } else if (dto.customerEmail) {
+      customerLookup = { email: String(dto.customerEmail) };
+    }
+
+    if (!customerLookup) {
+      throw new AppError(400, 'Customer ID is required', ErrorCodes.VALIDATION_ERROR);
+    }
+
+    const [customerCtx, category] = await Promise.all([
+      CustomerRepository.findTicketContext(db, customerLookup),
+      IssueCategoryRepository.findById(db, String(dto.issueCategoryId || '')),
+    ]);
+
+    if (isCustomerRole(actorRole)) {
+      if (customerCtx && !customerCtx.isActive) {
+        logger.warn('[TICKET-CREATE] Inactive customer blocked', { traceId, actorUserId, actorRole });
+        throw new AppError(403, 'Your account has been deactivated. Please contact support.', ErrorCodes.ACCOUNT_INACTIVE);
       }
-
-      if (!customerId) throw new AppError(400, 'Customer ID is required', ErrorCodes.VALIDATION_ERROR);
-
-      if (dto.circuitDescription && dto.circuitDescription.trim() !== '') {
-        const circuit = dto.circuitDescription.trim();
-        const activeTicket = await TicketRepository.findActiveTicketByCircuit(tx, circuit);
-        if (activeTicket) {
-          throw new AppError(400, 'There is already an open ticket raised in Samadhan', ErrorCodes.VALIDATION_ERROR);
-        }
+      if (!customerCtx || !customerCtx.customerId) {
+        throw new AppError(404, 'Customer record not found', ErrorCodes.CUSTOMER_NOT_FOUND);
       }
+    } else if (dto.customerId) {
+      if (!customerCtx || !customerCtx.customerId) {
+        throw new AppError(404, 'Customer record not found', ErrorCodes.CUSTOMER_NOT_FOUND);
+      }
+      if (!customerCtx.isActive) {
+        logger.warn('[TICKET-CREATE] Inactive customer rejected by staff', { traceId, customerId: dto.customerId, actorRole });
+        throw new AppError(400, 'Customer account is inactive.', ErrorCodes.CUSTOMER_INACTIVE);
+      }
+    } else {
+      if (!customerCtx) {
+        throw new AppError(404, 'Customer with this email not found', ErrorCodes.CUSTOMER_NOT_FOUND);
+      }
+      if (!isCustomerRole(customerCtx.role)) {
+        throw new AppError(400, 'Provided email does not belong to a customer', ErrorCodes.VALIDATION_ERROR);
+      }
+      if (!customerCtx.isActive) {
+        logger.warn('[TICKET-CREATE] Inactive customer email rejected', { traceId, actorRole });
+        throw new AppError(400, 'Customer account is inactive.', ErrorCodes.CUSTOMER_INACTIVE);
+      }
+      if (!customerCtx.customerId) {
+        throw new AppError(404, 'Customer record not found', ErrorCodes.CUSTOMER_NOT_FOUND);
+      }
+    }
 
-      const ticket = await TicketRepository.create(tx, {
-        customerId: customerId as string,
-        createdByUserId: (!isCustomerRole(actorRole) && actorRole !== 'GUEST') ? actorUserId : null,
-        assignedEmployeeId: null,
+    if (!category || category.is_active === false) {
+      logger.warn('[TICKET-CREATE] Invalid or inactive issue category', {
+        traceId,
         issueCategoryId: dto.issueCategoryId,
-        circuitDescription: dto.circuitDescription ? String(dto.circuitDescription) : '',
-        alternateEmail: dto.alternateEmail?.join(",") || undefined,
-        contactPhone: dto.contactPhone || undefined,
+        actorRole,
       });
+      throw new AppError(400, 'Selected issue category is invalid or inactive.', ErrorCodes.VALIDATION_ERROR);
+    }
 
-      const initialMessage = dto.message && dto.message.trim() !== '' ? dto.message.trim() : null;
-      await TicketEventRepository.insertEvent(tx, {
-        ticket_id: ticket.id,
-        actor_user_id: actorRole === 'GUEST' ? null : actorUserId,
-        event_type: 'TICKET_CREATED',
-        message: initialMessage,
-        metadata: { 
-          source: 'WEB', 
-          attachments: dto.metadata?.attachments || [], 
-          ...(actorRole === 'GUEST' ? { isGuest: true, circuitId: dto.circuitDescription } : {}) 
-        },
-        visible_to_customer: true
-      });
+    const customerId = customerCtx.customerId;
+    const precheckMs = Math.round(performance.now() - startPrecheck);
+    const circuit = typeof dto.circuitDescription === 'string' ? dto.circuitDescription.trim() : '';
+    const initialMessage = typeof dto.message === 'string' && dto.message.trim() !== '' ? dto.message.trim() : null;
+    const issueCategoryId = String(dto.issueCategoryId);
 
-      const assignedAgentId = await AssignmentService.assignAgentAutomatically(tx, ticket.id, dto.issueCategoryId);
-      if (assignedAgentId && ticket.status === 'OPEN') {
-        ticket.status = 'IN_PROGRESS' as any;
-      }
+    // 2. Short, deadlock-free write transaction (strict lock order: 1001 circuit -> 1002 category)
+    const startTx = performance.now();
+    let circuitCheckMs = 0;
+    let assignMs = 0;
+    let insertMs = 0;
 
-      let assignedAgentName = 'Agent';
-      let agent = null;
-      let agentUser = null;
-      let assignedEventId: string | null = null;
+    let result: {
+      ticket: any;
+      selectedAgent: SelectedAgent | null;
+      assignedEventId: string | null;
+      info: {
+        user_id: string;
+        agent_user_id: string | null;
+        name: string;
+        email: string | null;
+        phone: string | null;
+        ticket_no: string;
+        customer_id: string | null;
+        category: string;
+        message: string | null;
+        circuit_description: string | null;
+        alternate_email: string | null;
+        agent_name: string | null;
+      };
+    };
 
-      if (assignedAgentId) {
-        agent = await EmployeeRepository.findByRowId(tx, assignedAgentId);
-        if (agent) {
-           agentUser = await UserRepository.findById(tx, agent.user_id);
-           if (agentUser) {
-             assignedAgentName = agentUser.name;
-           }
+    try {
+      result = await db.transaction(async (tx) => {
+        await tx.execute(sql`SET LOCAL lock_timeout = '3000ms'`);
+        await tx.execute(sql`SET LOCAL statement_timeout = '5000ms'`);
+
+        if (circuit !== '') {
+          const tCircuit = performance.now();
+          await tx.execute(
+            sql`SELECT pg_advisory_xact_lock(${ADVISORY_LOCK_NS.CIRCUIT_DEDUP}, hashtext(${circuit.toUpperCase()}))`
+          );
+          const activeTicket = await TicketRepository.findActiveTicketByCircuit(tx, circuit);
+          circuitCheckMs = Math.round(performance.now() - tCircuit);
+
+          if (activeTicket) {
+            logger.warn('[TICKET-CREATE] Duplicate active circuit rejected', {
+              traceId,
+              circuit,
+              existingTicketId: activeTicket.id,
+              existingTicketNo: activeTicket.ticket_no,
+              customerId,
+              actorRole,
+            });
+            throw new AppError(400, 'There is already an open ticket raised in Samadhan', ErrorCodes.VALIDATION_ERROR);
+          }
         }
 
-        const event = await TicketEventRepository.insertEvent(tx, {
-          ticket_id: ticket.id,
-          actor_user_id: null,
-          event_type: 'TICKET_ASSIGNED',
-          message: `Ticket assign to ${assignedAgentName}`,
-          metadata: { assigned_to: assignedAgentId },
-          visible_to_customer: true
+        const tAssign = performance.now();
+        const selectedAgent = await AssignmentService.selectAgentForNewTicket(tx, customerId, issueCategoryId);
+        assignMs = Math.round(performance.now() - tAssign);
+
+        const tInsert = performance.now();
+        const initialStatus = selectedAgent ? TicketStatus.IN_PROGRESS : TicketStatus.OPEN;
+        const ticket = await TicketRepository.create(tx, {
+          customerId,
+          createdByUserId: (!isCustomerRole(actorRole) && actorRole !== 'GUEST') ? actorUserId : null,
+          assignedEmployeeId: selectedAgent ? selectedAgent.employeeId : null,
+          issueCategoryId,
+          circuitDescription: circuit,
+          status: initialStatus,
+          alternateEmail: Array.isArray(dto.alternateEmail) ? dto.alternateEmail.join(',') : (dto.alternateEmail || undefined),
+          contactPhone: dto.contactPhone || undefined,
         });
-        assignedEventId = event.id;
+
+        const eventsToInsert: Array<Record<string, any>> = [
+          {
+            ticket_id: ticket.id,
+            actor_user_id: actorRole === 'GUEST' ? null : actorUserId,
+            event_type: 'TICKET_CREATED',
+            message: initialMessage,
+            metadata: {
+              source: 'WEB',
+              attachments: dto.metadata?.attachments || [],
+              ...(actorRole === 'GUEST' ? { isGuest: true, circuitId: circuit } : {}),
+            },
+            visible_to_customer: true,
+          },
+        ];
+
+        if (selectedAgent) {
+          eventsToInsert.push({
+            ticket_id: ticket.id,
+            actor_user_id: null,
+            event_type: 'TICKET_ASSIGNED',
+            message: `Ticket assign to ${selectedAgent.name || 'Agent'}`,
+            metadata: { assigned_to: selectedAgent.employeeId },
+            visible_to_customer: true,
+          });
+        }
+
+        const insertedEvents = await TicketEventRepository.insertEvents(tx, eventsToInsert);
+        const assignedEventId = selectedAgent ? (insertedEvents[1]?.id ?? null) : null;
+        insertMs = Math.round(performance.now() - tInsert);
+
+        const info = {
+          user_id: customerCtx.userId,
+          agent_user_id: selectedAgent?.userId || null,
+          name: customerCtx.name,
+          email: customerCtx.email,
+          phone: customerCtx.phone,
+          ticket_no: ticket.ticket_no,
+          customer_id: customerCtx.customerCode,
+          category: category.name,
+          message: initialMessage,
+          circuit_description: ticket.circuit_description ?? null,
+          alternate_email: (ticket as any).alternate_email ?? null,
+          agent_name: selectedAgent?.name || null,
+        };
+
+        return { ticket, selectedAgent, assignedEventId, info };
+      });
+    } catch (err: any) {
+      if (err instanceof AppError) {
+        throw err;
       }
 
-      const info = await TicketRepository.getCustomerContactInfo(tx, ticket.id);
+      const pgCode = err?.code || err?.cause?.code;
+      const pgConstraint = err?.constraint || err?.cause?.constraint;
+      logger.error('[TICKET-CREATE] Transaction failed', {
+        traceId,
+        actorRole,
+        customerId,
+        issueCategoryId,
+        circuit: circuit || undefined,
+        pgCode,
+        pgConstraint,
+        durationMs: Math.round(performance.now() - startTotal),
+        err,
+      });
 
-      return { ticket, assignedAgentId, assignedEventId, info, agentUser };
-    });
+      if (pgCode === '55P03' || pgCode === '57014') {
+        throw new AppError(503, 'Service is temporarily busy creating tickets. Please retry in a moment.', ErrorCodes.INTERNAL_ERROR);
+      }
+      if (pgCode === '23503') {
+        throw new AppError(400, 'Referenced customer or issue category does not exist.', ErrorCodes.VALIDATION_ERROR);
+      }
+      throw err;
+    }
 
+    const txMs = Math.round(performance.now() - startTx);
+    const assignedAgentId = result.selectedAgent?.employeeId ?? null;
+    const logMeta = {
+      traceId,
+      ticketId: result.ticket.id,
+      ticketNo: result.ticket.ticket_no,
+    };
+
+    // 3. Post-commit side-effects (strictly after commit; failures never fail HTTP 201)
+    const startQueue = performance.now();
     const now = Date.now();
+    const automationBulkJobs = [
+      { name: 'TROUBLESHOOTING_UPDATE', data: { ticketId: result.ticket.id }, opts: { delay: 15 * 60 * 1000, jobId: `troubleshoot-${result.ticket.id}-${now}` } },
+      { name: 'FINAL_ACTIVITY_CHECK', data: { ticketId: result.ticket.id }, opts: { delay: 45 * 60 * 1000, jobId: `final-activity-${result.ticket.id}-${now}` } },
+      { name: 'MTTR_BREACH_ESCALATION', data: { ticketId: result.ticket.id }, opts: { delay: 4 * 60 * 60 * 1000, jobId: `mttr-breach-${result.ticket.id}-${now}` } },
+      { name: 'AGENT_ASSIGNMENT_CHECK', data: { ticketId: result.ticket.id }, opts: { delay: 2 * 60 * 1000, jobId: `agent-assign-${result.ticket.id}-${now}` } },
+    ];
+
     const postCommitJobs: Array<Promise<unknown>> = [
-      ticketAutomationQueue.add('TROUBLESHOOTING_UPDATE', { ticketId: result.ticket.id }, { delay: 15 * 60 * 1000, jobId: `troubleshoot-${result.ticket.id}-${now}` }),
-      ticketAutomationQueue.add('FINAL_ACTIVITY_CHECK', { ticketId: result.ticket.id }, { delay: 45 * 60 * 1000, jobId: `final-activity-${result.ticket.id}-${now}` }),
-      ticketAutomationQueue.add('MTTR_BREACH_ESCALATION', { ticketId: result.ticket.id }, { delay: 4 * 60 * 60 * 1000, jobId: `mttr-breach-${result.ticket.id}-${now}` }),
+      ticketAutomationQueue.addBulk(automationBulkJobs),
     ];
     if (result.assignedEventId) {
       postCommitJobs.push(
         translationQueue.add('TRANSLATE_MESSAGE', {
           eventId: result.assignedEventId,
-          targetLang: 'hi' // Defaulting to Hindi for now
+          targetLang: 'hi',
         })
       );
     }
-    if (result.info) {
-      postCommitJobs.push(
-        ticketAutomationQueue.add(
-          'AGENT_ASSIGNMENT_CHECK',
-          { ticketId: result.ticket.id },
-          { delay: 2 * 60 * 1000, jobId: `agent-assign-${result.ticket.id}-${now}` }
-        )
+    await enqueuePostCommit('createTicket', postCommitJobs, logMeta);
+    const queueMs = Math.round(performance.now() - startQueue);
+
+    try {
+      ticketEventEmitter.emit('ticket_updated', {
+        ticketId: result.ticket.id,
+        data: { type: 'TICKET_CREATED', ticket: result.ticket },
+      });
+    } catch (err) {
+      logger.error('[TICKET-CREATE] Socket event emit failed', { ...logMeta, err });
+    }
+
+    try {
+      publishNotificationEvent('ticket.created', result.ticket.id, actorUserId, {
+        assignedEmployeeId: assignedAgentId,
+      });
+    } catch (err) {
+      logger.error('[TICKET-CREATE] Notification event publish failed', { ...logMeta, err });
+    }
+
+    // Background sequential emails/pushes with per-channel error isolation
+    (async () => {
+      const { info, selectedAgent } = result;
+
+      await runIsolatedNotification('customer_email', logMeta, () =>
+        sendTicketConfirmationEmail({
+          name: info.name,
+          email: info.email || '',
+          ticketNo: info.ticket_no,
+          alternateEmail: info.alternate_email || undefined,
+          circuitId: info.circuit_description || undefined,
+          attachments: dto.metadata?.attachments,
+        })
       );
-    }
-    await enqueuePostCommit('createTicket', postCommitJobs);
 
-    ticketEventEmitter.emit('ticket_updated', {
-      ticketId: result.ticket.id,
-      data: { type: 'TICKET_CREATED', ticket: result.ticket }
-    });
+      if (env.notifications.legacyTicketPushEnabled) {
+        await runIsolatedNotification('customer_push', logMeta, () =>
+          NotificationService.notify({
+            userIds: [Number(info.user_id)],
+            title: `Ticket ${info.ticket_no} created`,
+            body: `Your ticket regarding ${info.category} has been created.`,
+            data: { ticketId: result.ticket.id },
+          })
+        );
+      }
 
-    publishNotificationEvent('ticket.created', result.ticket.id, actorUserId, {
-      assignedEmployeeId: result.assignedAgentId ? String(result.assignedAgentId) : null,
-    });
+      await runIsolatedNotification('helpdesk_email', logMeta, () =>
+        sendTicketCreatedHelpdeskEmail({
+          customerName: info.name,
+          ticketNo: info.ticket_no,
+          category: info.category,
+          circuitId: info.circuit_description || undefined,
+          attachments: dto.metadata?.attachments,
+        })
+      );
 
-    if (result.info) {
-      // Execute emails sequentially in the background to prevent rate limiting / concurrency issues on the custom email server
-      (async () => {
-        try {
-          // 1. Send confirmation to customer
-          await sendTicketConfirmationEmail({ 
-            name: result.info.name, 
-            email: result.info.email, 
-            ticketNo: result.info.ticket_no, 
-            alternateEmail: result.info.alternate_email, 
-            circuitId: result.info.circuit_description, 
-            attachments: dto.metadata?.attachments 
-          });
-          if (env.notifications.legacyTicketPushEnabled) await NotificationService.notify({
-            userIds: [result.info.user_id],
-            title: `Ticket ${result.info.ticket_no} created`,
-            body: `Your ticket regarding ${result.info.category} has been created.`,
-            data: { ticketId: result.ticket.id }
-          });
+      if (selectedAgent && selectedAgent.email) {
+        await runIsolatedNotification('agent_email', logMeta, () =>
+          sendImmediateAgentAssignmentEmails({
+            customerName: info.name,
+            agentName: selectedAgent.name,
+            agentEmail: selectedAgent.email!,
+            ticketNo: info.ticket_no,
+            category: info.category,
+            circuitId: info.circuit_description || undefined,
+          })
+        );
+      }
 
-          // 2. Send notification to helpdesk
-          await sendTicketCreatedHelpdeskEmail({
-            customerName: result.info.name,
-            ticketNo: result.info.ticket_no,
-            category: result.info.category,
-            circuitId: result.info.circuit_description,
-            attachments: dto.metadata?.attachments
-          });
+      if (selectedAgent && env.notifications.legacyTicketPushEnabled && info.agent_user_id) {
+        await runIsolatedNotification('agent_push', logMeta, () =>
+          NotificationService.notify({
+            userIds: [Number(info.agent_user_id)],
+            title: `Ticket ${info.ticket_no} assigned`,
+            body: `You have been assigned to ticket ${info.ticket_no}.`,
+            data: { ticketId: result.ticket.id },
+          })
+        );
+      }
+    })();
 
-          // 3. Send assignment notification to agent (if automatically assigned)
-          if (result.assignedAgentId && result.agentUser) {
-            await sendImmediateAgentAssignmentEmails({
-              customerName: result.info.name,
-              agentName: result.agentUser.name,
-              agentEmail: result.agentUser.email,
-              ticketNo: result.info.ticket_no,
-              category: result.info.category,
-              circuitId: result.info.circuit_description
-            });
-            if (env.notifications.legacyTicketPushEnabled && result.info.agent_user_id) {
-              await NotificationService.notify({
-                userIds: [result.info.agent_user_id],
-                title: `Ticket ${result.info.ticket_no} assigned`,
-                body: `You have been assigned to ticket ${result.info.ticket_no}.`,
-                data: { ticketId: result.ticket.id }
-              });
-            }
-          }
-        } catch (err) {
-          logger.error('[EMAIL] Failed to send ticket creation emails sequentially', err);
-        }
-      })();
+    const totalMs = Math.round(performance.now() - startTotal);
+    const timingsMs = { precheckMs, txMs, circuitCheckMs, assignMs, insertMs, queueMs, totalMs };
+
+    if (!result.selectedAgent) {
+      logger.warn('[TICKET-CREATE] No active agent available for category', {
+        ...logMeta,
+        issueCategoryId,
+        customerId,
+      });
     }
 
-    return { ticket: result.ticket, assignedAgentId: result.assignedAgentId };
+    if (txMs > SLOW_CREATE_TX_MS || totalMs > SLOW_CREATE_TOTAL_MS) {
+      logger.warn('[TICKET-CREATE] Slow ticket creation detected', {
+        ...logMeta,
+        actorRole,
+        issueCategoryId,
+        timingsMs,
+      });
+    } else {
+      logger.info('[TICKET-CREATE] Ticket created', {
+        ...logMeta,
+        customerId,
+        actorRole,
+        issueCategoryId,
+        status: result.ticket.status,
+        assignedAgentId,
+        assignmentSource: result.selectedAgent?.source ?? 'unassigned',
+        timingsMs,
+      });
+    }
+
+    return { ticket: result.ticket, assignedAgentId };
   }
 
   static async listUserTickets(userId: string, role: string, page: number, limit: number, filters: any) {

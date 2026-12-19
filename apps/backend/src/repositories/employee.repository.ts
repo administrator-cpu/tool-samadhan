@@ -114,8 +114,13 @@ export class EmployeeRepository {
     }
   }
 
-  static async findBestAgentForCategory(tx: any, categoryId: string): Promise<{ employee_id: string } | null> {
+  static async findBestAgentForCategory(
+    tx: any,
+    categoryId: string
+  ): Promise<{ employee_id: string; user_id?: string; name?: string; email?: string | null } | null> {
     if (!categoryId) return null;
+    const parsedCategoryId = parseInt(categoryId, 10);
+    if (isNaN(parsedCategoryId)) return null;
 
     const result = await tx.execute(sql`
       WITH active_load AS (
@@ -129,17 +134,28 @@ export class EmployeeRepository {
       )
       SELECT
         e.id AS employee_id,
+        u.id AS user_id,
+        u.name AS name,
+        u.email AS email,
         COALESCE(al.active_count, 0) AS active_count
       FROM employees e
       JOIN users u ON u.id = e.user_id
       JOIN employee_issue_categories eic ON eic.employee_id = e.id
       LEFT JOIN active_load al ON al.employee_id = e.id
       WHERE u.role = 'SUPPORT_AGENT'
-        AND eic.issue_category_id = ${parseInt(categoryId, 10)}
+        AND u.is_active = true
+        AND eic.issue_category_id = ${parsedCategoryId}
       ORDER BY COALESCE(al.active_count, 0) ASC, e.joined_at ASC, e.id ASC
       LIMIT 1
     `);
 
-    return result.rowCount && result.rowCount > 0 ? { employee_id: String(result.rows[0].employee_id) } : null;
+    if (!result.rowCount || result.rowCount === 0) return null;
+    const row = result.rows[0];
+    return {
+      employee_id: String(row.employee_id),
+      user_id: row.user_id !== undefined ? String(row.user_id) : undefined,
+      name: row.name,
+      email: row.email ?? null,
+    };
   }
 }

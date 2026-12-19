@@ -75,4 +75,69 @@ describe('AssignmentService', () => {
       expect(TicketRepository.updateFields).not.toHaveBeenCalled();
     });
   });
+
+  describe('selectAgentForNewTicket', () => {
+    it('acquires per-category advisory lock and prefers recent active agent for same customer + category', async () => {
+      const mockTx = { execute: vi.fn().mockResolvedValue({ rows: [] }) };
+      vi.mocked(TicketRepository.findRecentActiveAgentForCustomerAndCategory).mockResolvedValue({
+        employeeId: 'emp-7',
+        userId: 'u-7',
+        name: 'Recent Agent',
+        email: 'recent@example.com',
+      });
+
+      const result = await AssignmentService.selectAgentForNewTicket(mockTx, 'c-1', '3');
+
+      expect(mockTx.execute).toHaveBeenCalledTimes(1);
+      expect(result).toEqual({
+        employeeId: 'emp-7',
+        userId: 'u-7',
+        name: 'Recent Agent',
+        email: 'recent@example.com',
+        source: 'recent_customer_category',
+      });
+      expect(EmployeeRepository.findBestAgentForCategory).not.toHaveBeenCalled();
+    });
+
+    it('falls back to least-loaded active agent when no recent agent exists today', async () => {
+      const mockTx = { execute: vi.fn().mockResolvedValue({ rows: [] }) };
+      vi.mocked(TicketRepository.findRecentActiveAgentForCustomerAndCategory).mockResolvedValue(null);
+      vi.mocked(EmployeeRepository.findBestAgentForCategory).mockResolvedValue({
+        employee_id: 'emp-42',
+        user_id: 'u-42',
+        name: 'Best Agent',
+        email: 'best@example.com',
+      });
+
+      const result = await AssignmentService.selectAgentForNewTicket(mockTx, 'c-1', '3');
+
+      expect(mockTx.execute).toHaveBeenCalledTimes(1);
+      expect(result).toEqual({
+        employeeId: 'emp-42',
+        userId: 'u-42',
+        name: 'Best Agent',
+        email: 'best@example.com',
+        source: 'least_active_load',
+      });
+    });
+
+    it('returns null when no active agent is mapped to the category', async () => {
+      const mockTx = { execute: vi.fn().mockResolvedValue({ rows: [] }) };
+      vi.mocked(TicketRepository.findRecentActiveAgentForCustomerAndCategory).mockResolvedValue(null);
+      vi.mocked(EmployeeRepository.findBestAgentForCategory).mockResolvedValue(null);
+
+      const result = await AssignmentService.selectAgentForNewTicket(mockTx, 'c-1', '3');
+
+      expect(result).toBeNull();
+    });
+
+    it('returns null without locking when categoryId is non-numeric', async () => {
+      const mockTx = { execute: vi.fn() };
+
+      const result = await AssignmentService.selectAgentForNewTicket(mockTx, 'c-1', 'invalid');
+
+      expect(result).toBeNull();
+      expect(mockTx.execute).not.toHaveBeenCalled();
+    });
+  });
 });

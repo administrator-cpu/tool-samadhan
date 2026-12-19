@@ -62,6 +62,7 @@ vi.mock('bullmq', () => {
   return {
     Queue: class {
       add = vi.fn();
+      addBulk = vi.fn();
       close = vi.fn();
       on = vi.fn();
     },

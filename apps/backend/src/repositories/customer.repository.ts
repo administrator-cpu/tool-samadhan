@@ -3,6 +3,17 @@ import { customers, users } from '../database/drizzle/schema.js';
 import { eq, ilike, or, desc, count } from 'drizzle-orm';
 import { Customer } from '../types/models.js';
 
+export interface CustomerTicketContext {
+  customerId: string | null;
+  customerCode: string | null;
+  userId: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  role: string;
+  isActive: boolean;
+}
+
 export class CustomerRepository {
   
   static async create(tx: any, userId: string): Promise<Customer> {
@@ -62,6 +73,86 @@ export class CustomerRepository {
     
     if (!result) return null;
     return { user_id: String(result.user_id) };
+  }
+
+  /**
+   * Resolves customer + user context in a single joined query for ticket creation,
+   * avoiding separate user/customer round trips and post-insert contact joins.
+   */
+  static async findTicketContext(
+    tx: any,
+    lookup: { userId?: string; customerRowId?: string; email?: string }
+  ): Promise<CustomerTicketContext | null> {
+    let rows: any[] = [];
+
+    if (lookup.customerRowId !== undefined) {
+      const id = parseInt(lookup.customerRowId, 10);
+      if (isNaN(id)) return null;
+      rows = await tx
+        .select({
+          customerId: customers.id,
+          customerCode: customers.customer_id,
+          userId: users.id,
+          name: users.name,
+          email: users.email,
+          phone: users.phone,
+          role: users.role,
+          isActive: users.is_active,
+        })
+        .from(customers)
+        .innerJoin(users, eq(customers.user_id, users.id))
+        .where(eq(customers.id, id))
+        .limit(1);
+    } else if (lookup.userId !== undefined) {
+      const id = parseInt(lookup.userId, 10);
+      if (isNaN(id)) return null;
+      rows = await tx
+        .select({
+          customerId: customers.id,
+          customerCode: customers.customer_id,
+          userId: users.id,
+          name: users.name,
+          email: users.email,
+          phone: users.phone,
+          role: users.role,
+          isActive: users.is_active,
+        })
+        .from(users)
+        .leftJoin(customers, eq(customers.user_id, users.id))
+        .where(eq(users.id, id))
+        .limit(1);
+    } else if (lookup.email !== undefined) {
+      const normalizedEmail = lookup.email.trim();
+      if (!normalizedEmail) return null;
+      rows = await tx
+        .select({
+          customerId: customers.id,
+          customerCode: customers.customer_id,
+          userId: users.id,
+          name: users.name,
+          email: users.email,
+          phone: users.phone,
+          role: users.role,
+          isActive: users.is_active,
+        })
+        .from(users)
+        .leftJoin(customers, eq(customers.user_id, users.id))
+        .where(eq(users.email, normalizedEmail))
+        .limit(1);
+    }
+
+    if (rows.length === 0) return null;
+    const row = rows[0];
+    return {
+      customerId: row.customerId != null ? String(row.customerId) : null,
+      customerCode: row.customerCode ?? null,
+      userId: String(row.userId),
+      name: row.name,
+      email: row.email ?? null,
+      phone: row.phone ?? null,
+      role: row.role,
+      isActive: row.isActive !== false,
+    };
   }
 
   static async findAll(tx: any, page: number = 1, limit: number = 10, search?: string): Promise<{ customers: any[]; total: number }> {

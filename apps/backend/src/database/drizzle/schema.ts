@@ -165,6 +165,16 @@ export const tickets = pgTable('tickets', {
   // Performance Indexes for Cursor Pagination
   cursorIdx: index('idx_tickets_cursor').on(table.created_at.desc(), table.id.desc()),
   customerStatusIdx: index('idx_tickets_customer_status').on(table.customer_id, table.status),
+  // Production createTicket performance indexes (partial / functional)
+  activeCircuitUpperIdx: index('idx_tickets_active_circuit_upper')
+    .on(sql`UPPER(TRIM(${table.circuit_description}))`)
+    .where(sql`${table.status} IN ('OPEN', 'IN_PROGRESS', 'ESCALATED', 'RESOLVED') AND ${table.circuit_description} IS NOT NULL AND TRIM(${table.circuit_description}) <> ''`),
+  activeAssignedEmpIdx: index('idx_tickets_active_assigned_emp')
+    .on(table.current_assigned_employee_id)
+    .where(sql`${table.status} IN ('OPEN', 'IN_PROGRESS', 'ESCALATED') AND ${table.current_assigned_employee_id} IS NOT NULL`),
+  custCatRecentAssignedIdx: index('idx_tickets_cust_cat_created')
+    .on(table.customer_id, table.primary_issue_category_id, table.created_at.desc())
+    .where(sql`${table.current_assigned_employee_id} IS NOT NULL`),
 }));
 
 // Ticket Events
