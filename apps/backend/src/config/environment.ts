@@ -33,6 +33,20 @@ function getEnvBool(key: string, defaultValue: boolean): boolean {
   return value.toLowerCase() === 'true' || value === '1';
 }
 
+export const DEFAULT_PG_POOL_MAX = 10;
+
+export function resolvePgPoolMax(rawValue: string | undefined): number {
+  if (!rawValue) return DEFAULT_PG_POOL_MAX;
+  const parsed = Number(rawValue);
+  if (!Number.isInteger(parsed) || parsed < 1) {
+    logger.error(
+      `Environment variable PG_POOL_MAX is not a valid positive integer: ${rawValue}. Falling back to ${DEFAULT_PG_POOL_MAX}.`
+    );
+    return DEFAULT_PG_POOL_MAX;
+  }
+  return parsed;
+}
+
 const nodeEnv = getEnvStr('NODE_ENV', 'production');
 
 export const env = {
@@ -45,7 +59,7 @@ export const env = {
     host: getEnvStr('POSTGRES_HOST', 'localhost'),
     database: getEnvStr('POSTGRES_DB', 'samadhandb'),
     port: getEnvNum('POSTGRES_PORT', 5432),
-    poolMax: getEnvNum('PG_POOL_MAX', 1),
+    poolMax: resolvePgPoolMax(process.env.PG_POOL_MAX),
     ssl: getEnvBool('POSTGRES_SSL', nodeEnv === 'development'),
   },
 
