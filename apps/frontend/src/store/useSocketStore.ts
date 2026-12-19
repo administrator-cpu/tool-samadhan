@@ -193,40 +193,38 @@ export const useSocketStore = create<SocketState>((set, get) => ({
   },
 
   joinRoom: (ticketId: number) => {
-    const { socket, isConnected, joinedRooms, lastSeenEventIdMap } = get();
-    if (!socket || !isConnected) return;
+    const { socket, joinedRooms } = get();
 
     if (joinedRooms.has(ticketId)) {
       console.log(`[SOCKET-STORE] Already joined room for ticket ${ticketId}, skipping.`);
       return;
     }
 
-    console.log(`[SOCKET-STORE] Joining ticket room: ${ticketId}`);
-    socket.emit("join_ticket", ticketId);
-
-    // Also sync missed events immediately on join if we have history
-    const lastId = lastSeenEventIdMap[ticketId];
-    if (lastId) {
-      socket.emit("sync_missed_events", { ticketId, lastSeenEventId: lastId });
-    }
-
     const newRooms = new Set(joinedRooms);
     newRooms.add(ticketId);
     set({ joinedRooms: newRooms });
+
+    if (socket?.connected) {
+      console.log(`[SOCKET-STORE] Joining ticket room: ${ticketId}`);
+      socket.emit("join_ticket", ticketId);
+    }
   },
 
   leaveRoom: (ticketId: number) => {
-    const { socket, joinedRooms } = get();
-    if (!socket) return;
+    const { socket, joinedRooms, lastSeenEventIdMap } = get();
 
     if (!joinedRooms.has(ticketId)) return;
 
-    console.log(`[SOCKET-STORE] Leaving ticket room: ${ticketId}`);
-    socket.emit("leave_ticket", ticketId);
+    if (socket?.connected) {
+      console.log(`[SOCKET-STORE] Leaving ticket room: ${ticketId}`);
+      socket.emit("leave_ticket", ticketId);
+    }
 
     const newRooms = new Set(joinedRooms);
     newRooms.delete(ticketId);
-    set({ joinedRooms: newRooms });
+    const nextLastSeen = { ...lastSeenEventIdMap };
+    delete nextLastSeen[ticketId];
+    set({ joinedRooms: newRooms, lastSeenEventIdMap: nextLastSeen });
   },
 
   markEventSeen: (ticketId: number, eventId: number) => {
