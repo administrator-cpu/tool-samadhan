@@ -19,6 +19,16 @@ import { logger } from '../lib/logger.js';
 import { publishNotificationEvent } from '../lib/notification-events.js';
 import { env } from '../config/environment.js';
 
+async function enqueuePostCommit(label: string, jobs: Array<Promise<unknown>>): Promise<void> {
+  if (jobs.length === 0) return;
+  const settled = await Promise.allSettled(jobs);
+  for (const outcome of settled) {
+    if (outcome.status === 'rejected') {
+      logger.warn(`[QUEUE] Post-commit enqueue failed (${label}):`, outcome.reason);
+    }
+  }
+}
+
 export class TicketService {
   static async createTicket(dto: any, actorUserId: string, actorRole: string) {
     const result = await db.transaction(async (tx) => {
@@ -97,6 +107,7 @@ export class TicketService {
       let assignedAgentName = 'Agent';
       let agent = null;
       let agentUser = null;
+      let assignedEventId: string | null = null;
 
       if (assignedAgentId) {
         agent = await EmployeeRepository.findByRowId(tx, assignedAgentId);
@@ -115,33 +126,42 @@ export class TicketService {
           metadata: { assigned_to: assignedAgentId },
           visible_to_customer: true
         });
-
-        await translationQueue.add('TRANSLATE_MESSAGE', { 
-          eventId: event.id,
-          targetLang: 'hi' // Defaulting to Hindi for now
-        });
+        assignedEventId = event.id;
       }
 
       const info = await TicketRepository.getCustomerContactInfo(tx, ticket.id);
-      
-      if (info) {
-        await ticketAutomationQueue.add(
+
+      return { ticket, assignedAgentId, assignedEventId, info, agentUser };
+    });
+
+    const now = Date.now();
+    const postCommitJobs: Array<Promise<unknown>> = [
+      ticketAutomationQueue.add('TROUBLESHOOTING_UPDATE', { ticketId: result.ticket.id }, { delay: 15 * 60 * 1000, jobId: `troubleshoot-${result.ticket.id}-${now}` }),
+      ticketAutomationQueue.add('FINAL_ACTIVITY_CHECK', { ticketId: result.ticket.id }, { delay: 45 * 60 * 1000, jobId: `final-activity-${result.ticket.id}-${now}` }),
+      ticketAutomationQueue.add('MTTR_BREACH_ESCALATION', { ticketId: result.ticket.id }, { delay: 4 * 60 * 60 * 1000, jobId: `mttr-breach-${result.ticket.id}-${now}` }),
+    ];
+    if (result.assignedEventId) {
+      postCommitJobs.push(
+        translationQueue.add('TRANSLATE_MESSAGE', {
+          eventId: result.assignedEventId,
+          targetLang: 'hi' // Defaulting to Hindi for now
+        })
+      );
+    }
+    if (result.info) {
+      postCommitJobs.push(
+        ticketAutomationQueue.add(
           'AGENT_ASSIGNMENT_CHECK',
-          { ticketId: ticket.id },
-          { delay: 2 * 60 * 1000, jobId: `agent-assign-${ticket.id}-${Date.now()}` }
-        );
-      }
+          { ticketId: result.ticket.id },
+          { delay: 2 * 60 * 1000, jobId: `agent-assign-${result.ticket.id}-${now}` }
+        )
+      );
+    }
+    await enqueuePostCommit('createTicket', postCommitJobs);
 
-      await ticketAutomationQueue.add('TROUBLESHOOTING_UPDATE', { ticketId: ticket.id }, { delay: 15 * 60 * 1000, jobId: `troubleshoot-${ticket.id}-${Date.now()}` });
-      await ticketAutomationQueue.add('FINAL_ACTIVITY_CHECK', { ticketId: ticket.id }, { delay: 45 * 60 * 1000, jobId: `final-activity-${ticket.id}-${Date.now()}` });
-      await ticketAutomationQueue.add('MTTR_BREACH_ESCALATION', { ticketId: ticket.id }, { delay: 4 * 60 * 60 * 1000, jobId: `mttr-breach-${ticket.id}-${Date.now()}` });
-
-      ticketEventEmitter.emit('ticket_updated', {
-        ticketId: ticket.id,
-        data: { type: 'TICKET_CREATED', ticket }
-      });
-
-      return { ticket, assignedAgentId, info, agentUser };
+    ticketEventEmitter.emit('ticket_updated', {
+      ticketId: result.ticket.id,
+      data: { type: 'TICKET_CREATED', ticket: result.ticket }
     });
 
     publishNotificationEvent('ticket.created', result.ticket.id, actorUserId, {
@@ -318,9 +338,6 @@ export class TicketService {
   }
 
   static async addTicketEvent(ticketId: string, dto: any, actorUserId: string, role: string) {
-    // Assigned inside the transaction; read after commit.
-    let published = null as { eventType: string; visibleToCustomer: boolean; eventId: unknown } | null;
-
     const result = await db.transaction(async (tx) => {
       const ticket = await TicketRepository.findByIdForUpdate(tx, ticketId);
       if (!ticket) throw new AppError(404, 'Ticket not found', ErrorCodes.TICKET_NOT_FOUND);
@@ -363,65 +380,68 @@ export class TicketService {
       }
 
       const isStaffReply = eventType === 'AGENT_REPLY' || eventType === 'ADMIN_REPLY';
+      let emailPayload: {
+        name: any;
+        email: any;
+        ticketNo: any;
+        agentName: string;
+        message: any;
+        attachments: any;
+        alternateEmail: any;
+        circuitId: any;
+      } | null = null;
       
       if (isStaffReply) {
         const info = await TicketRepository.getCustomerContactInfo(tx, ticketId);
         const shouldSendEmail = dto.send_email !== false; // Default to true if undefined
-        // const shouldSendSms = dto.send_sms !== false; // Default to true if undefined
         
-        if (info && actor && visibleToCustomer) {
-          if (shouldSendEmail) {
-            // Fire-and-forget the email so it doesn't bottleneck the HTTP response
-            sendTicketUpdateEmail({
-               name: info.name,
-               email: info.email,
-               ticketNo: info.ticket_no,
-               agentName: actor.name,
-               message: dto.message,
-               attachments: dto.metadata?.attachments,
-               alternateEmail: info.alternate_email,
-               circuitId: info.circuit_description
-            }).catch(err => {
-               // We can just log it, no need to fail the entire ticket reply
-               logger.error('[EMAIL] Failed to send ticket update email', err);
-            });
-          }
-
-          // if (shouldSendSms && info.phone) {
-          //   sendStaffUpdateSms(info.phone, dto.message).catch(err => {
-          //     logger.error('[SMS] Failed to send ticket update SMS', err);
-          //   });
-          // }
+        if (info && actor && visibleToCustomer && shouldSendEmail) {
+          emailPayload = {
+            name: info.name,
+            email: info.email,
+            ticketNo: info.ticket_no,
+            agentName: actor.name,
+            message: dto.message,
+            attachments: dto.metadata?.attachments,
+            alternateEmail: info.alternate_email,
+            circuitId: info.circuit_description
+          };
         }
       }
 
-      ticketEventEmitter.emit('ticket_updated', {
-        ticketId,
-        data: { type: 'NEW_EVENT', event }
-      });
-
-      // Queue for background translation for LIVE ticket bursts
-      if (dto.message) {
-        await translationQueue.add('TRANSLATE_MESSAGE', { 
-          eventId: event.id,
-          targetLang: 'hi' // Defaulting to Hindi for now
-        });
-      }
-
-      published = { eventType, visibleToCustomer, eventId: rawEvent.id };
-
-      return event;
+      return { event, rawEventId: rawEvent.id, eventType, visibleToCustomer, emailPayload };
     });
 
-    if (published) {
-      publishNotificationEvent(published.visibleToCustomer ? 'ticket.reply' : 'ticket.internal_note', ticketId, actorUserId, {
-        ticketEventId: published.eventId != null ? String(published.eventId) : null,
-        replyType: published.eventType,
-        actorRole: role,
+    if (result.emailPayload) {
+      // Fire-and-forget the email so it doesn't bottleneck the HTTP response
+      sendTicketUpdateEmail(result.emailPayload).catch(err => {
+        // We can just log it, no need to fail the entire ticket reply
+        logger.error('[EMAIL] Failed to send ticket update email', err);
       });
     }
 
-    return result;
+    ticketEventEmitter.emit('ticket_updated', {
+      ticketId,
+      data: { type: 'NEW_EVENT', event: result.event }
+    });
+
+    // Queue for background translation for LIVE ticket bursts
+    if (dto.message) {
+      await enqueuePostCommit('addTicketEvent', [
+        translationQueue.add('TRANSLATE_MESSAGE', {
+          eventId: result.event.id,
+          targetLang: 'hi' // Defaulting to Hindi for now
+        })
+      ]);
+    }
+
+    publishNotificationEvent(result.visibleToCustomer ? 'ticket.reply' : 'ticket.internal_note', ticketId, actorUserId, {
+      ticketEventId: result.rawEventId != null ? String(result.rawEventId) : null,
+      replyType: result.eventType,
+      actorRole: role,
+    });
+
+    return result.event;
   }
 
   static async updateTicketStatus(ticketId: string, dto: any, actorUserId: string, role: string) {
@@ -461,28 +481,6 @@ export class TicketService {
       const event = formatTicketEvent(eventRaw);
 
       const info = await TicketRepository.getCustomerContactInfo(tx, ticketId);
-      
-      if (updatedStatus === 'RESOLVED') {
-        await ticketAutomationQueue.add(
-          'CLOSE_RESOLVED_TICKET',
-          { ticketId },
-          { delay: 24 * 60 * 60 * 1000, jobId: `close-resolved-${ticketId}-${Date.now()}` }
-        );
-      }
-
-      ticketEventEmitter.emit('ticket_updated', {
-        ticketId,
-        data: { type: 'TICKET_STATUS_UPDATED', ticket: updatedTicket, event }
-      });
-
-      if (newStatus === 'REOPENED') {
-
-        await ticketAutomationQueue.add('REOPENED_TROUBLESHOOTING_UPDATE', { ticketId: ticket.id }, { delay: 15 * 60 * 1000, jobId: `reopened-troubleshoot-${ticket.id}-${Date.now()}` });
-        
-        await ticketAutomationQueue.add('REOPENED_FINAL_ACTIVITY_CHECK', { ticketId: ticket.id }, { delay: 45 * 60 * 1000, jobId: `reopened-final-activity-${ticket.id}-${Date.now()}` });
-
-        await ticketAutomationQueue.add('REOPENED_MTTR_BREACH_ESCALATION', { ticketId: ticket.id }, { delay: 4 * 60 * 60 * 1000, jobId: `reopened-mttr-breach-${ticket.id}-${Date.now()}` });
-      }
 
       let agentName = null;
       let agentEmail = null;
@@ -497,7 +495,32 @@ export class TicketService {
           }
       }
       
-      return { updatedTicket, info, newStatus, updatedStatus, oldStatus, agentName, agentEmail };
+      return { updatedTicket, ticketRowId: ticket.id, event, info, newStatus, updatedStatus, oldStatus, agentName, agentEmail };
+    });
+
+    const now = Date.now();
+    const statusJobs: Array<Promise<unknown>> = [];
+    if (result.updatedStatus === 'RESOLVED') {
+      statusJobs.push(
+        ticketAutomationQueue.add(
+          'CLOSE_RESOLVED_TICKET',
+          { ticketId },
+          { delay: 24 * 60 * 60 * 1000, jobId: `close-resolved-${ticketId}-${now}` }
+        )
+      );
+    }
+    if (result.newStatus === 'REOPENED') {
+      statusJobs.push(
+        ticketAutomationQueue.add('REOPENED_TROUBLESHOOTING_UPDATE', { ticketId: result.ticketRowId }, { delay: 15 * 60 * 1000, jobId: `reopened-troubleshoot-${result.ticketRowId}-${now}` }),
+        ticketAutomationQueue.add('REOPENED_FINAL_ACTIVITY_CHECK', { ticketId: result.ticketRowId }, { delay: 45 * 60 * 1000, jobId: `reopened-final-activity-${result.ticketRowId}-${now}` }),
+        ticketAutomationQueue.add('REOPENED_MTTR_BREACH_ESCALATION', { ticketId: result.ticketRowId }, { delay: 4 * 60 * 60 * 1000, jobId: `reopened-mttr-breach-${result.ticketRowId}-${now}` })
+      );
+    }
+    await enqueuePostCommit('updateTicketStatus', statusJobs);
+
+    ticketEventEmitter.emit('ticket_updated', {
+      ticketId,
+      data: { type: 'TICKET_STATUS_UPDATED', ticket: result.updatedTicket, event: result.event }
     });
 
     publishNotificationEvent('ticket.status_changed', ticketId, actorUserId, {
@@ -597,21 +620,21 @@ export class TicketService {
       }
 
       const info = await TicketRepository.getCustomerContactInfo(tx, ticketId);
-      
+
+      return { updatedTicket, info, combinedImages, autoClosed, rcaEvent, statusEvent };
+    });
+
+    ticketEventEmitter.emit('ticket_updated', {
+      ticketId,
+      data: { type: 'TICKET_RCA_UPDATED', rca, rca_images: result.combinedImages, event: result.rcaEvent }
+    });
+
+    if (result.autoClosed) {
       ticketEventEmitter.emit('ticket_updated', {
         ticketId,
-        data: { type: 'TICKET_RCA_UPDATED', rca, rca_images: combinedImages, event: rcaEvent }
+        data: { type: 'TICKET_STATUS_UPDATED', ticket: result.updatedTicket, event: result.statusEvent }
       });
-
-      if (autoClosed) {
-        ticketEventEmitter.emit('ticket_updated', {
-          ticketId,
-          data: { type: 'TICKET_STATUS_UPDATED', ticket: updatedTicket, event: statusEvent }
-        });
-      }
-
-      return { updatedTicket, info, combinedImages, autoClosed };
-    });
+    }
 
     publishNotificationEvent('ticket.rca_added', ticketId, actorUserId, { autoClosed: result.autoClosed });
 
@@ -651,12 +674,12 @@ export class TicketService {
 
       // Outage event creation removed
 
-      ticketEventEmitter.emit('ticket_updated', {
-        ticketId,
-        data: { type: 'OUTAGE_DETAILS_UPDATED', ticket: updatedTicket }
-      });
-
       return updatedTicket;
+    });
+
+    ticketEventEmitter.emit('ticket_updated', {
+      ticketId,
+      data: { type: 'OUTAGE_DETAILS_UPDATED', ticket: updated }
     });
 
     publishNotificationEvent('ticket.outage', ticketId, actorUserId, {
@@ -708,19 +731,21 @@ export class TicketService {
       });
       const event = formatTicketEvent(eventRaw);
 
-      await translationQueue.add('TRANSLATE_MESSAGE', { 
-        eventId: event.id,
-        targetLang: 'hi' // Defaulting to Hindi for now
-      });
-
-      ticketEventEmitter.emit('ticket_updated', {
-        ticketId,
-        data: { type: 'TICKET_ASSIGNED', ticket: updatedTicket, event }
-      });
-
       const info = await TicketRepository.getCustomerContactInfo(tx, ticketId);
 
-      return { updatedTicket, info, agentName, agentEmail, previousEmployeeId };
+      return { updatedTicket, event, info, agentName, agentEmail, previousEmployeeId };
+    });
+
+    await enqueuePostCommit('reassignTicket', [
+      translationQueue.add('TRANSLATE_MESSAGE', {
+        eventId: result.event.id,
+        targetLang: 'hi' // Defaulting to Hindi for now
+      })
+    ]);
+
+    ticketEventEmitter.emit('ticket_updated', {
+      ticketId,
+      data: { type: 'TICKET_ASSIGNED', ticket: result.updatedTicket, event: result.event }
     });
 
     publishNotificationEvent('ticket.reassigned', ticketId, actorUserId, {
@@ -743,23 +768,25 @@ export class TicketService {
   }
 
   static async toggleCustomerReply(ticketId: string, allow: boolean, actorUserId: string) {
-    return db.transaction(async (tx) => {
+    const updatedTicket = await db.transaction(async (tx) => {
       const ticket = await TicketRepository.findByIdForUpdate(tx, ticketId);
       if (!ticket) throw new AppError(404, 'Ticket not found', ErrorCodes.TICKET_NOT_FOUND);
 
-      const updatedTicket = await TicketRepository.updateFields(tx, ticketId, {
+      const updated = await TicketRepository.updateFields(tx, ticketId, {
         allow_customer_reply: allow
       });
 
       // Reply toggle event creation removed
 
-      ticketEventEmitter.emit('ticket_updated', {
-         ticketId,
-         data: { type: 'REPLY_TOGGLED', allow_customer_reply: allow }
-      });
-
-      return updatedTicket;
+      return updated;
     });
+
+    ticketEventEmitter.emit('ticket_updated', {
+      ticketId,
+      data: { type: 'REPLY_TOGGLED', allow_customer_reply: allow }
+    });
+
+    return updatedTicket;
   }
 
   static async getEarliestTicketYear() {
@@ -804,16 +831,16 @@ export class TicketService {
         rating_feedback: feedback
       });
 
-      ticketEventEmitter.emit('ticket_updated', {
-        ticketId,
-        data: { 
-          type: 'TICKET_RATING_UPDATED', 
-          rating, 
-          rating_feedback: feedback 
-        }
-      });
-
       return updatedTicket;
+    });
+
+    ticketEventEmitter.emit('ticket_updated', {
+      ticketId,
+      data: {
+        type: 'TICKET_RATING_UPDATED',
+        rating,
+        rating_feedback: feedback
+      }
     });
 
     publishNotificationEvent('ticket.rated', ticketId, actorUserId, { rating });

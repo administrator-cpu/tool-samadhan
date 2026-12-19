@@ -44,13 +44,10 @@ export const ticketAutomationWorker = new Worker( 'ticket-automation', async (jo
       switch (jobName) {
         
         case 'BULK_CLOSE_RESOLVED_TICKETS': {
-          let bulkClosedIds: Array<string | number> = [];
-          try {
-            await db.transaction(async (tx) => {
-              const closedTickets = await TicketRepository.bulkCloseExpiredResolvedTickets(tx);
-              bulkClosedIds = closedTickets.map((t: any) => t.id);
-            
-            for (const t of closedTickets) {
+          const closedTickets = await db.transaction(async (tx) => {
+            const closed = await TicketRepository.bulkCloseExpiredResolvedTickets(tx);
+
+            for (const t of closed) {
               const event: Partial<TicketEvent> = {
                 ticket_id: t.id,
                 actor_user_id: null,
@@ -59,24 +56,22 @@ export const ticketAutomationWorker = new Worker( 'ticket-automation', async (jo
                 metadata: { status: 'CLOSED', autoClosed: true, source: 'BULK_CRON' },
                 visible_to_customer: true
               };
-              
+
               await TicketEventRepository.insertEvent(tx, event);
-              
-              ticketEventEmitter.emit('ticket_updated', {
-                ticketId: t.id,
-                data: {
-                  type: 'TICKET_STATUS_UPDATED',
-                  ticket: t
-                }
-              });
             }
-            logger.info(`[WORKER] Bulk closed ${closedTickets.length} expired resolved tickets.`);
+            logger.info(`[WORKER] Bulk closed ${closed.length} expired resolved tickets.`);
+            return closed;
+          });
+
+          for (const t of closedTickets) {
+            ticketEventEmitter.emit('ticket_updated', {
+              ticketId: t.id,
+              data: {
+                type: 'TICKET_STATUS_UPDATED',
+                ticket: t
+              }
             });
-          } catch (err) {
-            throw err;
-          }
-          for (const id of bulkClosedIds) {
-            publishNotificationEvent('ticket.auto_closed', id, null, { source: 'BULK_CRON' });
+            publishNotificationEvent('ticket.auto_closed', t.id, null, { source: 'BULK_CRON' });
           }
           break;
         }
@@ -331,18 +326,16 @@ export const ticketAutomationWorker = new Worker( 'ticket-automation', async (jo
       }
 
         case 'CLOSE_RESOLVED_TICKET': {
-          let didClose = false;
-          try {
-            await db.transaction(async (tx) => {
-              const lockedTicket = await TicketRepository.findByIdForUpdate(tx, ticketId);
-            
-            if ( lockedTicket && lockedTicket.status === 'RESOLVED' && lockedTicket.rca && lockedTicket.rca.trim() ) {
+          const closedTicket = await db.transaction(async (tx) => {
+            const lockedTicket = await TicketRepository.findByIdForUpdate(tx, ticketId);
+
+            if (lockedTicket && lockedTicket.status === 'RESOLVED' && lockedTicket.rca && lockedTicket.rca.trim()) {
               const updatedTicket = await TicketRepository.updateFields(tx, ticketId, {
                 status: 'CLOSED' as any,
                 closed_at: new Date(),
                 allow_customer_reply: false
               });
-              
+
               const event: Partial<TicketEvent> = {
                 ticket_id: ticketId,
                 actor_user_id: null,
@@ -351,27 +344,24 @@ export const ticketAutomationWorker = new Worker( 'ticket-automation', async (jo
                 metadata: { status: 'CLOSED', autoClosed: true },
                 visible_to_customer: true
               };
-              
+
               await TicketEventRepository.insertEvent(tx, event);
-              
-              ticketEventEmitter.emit('ticket_updated', {
-                ticketId,
-                data: {
-                  type: 'TICKET_STATUS_UPDATED',
-                  ticket: updatedTicket
-                }
-              });
-              
-              didClose = true;
               logger.info(`[WORKER] Ticket #${ticketId} automatically closed after 24 hours.`);
+              return updatedTicket;
             } else {
               logger.info(`[WORKER] Ticket #${ticketId} not closed: either status is not RESOLVED or RCA is missing.`);
+              return null;
             }
+          });
+
+          if (closedTicket) {
+            ticketEventEmitter.emit('ticket_updated', {
+              ticketId,
+              data: {
+                type: 'TICKET_STATUS_UPDATED',
+                ticket: closedTicket
+              }
             });
-          } catch (err) {
-            throw err;
-          }
-          if (didClose) {
             publishNotificationEvent('ticket.auto_closed', ticketId, null, { source: 'CLOSE_RESOLVED_TICKET' });
           }
           break;

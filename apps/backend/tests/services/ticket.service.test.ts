@@ -4,6 +4,12 @@ import { TicketRepository } from '../../src/repositories/ticket.repository.js';
 import { TicketEventRepository } from '../../src/repositories/ticket-event.repository.js';
 import { UserRepository } from '../../src/repositories/user.repository.js';
 import { CustomerRepository } from '../../src/repositories/customer.repository.js';
+import { EmployeeRepository } from '../../src/repositories/employee.repository.js';
+import { AssignmentService } from '../../src/services/assignment.service.js';
+import { sendTicketUpdateEmail } from '../../src/services/email.service.js';
+import { ticketAutomationQueue, translationQueue } from '../../src/config/redis.js';
+import { db } from '../../src/config/database.js';
+import { logger } from '../../src/lib/logger.js';
 import ticketEventEmitter from '../../src/lib/event-emitter.js';
 import { AppError } from '../../src/errors/AppError.js';
 import { ErrorCodes } from '../../src/errors/error-codes.js';
@@ -14,6 +20,8 @@ vi.mock('../../src/repositories/ticket.repository.js');
 vi.mock('../../src/repositories/ticket-event.repository.js');
 vi.mock('../../src/repositories/user.repository.js');
 vi.mock('../../src/repositories/customer.repository.js');
+vi.mock('../../src/repositories/employee.repository.js');
+vi.mock('../../src/services/assignment.service.js');
 vi.mock('../../src/services/email.service.js');
 vi.mock('../../src/lib/event-emitter.js');
 
@@ -161,5 +169,202 @@ describe('TicketService - createTicket with inactive user status', () => {
       code: ErrorCodes.ACCOUNT_INACTIVE,
       message: 'Your account has been deactivated. Please contact support.',
     });
+  });
+});
+
+describe('TicketService - post-commit side-effects', () => {
+  let order: string[];
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    order = [];
+
+    vi.mocked(db.transaction).mockImplementation(async (cb: any) => {
+      const value = await cb({ query: vi.fn() });
+      order.push('tx:commit');
+      return value;
+    });
+
+    vi.mocked(translationQueue.add).mockImplementation(async () => {
+      order.push('translationQueue.add');
+      return {} as any;
+    });
+
+    vi.mocked(ticketAutomationQueue.add).mockImplementation(async (name: string) => {
+      order.push(`ticketAutomationQueue.add:${name}`);
+      return {} as any;
+    });
+
+    vi.mocked(ticketEventEmitter.emit).mockImplementation((() => {
+      order.push('ticketEventEmitter.emit');
+      return true;
+    }) as any);
+
+    vi.mocked(sendTicketUpdateEmail).mockImplementation(async () => {
+      order.push('sendTicketUpdateEmail');
+    });
+  });
+
+  it('enqueues translation, automation jobs, and socket emit strictly after commit in createTicket', async () => {
+    vi.mocked(UserRepository.findById)
+      .mockResolvedValueOnce({ id: 'u-1', is_active: true } as any)
+      .mockResolvedValueOnce({ id: 'u-agent', name: 'Agent One', email: 'agent@example.com' } as any);
+    vi.mocked(CustomerRepository.findByUserId).mockResolvedValue({ id: 'c-1' } as any);
+    vi.mocked(TicketRepository.create).mockResolvedValue({ id: '1952', status: 'OPEN' } as any);
+    vi.mocked(TicketEventRepository.insertEvent)
+      .mockResolvedValueOnce({ id: '18054' } as any)
+      .mockResolvedValueOnce({ id: '18055' } as any);
+    vi.mocked(AssignmentService.assignAgentAutomatically).mockResolvedValue('8');
+    vi.mocked(EmployeeRepository.findByRowId).mockResolvedValue({ id: '8', user_id: 'u-agent' } as any);
+    vi.mocked(TicketRepository.getCustomerContactInfo).mockResolvedValue({
+      user_id: 'u-1',
+      name: 'Cust',
+      email: 'cust@example.com',
+      ticket_no: 'T-1952',
+      category: 'Link Down',
+      circuit_description: 'CIR-1',
+    } as any);
+
+    await TicketService.createTicket({ issueCategoryId: '1', message: 'Link down' }, 'u-1', UserRole.USER);
+
+    const commitIdx = order.indexOf('tx:commit');
+    expect(commitIdx).toBe(0);
+    expect(order.indexOf('translationQueue.add')).toBeGreaterThan(commitIdx);
+    expect(order.indexOf('ticketAutomationQueue.add:AGENT_ASSIGNMENT_CHECK')).toBeGreaterThan(commitIdx);
+    expect(order.indexOf('ticketAutomationQueue.add:TROUBLESHOOTING_UPDATE')).toBeGreaterThan(commitIdx);
+    expect(order.indexOf('ticketAutomationQueue.add:FINAL_ACTIVITY_CHECK')).toBeGreaterThan(commitIdx);
+    expect(order.indexOf('ticketAutomationQueue.add:MTTR_BREACH_ESCALATION')).toBeGreaterThan(commitIdx);
+    expect(order.indexOf('ticketEventEmitter.emit')).toBeGreaterThan(commitIdx);
+    expect(translationQueue.add).toHaveBeenCalledWith('TRANSLATE_MESSAGE', { eventId: '18055', targetLang: 'hi' });
+  });
+
+  it('sends email, socket emit, and translation enqueue strictly after commit in addTicketEvent', async () => {
+    vi.mocked(TicketRepository.findByIdForUpdate).mockResolvedValue({
+      id: '1952',
+      status: 'IN_PROGRESS',
+      allow_customer_reply: true,
+    } as any);
+    vi.mocked(TicketEventRepository.insertEvent).mockResolvedValue({
+      id: '18056',
+      ticket_id: '1952',
+      event_type: 'AGENT_REPLY',
+      message: 'Checking now',
+      metadata: {},
+      visible_to_customer: true,
+      created_at: new Date(),
+    } as any);
+    vi.mocked(UserRepository.findById).mockResolvedValue({ id: 'u-agent', name: 'Agent One' } as any);
+    vi.mocked(TicketRepository.getCustomerContactInfo).mockResolvedValue({
+      name: 'Cust',
+      email: 'cust@example.com',
+      ticket_no: 'T-1952',
+      circuit_description: 'CIR-1',
+    } as any);
+
+    await TicketService.addTicketEvent(
+      '1952',
+      { message: 'Checking now', visibleToCustomer: true },
+      'u-agent',
+      UserRole.SUPPORT_AGENT
+    );
+
+    const commitIdx = order.indexOf('tx:commit');
+    expect(commitIdx).toBe(0);
+    expect(order.indexOf('sendTicketUpdateEmail')).toBeGreaterThan(commitIdx);
+    expect(order.indexOf('ticketEventEmitter.emit')).toBeGreaterThan(commitIdx);
+    expect(order.indexOf('translationQueue.add')).toBeGreaterThan(commitIdx);
+  });
+
+  it('enqueues translation and emits socket update strictly after commit in reassignTicket', async () => {
+    vi.mocked(TicketRepository.findByIdForUpdate).mockResolvedValue({
+      id: '1952',
+      status: 'IN_PROGRESS',
+      current_assigned_employee_id: '8',
+    } as any);
+    vi.mocked(TicketRepository.updateFields).mockResolvedValue({ id: '1952', status: 'IN_PROGRESS' } as any);
+    vi.mocked(EmployeeRepository.findByRowId).mockResolvedValue({ id: '9', user_id: 'u-agent-2' } as any);
+    vi.mocked(UserRepository.findById).mockResolvedValue({ id: 'u-agent-2', name: 'Agent Two', email: 'a2@example.com' } as any);
+    vi.mocked(TicketEventRepository.insertEvent).mockResolvedValue({
+      id: '18057',
+      ticket_id: '1952',
+      event_type: 'TICKET_ASSIGNED',
+      message: 'Ticket reassigned to Agent Two',
+      metadata: { assigned_to: '9' },
+      visible_to_customer: true,
+      created_at: new Date(),
+    } as any);
+    vi.mocked(TicketRepository.getCustomerContactInfo).mockResolvedValue(null);
+
+    await TicketService.reassignTicket('1952', '9', 'u-admin');
+
+    const commitIdx = order.indexOf('tx:commit');
+    expect(commitIdx).toBe(0);
+    expect(order.indexOf('translationQueue.add')).toBeGreaterThan(commitIdx);
+    expect(order.indexOf('ticketEventEmitter.emit')).toBeGreaterThan(commitIdx);
+    expect(translationQueue.add).toHaveBeenCalledWith('TRANSLATE_MESSAGE', { eventId: '18057', targetLang: 'hi' });
+  });
+
+  it('triggers zero side-effects when the DB transaction rolls back on commit', async () => {
+    vi.mocked(db.transaction).mockImplementation(async (cb: any) => {
+      await cb({ query: vi.fn() });
+      throw new Error('Serialization failure on COMMIT');
+    });
+
+    vi.mocked(TicketRepository.findByIdForUpdate).mockResolvedValue({
+      id: '1952',
+      status: 'IN_PROGRESS',
+      allow_customer_reply: true,
+    } as any);
+    vi.mocked(TicketEventRepository.insertEvent).mockResolvedValue({
+      id: '18058',
+      ticket_id: '1952',
+      event_type: 'AGENT_REPLY',
+      message: 'Will rollback',
+      metadata: {},
+      visible_to_customer: true,
+      created_at: new Date(),
+    } as any);
+    vi.mocked(UserRepository.findById).mockResolvedValue({ id: 'u-agent', name: 'Agent One' } as any);
+    vi.mocked(TicketRepository.getCustomerContactInfo).mockResolvedValue({
+      name: 'Cust',
+      email: 'cust@example.com',
+      ticket_no: 'T-1952',
+    } as any);
+
+    await expect(
+      TicketService.addTicketEvent('1952', { message: 'Will rollback' }, 'u-agent', UserRole.SUPPORT_AGENT)
+    ).rejects.toThrow('Serialization failure on COMMIT');
+
+    expect(translationQueue.add).not.toHaveBeenCalled();
+    expect(ticketAutomationQueue.add).not.toHaveBeenCalled();
+    expect(ticketEventEmitter.emit).not.toHaveBeenCalled();
+    expect(sendTicketUpdateEmail).not.toHaveBeenCalled();
+  });
+
+  it('does not fail an already-committed write if Redis post-commit enqueue rejects', async () => {
+    vi.mocked(translationQueue.add).mockRejectedValueOnce(new Error('Redis connection lost'));
+    vi.mocked(TicketRepository.findByIdForUpdate).mockResolvedValue({
+      id: '1952',
+      status: 'IN_PROGRESS',
+      allow_customer_reply: true,
+    } as any);
+    vi.mocked(TicketEventRepository.insertEvent).mockResolvedValue({
+      id: '18059',
+      ticket_id: '1952',
+      event_type: 'USER_REPLY',
+      message: 'Hello',
+      metadata: {},
+      visible_to_customer: true,
+      created_at: new Date(),
+    } as any);
+    vi.mocked(UserRepository.findById).mockResolvedValue({ id: 'u-1', name: 'Cust' } as any);
+
+    const event = await TicketService.addTicketEvent('1952', { message: 'Hello' }, 'u-1', UserRole.USER);
+
+    expect(event.id).toBe('18059');
+    expect(logger.warn).toHaveBeenCalledWith(
+      '[QUEUE] Post-commit enqueue failed (addTicketEvent):',
+      expect.any(Error)
+    );
   });
 });
