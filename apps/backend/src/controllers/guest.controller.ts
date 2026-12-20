@@ -152,7 +152,8 @@ export class GuestController {
         metadata: { attachments: metadata?.attachments || [] }
       };
 
-      const ticketResult = await TicketService.createTicket(dto, guestEmail, 'GUEST');
+      const requestId = typeof req.headers['x-request-id'] === 'string' ? req.headers['x-request-id'] : undefined;
+      const ticketResult = await TicketService.createTicket(dto, guestEmail, 'GUEST', requestId);
 
       return sendResponse({
         res,

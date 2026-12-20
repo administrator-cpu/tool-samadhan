@@ -64,6 +64,13 @@
       "when": 1796023800000,
       "tag": "0008_add_end_user_role_and_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797682624674,
+      "tag": "0009_careful_zaladane",
+      "breakpoints": true
     }
   ]
 }

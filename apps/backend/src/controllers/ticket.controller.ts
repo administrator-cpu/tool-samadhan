@@ -28,7 +28,8 @@ export class TicketController {
   }
   static async createTicket(req: Request, res: Response, next: NextFunction) {
     try {
-      const result = await TicketService.createTicket(req.body, req.user!.userId, req.user!.role);
+      const requestId = typeof req.headers['x-request-id'] === 'string' ? req.headers['x-request-id'] : undefined;
+      const result = await TicketService.createTicket(req.body, req.user!.userId, req.user!.role, requestId);
       return sendResponse({ res, statusCode: 201, message: 'Ticket created successfully', data: result });
     } catch (error) {
       next(error);

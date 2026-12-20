@@ -36,17 +36,27 @@ export const initSocket = (server: any) => {
 
   io.on('connection', (socket: Socket & { user?: any }) => {
     logger.info(`[SOCKET] User connected: ${socket.user.userId} / ${socket.user.email} (${socket.id})`);
+    const joiningRooms = new Set<string>();
 
     socket.join(`user:${socket.user.userId}`);
     socket.join(`email:${socket.user.email}`);
     registerCallSignaling(io, socket);
 
     socket.on('join_ticket', async (ticketId: string) => {
+      const room = `ticket_${ticketId}`;
+      if (socket.rooms.has(room)) {
+        socket.emit('joined_room', { ticketId });
+        return;
+      }
+      if (joiningRooms.has(room)) return;
+
+      joiningRooms.add(room);
       try {
         const hasAccess = await checkTicketAccess(socket.user.userId, ticketId);
+        if (!socket.connected) return;
         if (hasAccess) {
-          socket.join(`ticket_${ticketId}`);
-          logger.info(`[SOCKET] User ${socket.user.userId} joined room: ticket_${ticketId}`);
+          socket.join(room);
+          logger.info(`[SOCKET] User ${socket.user.userId} joined room: ${room} (${socket.id})`);
           socket.emit('joined_room', { ticketId });
         } else {
           socket.emit('error', { message: 'Access denied to this ticket' });
@@ -54,6 +64,8 @@ export const initSocket = (server: any) => {
       } catch (err) {
         logger.error('[SOCKET] Error joining ticket room:', err);
         socket.emit('error', { message: 'Internal server error' });
+      } finally {
+        joiningRooms.delete(room);
       }
     });
 
@@ -96,12 +108,14 @@ export const initSocket = (server: any) => {
     });
 
     socket.on('leave_ticket', (ticketId: string) => {
-      socket.leave(`ticket_${ticketId}`);
-      logger.info(`[SOCKET] User ${socket.user.userId} left room: ticket_${ticketId}`);
+      const room = `ticket_${ticketId}`;
+      if (!socket.rooms.has(room)) return;
+      socket.leave(room);
+      logger.info(`[SOCKET] User ${socket.user.userId} left room: ${room} (${socket.id})`);
     });
 
-    socket.on('disconnect', () => {
-      logger.info(`[SOCKET] User disconnected: ${socket.id}`);
+    socket.on('disconnect', (reason: string) => {
+      logger.info(`[SOCKET] User disconnected: ${socket.user.userId} (${socket.id}) - reason: ${reason}`);
     });
   });
 

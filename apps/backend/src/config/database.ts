@@ -10,7 +10,7 @@ export const postgresPool = new Pool({
   host: env.postgres.host,
   database: env.postgres.database,
   port: env.postgres.port,
-  max: env.postgres.poolMax || 20,
+  max: env.postgres.poolMax,
   idleTimeoutMillis: 30_000,
   connectionTimeoutMillis: 10_000,
   keepAlive: true,
@@ -23,7 +23,7 @@ postgresPool.on('connect', (client) => {
 
 export const db = drizzle(postgresPool, { schema });
 
-logger.info(`[DB] Attempting to connect to ${env.postgres.host}:${env.postgres.port} (SSL: ${env.postgres.ssl ? 'enabled' : 'disabled'})...`);
+logger.info(`[DB] Attempting to connect to ${env.postgres.host}:${env.postgres.port} (SSL: ${env.postgres.ssl ? 'enabled' : 'disabled'}, pool max: ${env.postgres.poolMax})...`);
 
 postgresPool.on('error', (err) => {
   logger.error('Unexpected PostgreSQL pool error:', err);

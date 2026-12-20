@@ -15,6 +15,7 @@ export class TicketRepository {
       assignedEmployeeId: string | null;
       issueCategoryId: string;
       circuitDescription: string;
+      status?: TicketStatus | string;
       alternateEmail?: string;
       contactPhone?: string | null;
     }
@@ -24,8 +25,8 @@ export class TicketRepository {
       created_by_user_id: data.createdByUserId ? parseInt(data.createdByUserId, 10) : null,
       current_assigned_employee_id: data.assignedEmployeeId ? parseInt(data.assignedEmployeeId, 10) : null,
       primary_issue_category_id: parseInt(data.issueCategoryId, 10),
-      status: 'OPEN',
-      circuit_description: data.circuitDescription,
+      status: (data.status || 'OPEN') as any,
+      circuit_description: data.circuitDescription.trim(),
       alternate_email: data.alternateEmail || null,
       contact_phone: data.contactPhone || null,
     }).returning();
@@ -48,10 +49,59 @@ export class TicketRepository {
     return result && result.current_assigned_employee_id ? String(result.current_assigned_employee_id) : null;
   }
 
+  /**
+   * Finds the most recently assigned active support agent for the same customer + category today,
+   * using partial index `idx_tickets_cust_cat_created` and returning agent user details in 1 query.
+   */
+  static async findRecentActiveAgentForCustomerAndCategory(
+    tx: any,
+    customerId: string,
+    categoryId: string
+  ): Promise<{ employeeId: string; userId: string; name: string; email: string | null } | null> {
+    const parsedCustomerId = parseInt(customerId, 10);
+    const parsedCategoryId = parseInt(categoryId, 10);
+    if (isNaN(parsedCustomerId) || isNaN(parsedCategoryId)) return null;
+
+    const result = await tx.execute(sql`
+      SELECT
+        e.id AS employee_id,
+        u.id AS user_id,
+        u.name AS name,
+        u.email AS email
+      FROM tickets t
+      JOIN employees e ON e.id = t.current_assigned_employee_id
+      JOIN users u ON u.id = e.user_id
+      JOIN employee_issue_categories eic
+        ON eic.employee_id = e.id AND eic.issue_category_id = ${parsedCategoryId}
+      WHERE t.customer_id = ${parsedCustomerId}
+        AND t.primary_issue_category_id = ${parsedCategoryId}
+        AND t.current_assigned_employee_id IS NOT NULL
+        AND t.created_at >= CURRENT_DATE
+        AND u.role = 'SUPPORT_AGENT'
+        AND u.is_active = true
+      ORDER BY t.created_at DESC
+      LIMIT 1
+    `);
+
+    if (!result.rowCount || result.rowCount === 0) return null;
+    const row = result.rows[0];
+    return {
+      employeeId: String(row.employee_id),
+      userId: String(row.user_id),
+      name: row.name,
+      email: row.email ?? null,
+    };
+  }
+
   static async findActiveTicketByCircuit(tx: any, circuit: string): Promise<Ticket | null> {
+    const normalized = circuit.trim();
+    if (!normalized) return null;
+
     const result = await tx.query.tickets.findFirst({
       where: and(
-        sql`UPPER(${tickets.circuit_description}) = UPPER(${circuit})`,
+        isNotNull(tickets.circuit_description),
+        sql`TRIM(${tickets.circuit_description}) <> ''`,
+        sql`UPPER(TRIM(${tickets.circuit_description})) = UPPER(${normalized})`,
         inArray(tickets.status, ['OPEN', 'IN_PROGRESS', 'ESCALATED', 'RESOLVED'])
       ),
       columns: { id: true, ticket_no: true, status: true, circuit_description: true }

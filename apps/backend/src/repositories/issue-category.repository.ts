@@ -17,10 +17,13 @@ export class IssueCategoryRepository {
     return result.map((r: any) => ({ ...r, id: String(r.id) })) as IssueCategory[];
   }
 
-  static async findById(tx: any = db, id: string): Promise<IssueCategory | null> {
+  static async findById(tx: any = db, id: string): Promise<(IssueCategory & { is_active?: boolean }) | null> {
+    const parsedId = parseInt(id, 10);
+    if (isNaN(parsedId)) return null;
+
     const result = await tx.query.issueCategories.findFirst({
-      where: eq(issueCategories.id, parseInt(id, 10)),
-      columns: { id: true, code: true, name: true }
+      where: eq(issueCategories.id, parsedId),
+      columns: { id: true, code: true, name: true, is_active: true }
     });
     return result ? ({ ...result, id: String(result.id) } as any) : null;
   }
