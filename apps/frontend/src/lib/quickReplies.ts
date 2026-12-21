@@ -21,7 +21,7 @@ export const quickReplies = [
   },
   {
     id: "qr_media_verification_90m",
-    text: "We are currently coordinating with our Network Tier 2 team for end-to-end media verification. Rest assured, we will keep you informed with the latest updates as soon as they become available. The tentative Estimated Resolution Time is 90 min. We appreciate your patience during this process."
+    text: "We are currently coordinating with our Network Tier 2 team for early resolution. Rest assured, we will keep you informed with the latest updates as soon as they become available. The tentative Estimated Resolution Time is 90 min. We appreciate your patience during this process."
   },
   {
     id: "qr_bts_access_2h",
