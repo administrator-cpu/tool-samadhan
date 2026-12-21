@@ -51,8 +51,8 @@ export const STATIC_TRANSLATIONS: Record<string, Record<string, string>> = {
     hi: "मीडिया की जांच के बाद, हमने पुष्टि की है कि लिंक वर्तमान में मेन पाथ पर चालू है। कृपया अपनी ओर से लिंक की वर्तमान स्थिति की जांच करें और पुष्टि करें।",
   },
   qr_media_verification_90m: {
-    en: "We are currently coordinating with our Network Tier 2 team for end-to-end media verification. Rest assured, we will keep you informed with the latest updates as soon as they become available. The tentative Estimated Resolution Time is 90 min. We appreciate your patience during this process.",
-    hi: "हम वर्तमान में एंड-टू-एंड मीडिया वेरिफिकेशन के लिए अपनी नेटवर्क टियर 2 टीम के साथ समन्वय कर रहे हैं। निश्चिंत रहें, जैसे ही कोई नया अपडेट उपलब्ध होगा, हम आपको सूचित करेंगे। संभावित अनुमानित समाधान समय 90 मिनट है। इस प्रक्रिया के दौरान आपके धैर्य के लिए हम आपकी सराहना करते हैं।",
+    en: "We are currently coordinating with our Network Tier 2 team for early resolution. Rest assured, we will keep you informed with the latest updates as soon as they become available. The tentative Estimated Resolution Time is 90 min. We appreciate your patience during this process.",
+    hi: "हम वर्तमान में शीघ्र समाधान के लिए अपनी नेटवर्क टियर 2 टीम के साथ समन्वय कर रहे हैं। निश्चिंत रहें, जैसे ही कोई नया अपडेट उपलब्ध होगा, हम आपको सूचित करेंगे। संभावित अनुमानित समाधान समय 90 मिनट है। इस प्रक्रिया के दौरान आपके धैर्य के लिए हम आपकी सराहना करते हैं।",
   },
   qr_bts_access_2h: {
     en: "We have received your request for BTS access. Our team is currently working on it and will provide you with access within the next 2hr. Thank you for your patience and understanding.",

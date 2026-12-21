@@ -189,7 +189,7 @@ export const ticketAutomationWorker = new Worker( 'ticket-automation', async (jo
               });
   
               // if (ticketInfo.phone) {
-              //   await sendMediaOutageAlertSms(ticketInfo.phone, "We are currently coordinating with our Network Tier 2 team for end-to-end media verification. Rest assured, we will keep you informed with the latest updates as soon as they become available. The tentative Estimated Resolution Time is 90 min. We appreciate your patience during this process.");
+              //   await sendMediaOutageAlertSms(ticketInfo.phone, "We are currently coordinating with our Network Tier 2 team for early resolution. Rest assured, we will keep you informed with the latest updates as soon as they become available. The tentative Estimated Resolution Time is 90 min. We appreciate your patience during this process.");
               // }
   
               if (success) {
@@ -200,7 +200,7 @@ export const ticketAutomationWorker = new Worker( 'ticket-automation', async (jo
                   ticket_id: ticketId,
                   actor_user_id: null,
                   event_type: 'AUTOMATED_UPDATE',
-                  message: "We are currently coordinating with our Network Tier 2 team for end-to-end media verification. Rest assured, we will keep you informed with the latest updates as soon as they become available. The tentative Estimated Resolution Time is 90 min. We appreciate your patience during this process.",
+                  message: "We are currently coordinating with our Network Tier 2 team for early resolution. Rest assured, we will keep you informed with the latest updates as soon as they become available. The tentative Estimated Resolution Time is 90 min. We appreciate your patience during this process.",
                   metadata: { heading: "Issue Analysing", source: "AUTOMATION_WORKER" },
                   visible_to_customer: true
                 });
@@ -233,7 +233,7 @@ export const ticketAutomationWorker = new Worker( 'ticket-automation', async (jo
             });
 
             // if (ticketInfo.phone) {
-            //   await sendMediaOutageAlertSms(ticketInfo.phone, "We are currently coordinating with our Network Tier 2 team for end-to-end media verification. Rest assured, we will keep you informed with the latest updates as soon as they become available. The tentative Estimated Resolution Time is 90 min. We appreciate your patience during this process.");
+            //   await sendMediaOutageAlertSms(ticketInfo.phone, "We are currently coordinating with our Network Tier 2 team for early resolution. Rest assured, we will keep you informed with the latest updates as soon as they become available. The tentative Estimated Resolution Time is 90 min. We appreciate your patience during this process.");
             // }
 
             if (success) {
@@ -244,7 +244,7 @@ export const ticketAutomationWorker = new Worker( 'ticket-automation', async (jo
                 ticket_id: ticketId,
                 actor_user_id: null,
                 event_type: 'AUTOMATED_UPDATE',
-                message: "We are currently coordinating with our Network Tier 2 team for end-to-end media verification. Rest assured, we will keep you informed with the latest updates as soon as they become available. The tentative Estimated Resolution Time is 90 min. We appreciate your patience during this process.",
+                message: "We are currently coordinating with our Network Tier 2 team for early resolution. Rest assured, we will keep you informed with the latest updates as soon as they become available. The tentative Estimated Resolution Time is 90 min. We appreciate your patience during this process.",
                 metadata: { heading: "Issue Analysing", source: "AUTOMATION_WORKER" },
                 visible_to_customer: true
               });
