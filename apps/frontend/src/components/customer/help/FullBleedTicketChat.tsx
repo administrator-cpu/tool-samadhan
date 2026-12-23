@@ -380,14 +380,14 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col bg-white">
       {/* Unified Edge-to-Edge Top Bar (Zero Duplicate Pills, Flush With Sidebar & Top) */}
-      <header className="flex shrink-0 items-center justify-between gap-4 border-b border-[#E5E7EB] bg-white px-4 py-4 sm:px-8">
-        <div className="flex min-w-0 items-center gap-3.5">
+      <header className="flex shrink-0 items-start justify-between gap-2.5 border-b border-[#E5E7EB] bg-white px-3 py-3 sm:items-center sm:gap-4 sm:px-8 sm:py-4">
+        <div className="flex min-w-0 items-start gap-2.5 sm:items-center sm:gap-3.5">
           <Link
             href="/customer/help"
             aria-label="Back to Help & Support"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-[#F7F8FA] text-zinc-900 transition-colors hover:bg-zinc-100"
+            className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-[#F7F8FA] text-zinc-900 transition-colors hover:bg-zinc-100 sm:mt-0"
           >
-            <ArrowLeft className="h-[19px] w-[19px]" />
+            <ArrowLeft className="h-[18px] w-[18px] sm:h-[19px] sm:w-[19px]" />
           </Link>
 
           <Sticker
@@ -398,15 +398,35 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
           />
 
           <div className="min-w-0">
-            <div className="flex flex-wrap items-baseline gap-2.5">
-              <h1 className="truncate font-outfit text-[19px] font-extrabold leading-tight text-zinc-900 sm:text-[21px]">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <h1 className="font-outfit text-[17px] font-extrabold leading-tight text-zinc-900 sm:text-[21px]">
                 {ticket.subject || "WiFi Support"}
               </h1>
-              <span className="font-mono text-[12px] font-semibold text-zinc-500">
+              <span className="font-mono text-[12px] font-semibold text-zinc-500 whitespace-nowrap">
                 #{ticket.ticket_no}
               </span>
+              <span
+                className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold sm:hidden ${
+                  isResolved
+                    ? "bg-emerald-50 text-emerald-700"
+                    : "bg-amber-50 text-amber-800"
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    isResolved ? "bg-emerald-500" : "bg-amber-500"
+                  }`}
+                />
+                {ticket.status === "RESOLVED"
+                  ? "Resolved"
+                  : ticket.status === "CLOSED"
+                    ? "Closed"
+                    : ticket.status === "IN_PROGRESS"
+                      ? "Working"
+                      : "Open"}
+              </span>
             </div>
-            <p className="mt-0.5 truncate text-[13px] text-zinc-500">
+            <p className="mt-0.5 text-[12px] leading-snug text-zinc-500 sm:text-[13px]">
               {ticket.assigned_employee?.name ? (
                 <>
                   Handled by <span className="font-semibold text-zinc-900">{ticket.assigned_employee.name}</span> ·{" "}
@@ -419,9 +439,9 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
           <span
-            className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+            className={`hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${
               isResolved
                 ? "bg-emerald-50 text-emerald-700"
                 : "bg-amber-50 text-amber-800"
@@ -442,11 +462,11 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
           </span>
 
           {/* EN / हिंदी Toggle */}
-          <div className="inline-flex rounded-full border border-zinc-200 bg-zinc-50 p-0.5 text-xs font-semibold">
+          <div className="inline-flex rounded-full border border-zinc-200 bg-zinc-50 p-0.5 text-[11px] font-semibold sm:text-xs">
             <button
               type="button"
               onClick={() => setTargetLang("en")}
-              className={`rounded-full px-2.5 py-1 transition-colors cursor-pointer ${
+              className={`rounded-full px-2 py-1 transition-colors cursor-pointer sm:px-2.5 ${
                 targetLang === "en"
                   ? "bg-[#3B4254] text-white"
                   : "text-zinc-600 hover:text-zinc-900"
@@ -457,7 +477,7 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
             <button
               type="button"
               onClick={() => setTargetLang("hi")}
-              className={`rounded-full px-2.5 py-1 transition-colors cursor-pointer ${
+              className={`rounded-full px-2 py-1 transition-colors cursor-pointer sm:px-2.5 ${
                 targetLang === "hi"
                   ? "bg-[#3B4254] text-white"
                   : "text-zinc-600 hover:text-zinc-900"
@@ -470,8 +490,8 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
       </header>
 
       {/* Edge-to-Edge Scrollable Chat Stream (Centered 800px on #FAFBFD matching Stitch) */}
-      <div className="flex-1 overflow-y-auto bg-[#FAFBFD] px-4 py-7 sm:px-8">
-        <div className="mx-auto flex w-full max-w-[800px] flex-col gap-5">
+      <div className="flex-1 overflow-y-auto bg-[#FAFBFD] px-3 py-5 sm:px-8 sm:py-7">
+        <div className="mx-auto flex w-full max-w-[800px] flex-col gap-4 sm:gap-5">
           <div className="flex justify-center">
             <span className="rounded-full border border-[#E5E7EB] bg-white px-3 py-1 text-[11px] font-semibold text-zinc-500">
               {formatRelativeDate(ticket.created_at)}
@@ -491,8 +511,8 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
 
             if (isStatusNote) {
               return (
-                <div key={ev.id} className="flex justify-center">
-                  <span className="rounded-full border border-zinc-200 bg-white px-3.5 py-1 text-xs font-medium text-zinc-500">
+                <div key={ev.id} className="flex justify-center px-2">
+                  <span className="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-center text-[11px] font-medium leading-snug text-zinc-500 sm:rounded-full sm:px-3.5 sm:text-xs">
                     {displayText} · {formatTimeShort(ev.created_at)}
                   </span>
                 </div>
@@ -561,10 +581,12 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
           {ticket.rca && (
             <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <Sticker name="ticket-resolved" size={28} alt="Resolved" />
-                  <span className="text-sm font-extrabold text-emerald-950">What We Fixed</span>
-                  <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Sticker name="ticket-resolved" size={26} alt="Resolved" className="sm:h-7 sm:w-7" />
+                  <span className="whitespace-nowrap text-sm font-extrabold text-emerald-950">
+                    What We Fixed
+                  </span>
+                  <span className="whitespace-nowrap rounded-full border border-emerald-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
                     Official Resolution
                   </span>
                 </div>
@@ -601,7 +623,7 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
       </div>
 
       {/* Flush Docked Bottom Bar: Rating + 24h Reopen (Resolved) OR Message Composer (Active) */}
-      <footer className="shrink-0 border-t border-[#E5E7EB] bg-white px-4 py-4 sm:px-8 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <footer className="shrink-0 border-t border-[#E5E7EB] bg-white px-3 py-3 sm:px-8 sm:py-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto w-full max-w-[800px]">
           {isResolved ? (
             alreadyRated ? (
@@ -723,13 +745,14 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
                   placeholder="Write a reply in English or Hindi..."
-                  className="flex-1 rounded-full border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#E1006A] focus:bg-white focus:outline-none"
+                  className="min-w-0 flex-1 rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#E1006A] focus:bg-white focus:outline-none sm:px-4"
                 />
 
                 <button
                   type="submit"
                   disabled={sending || (!replyText.trim() && selectedFiles.length === 0)}
-                  className="btn-fab5-primary inline-flex shrink-0 items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-50 cursor-pointer"
+                  aria-label="Send message"
+                  className="btn-fab5-primary inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 rounded-full text-sm font-semibold disabled:opacity-50 cursor-pointer sm:w-auto sm:px-5"
                 >
                   <Send className="h-4 w-4" />
                   <span className="hidden sm:inline">{sending ? "Sending..." : "Send"}</span>

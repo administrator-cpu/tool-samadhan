@@ -204,30 +204,30 @@ export default function CustomerReportProblemPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 sm:gap-6">
       {/* Top Back + Title Header + Live Connection Chip (matching Stitch 1:1) */}
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
+      <header className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+        <div className="flex items-center gap-3 min-w-0 sm:gap-3.5">
           <Link
             href="/customer/help"
             aria-label="Back to Help & Support"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-zinc-900 transition-colors hover:bg-zinc-50"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-zinc-900 transition-colors hover:bg-zinc-50 sm:h-10 sm:w-10"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5" />
           </Link>
-          <div>
-            <h1 className="font-outfit text-[24px] font-extrabold leading-tight text-zinc-900 sm:text-[28px]">
+          <div className="min-w-0">
+            <h1 className="font-outfit text-[20px] font-extrabold leading-tight text-zinc-900 sm:text-[26px] lg:text-[28px]">
               Report a WiFi Problem
             </h1>
-            <p className="mt-0.5 text-[15px] text-zinc-500">
+            <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
               Takes under 1 minute · Your connection details are attached automatically
             </p>
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3.5 py-2 font-mono text-[12px] font-medium text-zinc-900">
-          <span className={`h-2 w-2 rounded-full ${isOnline ? "bg-[#16A34A]" : "bg-zinc-400"}`} />
-          <span>
+        <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3 py-1.5 font-mono text-[11px] font-medium text-zinc-900 sm:px-3.5 sm:py-2 sm:text-[12px]">
+          <span className={`h-2 w-2 shrink-0 rounded-full ${isOnline ? "bg-[#16A34A]" : "bg-zinc-400"}`} />
+          <span className="truncate">
             {[profile?.planName || "Fiber", autoConnectionId, profile?.popArea || snapshot?.nasStatus?.popName]
               .filter(Boolean)
               .join(" · ")}
@@ -236,16 +236,18 @@ export default function CustomerReportProblemPage() {
       </header>
 
       {/* Calm 2-Column Layout (Left 7 cols Form + Right 5 cols Helpful Guide) */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+      <section className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12 items-start">
         {/* Left 7 cols: Step-by-Step Plain-English Form */}
         <form
           onSubmit={handleSubmit}
-          className="card-elevation flex flex-col gap-6 rounded-[24px] border border-[#E5E7EB] bg-white p-6 sm:p-7 lg:col-span-7"
+          className="card-elevation flex flex-col gap-5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-6 sm:rounded-[24px] sm:p-6 lg:col-span-7 lg:p-7"
         >
-          {/* Step 1: Curated 4 Customer Issue Cards (mapped to existing backend issueCategoryId on submit) */}
+          {/* Step 1: Curated 4 Customer Issue Cards (1-col at 768px sidebar width so zero labels truncate!) */}
           <div className="flex flex-col gap-3">
-            <h2 className="font-outfit text-[17px] font-extrabold text-zinc-900">1. What went wrong?</h2>
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <h2 className="font-outfit text-[16px] font-extrabold text-zinc-900 sm:text-[17px]">
+              1. What went wrong?
+            </h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 sm:gap-3.5">
               {CUSTOMER_ISSUE_OPTIONS.map((opt) => {
                 const selected = selectedIssue === opt.key;
                 return (
@@ -254,7 +256,7 @@ export default function CustomerReportProblemPage() {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setSelectedIssue(opt.key)}
-                    className={`relative flex items-center gap-3.5 rounded-[18px] p-4 text-left transition-colors cursor-pointer ${
+                    className={`relative flex items-center gap-3 rounded-[16px] p-3.5 text-left transition-colors cursor-pointer sm:gap-3.5 sm:rounded-[18px] sm:p-4 ${
                       selected
                         ? "border-2 border-[#FF007A] bg-[#FFF0F6]"
                         : "border border-[#E5E7EB] bg-white hover:border-[#D4D4D8]"
@@ -265,12 +267,12 @@ export default function CustomerReportProblemPage() {
                         <Check className="h-3.5 w-3.5 stroke-[2.5]" />
                       </span>
                     )}
-                    <Sticker name={opt.sticker} size={42} alt={opt.label} />
+                    <Sticker name={opt.sticker} size={36} alt={opt.label} className="sm:h-[42px] sm:w-[42px]" />
                     <div className="min-w-0 pr-5">
-                      <p className="truncate font-outfit text-[15px] font-extrabold text-zinc-900">
+                      <p className="font-outfit text-[15px] font-extrabold leading-snug text-zinc-900">
                         {opt.label}
                       </p>
-                      <p className="truncate text-[12px] text-zinc-500">{opt.subtitle}</p>
+                      <p className="text-[12px] leading-snug text-zinc-500">{opt.subtitle}</p>
                     </div>
                   </button>
                 );
@@ -280,11 +282,11 @@ export default function CustomerReportProblemPage() {
 
           {/* Step 2: Tell us what's happening + Quick-Symptom Chips */}
           <div className="flex flex-col gap-3">
-            <div className="flex items-baseline gap-2">
-              <h2 className="font-outfit text-[17px] font-extrabold text-zinc-900">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <h2 className="font-outfit text-[16px] font-extrabold text-zinc-900 sm:text-[17px]">
                 2. Tell us what&apos;s happening
               </h2>
-              <span className="text-[13px] text-zinc-500">(Optional)</span>
+              <span className="text-[12px] text-zinc-500 sm:text-[13px]">(Optional)</span>
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -296,7 +298,7 @@ export default function CustomerReportProblemPage() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => toggleChip(chip)}
-                    className={`rounded-full px-3.5 py-1.5 text-[12px] transition-colors cursor-pointer ${
+                    className={`rounded-full px-3 py-1.5 text-[12px] transition-colors cursor-pointer sm:px-3.5 ${
                       active
                         ? "btn-fab5-slate font-semibold"
                         : "border border-[#E5E7EB] bg-[#F7F8FA] font-medium text-zinc-800 hover:border-[#D4D4D8]"
@@ -309,26 +311,28 @@ export default function CustomerReportProblemPage() {
             </div>
 
             <textarea
-              rows={3}
+              rows={4}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Example: YouTube and video calls are buffering since morning even near the router."
-              className="w-full rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] px-4 py-3 text-[14px] text-zinc-900 placeholder:text-zinc-400 focus:border-[#E1006A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FBCFE8]"
+              className="w-full rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-3 text-[14px] text-zinc-900 placeholder:text-zinc-400 focus:border-[#E1006A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FBCFE8] sm:px-4"
             />
           </div>
 
           {/* Step 3: Add Photos (3-col Stitch Grid) */}
           <div className="flex flex-col gap-3">
-            <div className="flex items-baseline gap-2">
-              <h2 className="font-outfit text-[17px] font-extrabold text-zinc-900">3. Add Photos</h2>
-              <span className="text-[13px] text-zinc-500">(Optional · up to 10 images)</span>
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <h2 className="font-outfit text-[16px] font-extrabold text-zinc-900 sm:text-[17px]">
+                3. Add Photos
+              </h2>
+              <span className="text-[12px] text-zinc-500 sm:text-[13px]">(Optional · up to 10 images)</span>
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#D4D4D8] bg-[#F7F8FA] p-4 text-center transition-colors hover:bg-zinc-100 cursor-pointer"
+                className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#D4D4D8] bg-[#F7F8FA] p-3.5 text-center transition-colors hover:bg-zinc-100 cursor-pointer sm:p-4"
               >
                 <ImagePlus className="h-6 w-6 text-zinc-500" />
                 <span className="text-[12px] font-semibold text-zinc-900">Add Photo</span>
@@ -369,17 +373,17 @@ export default function CustomerReportProblemPage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-4 border-t border-[#E5E7EB] pt-4">
+          <div className="flex flex-col-reverse gap-2.5 border-t border-[#E5E7EB] pt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <Link
               href="/customer/help"
-              className="text-[13px] font-semibold text-zinc-500 hover:text-zinc-900"
+              className="py-2 text-center text-[13px] font-semibold text-zinc-500 hover:text-zinc-900 sm:py-0 sm:text-left"
             >
               Cancel
             </Link>
             <button
               type="submit"
               disabled={submitting}
-              className="btn-fab5-primary whitespace-nowrap rounded-full px-7 py-3 text-[14px] font-extrabold shadow-sm transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
+              className="btn-fab5-primary w-full whitespace-nowrap rounded-full px-5 py-3 text-[14px] font-extrabold shadow-sm transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer sm:w-auto sm:px-7"
             >
               {submitting ? "Submitting..." : "Submit Help Request →"}
             </button>
@@ -387,18 +391,18 @@ export default function CustomerReportProblemPage() {
         </form>
 
         {/* Right 5 cols: Calm Self-Help & What Happens Next (1:1 Stitch!) */}
-        <aside className="flex flex-col gap-5 lg:col-span-5">
-          <article className="card-elevation flex flex-col gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-6">
-            <div className="flex items-center gap-3.5">
-              <Sticker name="router-restart" size={44} alt="Quick refresh" />
-              <div>
-                <h2 className="font-outfit text-[17px] font-extrabold text-zinc-900">
+        <aside className="flex flex-col gap-4 sm:gap-5 lg:col-span-5">
+          <article className="card-elevation flex flex-col gap-3.5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-4 sm:rounded-[24px] sm:p-6">
+            <div className="flex items-center gap-3 sm:gap-3.5">
+              <Sticker name="router-restart" size={36} alt="Quick refresh" className="sm:h-11 sm:w-11" />
+              <div className="min-w-0">
+                <h2 className="font-outfit text-[16px] font-extrabold leading-snug text-zinc-900 sm:text-[17px]">
                   Try a 10-second line refresh first
                 </h2>
-                <p className="text-[13px] text-zinc-500">Fixes most slow WiFi issues automatically</p>
+                <p className="text-[12px] text-zinc-500 sm:text-[13px]">Fixes most slow WiFi issues automatically</p>
               </div>
             </div>
-            <p className="text-[14px] text-zinc-500">
+            <p className="text-[13px] text-zinc-500 sm:text-[14px]">
               Refreshes your fiber port at{" "}
               {snapshot?.nasStatus?.popName || profile?.popArea || "your local hub"} without changing
               your WiFi name or password.
@@ -408,7 +412,7 @@ export default function CustomerReportProblemPage() {
                 type="button"
                 disabled={refreshingLine}
                 onClick={handleQuickRefresh}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 disabled:opacity-60 cursor-pointer"
+                className="inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 disabled:opacity-60 cursor-pointer sm:w-auto"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${refreshingLine ? "animate-spin" : ""}`} />
                 <span>{refreshingLine ? "Refreshing..." : "Refresh Connection Now"}</span>
@@ -416,18 +420,18 @@ export default function CustomerReportProblemPage() {
             </div>
           </article>
 
-          <article className="card-elevation flex flex-col gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-6">
-            <h2 className="font-outfit text-[17px] font-extrabold text-zinc-900">
+          <article className="card-elevation flex flex-col gap-3.5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-4 sm:rounded-[24px] sm:p-6">
+            <h2 className="font-outfit text-[16px] font-extrabold text-zinc-900 sm:text-[17px]">
               What happens after you submit?
             </h2>
-            <ol className="flex flex-col gap-3.5 text-[14px]">
+            <ol className="flex flex-col gap-3.5 text-[13px] sm:text-[14px]">
               <li className="flex items-start gap-3">
                 <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FFF0F6] text-[12px] font-extrabold text-[#B80056]">
                   1
                 </span>
                 <div>
                   <p className="font-semibold text-zinc-900">Instant ticket &amp; line diagnostics</p>
-                  <p className="text-[13px] text-zinc-500">
+                  <p className="text-[12px] text-zinc-500 sm:text-[13px]">
                     Your router signal and area hub are checked automatically.
                   </p>
                 </div>
@@ -438,7 +442,7 @@ export default function CustomerReportProblemPage() {
                 </span>
                 <div>
                   <p className="font-semibold text-zinc-900">Local engineer assigned</p>
-                  <p className="text-[13px] text-zinc-500">
+                  <p className="text-[12px] text-zinc-500 sm:text-[13px]">
                     {profile?.resellerName || "Your local fiber team"} gets your request immediately.
                   </p>
                 </div>
@@ -449,7 +453,7 @@ export default function CustomerReportProblemPage() {
                 </span>
                 <div>
                   <p className="font-semibold text-zinc-900">Live chat in English or हिंदी</p>
-                  <p className="text-[13px] text-zinc-500">
+                  <p className="text-[12px] text-zinc-500 sm:text-[13px]">
                     Reply anytime, attach photos, or rate our work once fixed.
                   </p>
                 </div>
@@ -457,14 +461,14 @@ export default function CustomerReportProblemPage() {
             </ol>
           </article>
 
-          <article className="card-elevation flex items-center justify-between gap-3 rounded-[24px] border border-[#E5E7EB] bg-white p-5">
+          <article className="card-elevation flex flex-col items-start gap-3 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:rounded-[24px] sm:p-5">
             <div>
               <p className="text-[13px] font-semibold text-zinc-900">Need urgent phone help?</p>
               <p className="text-[12px] text-zinc-500">FAB5 Helpline · 8 AM – 10 PM daily</p>
             </div>
             <a
               href={`tel:${helplinePhone}`}
-              className="whitespace-nowrap rounded-full border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2 font-mono text-[13px] font-semibold tabular-nums text-zinc-900 hover:bg-zinc-100"
+              className="w-full whitespace-nowrap rounded-full border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2 text-center font-mono text-[13px] font-semibold tabular-nums text-zinc-900 hover:bg-zinc-100 sm:w-auto"
             >
               {helplinePhone}
             </a>

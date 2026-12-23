@@ -58,7 +58,7 @@ export default function CustomerWifiPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 sm:gap-6">
       {/* Mobile Top Pill Switcher: Router & WiFi | Data Usage */}
       <div className="flex rounded-full border border-[#E5E7EB] bg-white p-1 md:hidden">
         <span className="flex-1 rounded-full bg-[#FFF0F6] py-2 text-center text-xs font-extrabold text-[#B80056]">
@@ -73,17 +73,17 @@ export default function CustomerWifiPage() {
       </div>
 
       {/* Header */}
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-outfit text-[26px] font-extrabold leading-tight text-zinc-900 sm:text-[30px]">
+      <header className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="font-outfit text-[22px] font-extrabold leading-tight text-zinc-900 sm:text-[28px] lg:text-[30px]">
             My WiFi
           </h1>
-          <p className="mt-0.5 text-[15px] text-zinc-500">
+          <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
             Check your live WiFi health, refresh your connection, or view your router setup details.
           </p>
         </div>
         <span
-          className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-[14px] font-semibold ${
+          className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-semibold sm:px-4 sm:py-2 sm:text-[14px] ${
             isOnline ? "bg-[#ECFDF5] text-[#065F46]" : "bg-zinc-100 text-zinc-600"
           }`}
         >
@@ -94,13 +94,13 @@ export default function CustomerWifiPage() {
 
       {/* Refused New Router MAC Alert */}
       {device?.refused?.mac && (
-        <div className="flex flex-col gap-3 rounded-[20px] border border-amber-200 bg-[#FFFBEB] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-[18px] border border-amber-200 bg-[#FFFBEB] p-4 sm:flex-row sm:items-center sm:justify-between sm:rounded-[20px] sm:px-6">
           <div className="flex items-start gap-3">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-            <div>
+            <div className="min-w-0">
               <p className="text-sm font-extrabold text-amber-950">New Router Blocked by MAC Lock</p>
               <p className="mt-0.5 text-xs text-amber-900">
-                Router <span className="font-mono font-semibold">{device.refused.mac}</span> tried to connect
+                Router <span className="font-mono font-semibold break-all">{device.refused.mac}</span> tried to connect
                 {device.refused.at ? ` on ${formatDateShort(device.refused.at)}` : ""}. Tap Reset MAC Lock if you replaced your WiFi box.
               </p>
             </div>
@@ -108,7 +108,7 @@ export default function CustomerWifiPage() {
           <button
             type="button"
             onClick={() => setConfirmMacOpen(true)}
-            className="btn-fab5-slate shrink-0 rounded-full px-4 py-2 text-xs font-semibold cursor-pointer"
+            className="btn-fab5-slate w-full shrink-0 rounded-full px-4 py-2 text-xs font-semibold cursor-pointer sm:w-auto"
           >
             Reset MAC Lock
           </button>
@@ -116,14 +116,14 @@ export default function CustomerWifiPage() {
       )}
 
       {/* Row 1: 2 Spacious Cards (7 cols + 5 cols matching Stitch) */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
+      <section className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12 items-stretch">
         {/* Left 7 cols: Live Connection Health */}
-        <article className="card-elevation flex flex-col justify-between gap-5 rounded-[24px] border border-[#E5E7EB] bg-white p-6 sm:p-7 lg:col-span-7">
-          <div className="flex flex-col gap-5">
-            <div className="flex items-center gap-4">
-              <Sticker name="fiber-signal" size={48} alt="Fiber signal" />
-              <div>
-                <h2 className="font-outfit text-[21px] font-extrabold text-zinc-900">
+        <article className="card-elevation flex flex-col justify-between gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6 lg:col-span-7 lg:p-7">
+          <div className="flex flex-col gap-4 sm:gap-5">
+            <div className="flex items-center gap-3 sm:gap-4">
+              <Sticker name="fiber-signal" size={40} alt="Fiber signal" className="sm:h-12 sm:w-12" />
+              <div className="min-w-0">
+                <h2 className="font-outfit text-[18px] font-extrabold leading-snug text-zinc-900 sm:text-[21px]">
                   {isOnline ? "Your Fiber Line is Strong" : "Router Currently Offline"}
                 </h2>
                 <span className="mt-1 inline-block rounded-full bg-[#ECFDF5] px-3 py-0.5 text-[12px] font-semibold tabular-nums text-[#065F46]">
@@ -134,21 +134,21 @@ export default function CustomerWifiPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+              <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:p-4">
                 <p className="text-[12px] font-medium text-zinc-500">
                   {snapshot?.cpe?.wifi?.ssid ? "WiFi Name (SSID)" : "Live IP Address"}
                 </p>
-                <p className="mt-1 truncate font-outfit text-[17px] font-extrabold text-zinc-900">
+                <p className="mt-1 break-all font-outfit text-[16px] font-extrabold tabular-nums text-zinc-900 sm:text-[17px]">
                   {snapshot?.cpe?.wifi?.ssid || liveIp || "—"}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4">
+              <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:p-4">
                 <p className="text-[12px] font-medium text-zinc-500">
                   {snapshot?.cpe?.wifi?.clients != null ? "Connected Devices" : "Plan Speed"}
                 </p>
-                <p className="mt-1 font-outfit text-[17px] font-extrabold tabular-nums text-zinc-900">
+                <p className="mt-1 font-outfit text-[16px] font-extrabold tabular-nums text-zinc-900 sm:text-[17px]">
                   {snapshot?.cpe?.wifi?.clients != null
                     ? `${snapshot.cpe.wifi.clients} devices active`
                     : profile?.planDownloadMbps
@@ -157,47 +157,49 @@ export default function CustomerWifiPage() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4">
+              <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:p-4">
                 <p className="text-[12px] font-medium text-zinc-500">Online Since</p>
-                <p className="mt-1 truncate font-outfit text-[17px] font-extrabold tabular-nums text-zinc-900">
+                <p className="mt-1 break-words font-outfit text-[15px] font-extrabold leading-snug tabular-nums text-zinc-900 sm:text-[16px]">
                   {snapshot?.lastSession?.startedAt
                     ? `${formatRelativeDate(snapshot.lastSession.startedAt)} (${uptime})`
                     : uptime}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4">
+              <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:p-4">
                 <p className="text-[12px] font-medium text-zinc-500">Area POP Hub</p>
-                <p className="mt-1 truncate font-outfit text-[17px] font-extrabold text-zinc-900">
+                <p className="mt-1 break-words font-outfit text-[15px] font-extrabold leading-snug text-zinc-900 sm:text-[16px]">
                   {snapshot?.nasStatus?.nasName || snapshot?.nasStatus?.popName || profile?.popArea || "Local Fiber Hub"}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 pt-1">
+          <div className="flex flex-wrap items-center gap-3 pt-1 sm:gap-4">
             <button
               type="button"
               disabled={refreshingLine}
               onClick={handleRefreshLine}
-              className="btn-fab5-primary inline-flex items-center gap-2 whitespace-nowrap rounded-full px-6 py-3 text-[14px] font-extrabold shadow-sm transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer"
+              className="btn-fab5-primary inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-3 text-[14px] font-extrabold shadow-sm transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer sm:w-auto"
             >
               <RefreshCw className={`h-4 w-4 ${refreshingLine ? "animate-spin" : ""}`} />
               <span>{refreshingLine ? "Refreshing..." : "Refresh Connection"}</span>
             </button>
-            <span className="text-[14px] text-zinc-500">
+            <span className="text-[13px] text-zinc-500 sm:text-[14px]">
               Takes ~10 seconds · Does not change your WiFi password
             </span>
           </div>
         </article>
 
         {/* Right 5 cols: Router MAC Lock */}
-        <article className="card-elevation flex flex-col justify-between gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-6 sm:p-7 lg:col-span-5">
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-3.5">
-              <Sticker name="router-restart" size={44} alt="Router MAC lock" />
-              <div>
-                <h2 className="font-outfit text-[20px] font-extrabold text-zinc-900">Router MAC Lock</h2>
+        <article className="card-elevation flex flex-col justify-between gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-6 lg:col-span-5 lg:p-7">
+          <div className="flex flex-col gap-3.5 sm:gap-4">
+            <div className="flex items-center gap-3 sm:gap-3.5">
+              <Sticker name="router-restart" size={38} alt="Router MAC lock" className="sm:h-11 sm:w-11" />
+              <div className="min-w-0">
+                <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
+                  Router MAC Lock
+                </h2>
                 <span
                   className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${
                     macLocked
@@ -210,27 +212,27 @@ export default function CustomerWifiPage() {
               </div>
             </div>
 
-            <p className="text-[15px] text-zinc-500">
+            <p className="text-[14px] text-zinc-500 sm:text-[15px]">
               {macLocked
                 ? "Your fiber line is locked to your home WiFi router so nobody else can connect to your account."
                 : "Your active router MAC is detected automatically by RADIUS."}
             </p>
 
-            <div className="flex flex-col gap-1 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4">
+            <div className="flex flex-col gap-1 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:p-4">
               <p className="text-[12px] font-medium text-zinc-500">
                 {macLocked ? "Bound Router MAC" : "Connected Router MAC"}
               </p>
-              <p className="font-mono text-[15px] font-semibold tabular-nums text-zinc-900">
+              <p className="break-all font-mono text-[14px] font-semibold tabular-nums text-zinc-900 sm:text-[15px]">
                 {routerMac || "—"}
               </p>
-              <p className="text-[13px] text-zinc-500">
+              <p className="text-[12px] text-zinc-500 sm:text-[13px]">
                 {hasStaticIp ? "Static IP Connection" : "FTTH Home WiFi Router"}
               </p>
             </div>
           </div>
 
           <div className="flex flex-col gap-3 pt-1">
-            <p className="text-[14px] text-zinc-500">
+            <p className="text-[13px] text-zinc-500 sm:text-[14px]">
               {hasStaticIp
                 ? "Static IP connections require support assistance for router swaps."
                 : "Bought a new WiFi router? Tap Reset MAC once, then plug in the new router."}
@@ -240,7 +242,7 @@ export default function CustomerWifiPage() {
                 type="button"
                 disabled={hasStaticIp}
                 onClick={() => setConfirmMacOpen(true)}
-                className="whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 disabled:opacity-50 cursor-pointer"
+                className="w-full whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 disabled:opacity-50 cursor-pointer sm:w-auto"
               >
                 Reset MAC Lock
               </button>
@@ -249,66 +251,75 @@ export default function CustomerWifiPage() {
         </article>
       </section>
 
-      {/* Row 2: Full-Width Technical Setup Details (Zero Copy Buttons, Silent cursor: copy pills!) */}
-      <section className="card-elevation flex flex-col gap-5 rounded-[24px] border border-[#E5E7EB] bg-white p-6 sm:p-7">
+      {/* Row 2: Full-Width Technical Setup Details (1-col until lg so 768px never collides; stacks vertically on < sm) */}
+      <section className="card-elevation flex flex-col gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6 lg:p-7">
         <div>
-          <h2 className="font-outfit text-[20px] font-extrabold text-zinc-900">Technical Setup Details</h2>
-          <p className="mt-0.5 text-[15px] text-zinc-500">
+          <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
+            Technical Setup Details
+          </h2>
+          <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
             Always visible for you or your technician.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-x-10 gap-y-4 md:grid-cols-2">
-          <div className="flex items-center justify-between gap-4 border-b border-[#E5E7EB] py-3">
-            <div>
+        <div className="grid grid-cols-1 gap-x-10 gap-y-1 lg:grid-cols-2 lg:gap-y-4">
+          <div className="flex flex-col items-start gap-2 border-b border-[#E5E7EB] py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <div className="min-w-0">
               <p className="text-[14px] font-semibold text-zinc-900">Router Login ID (PPPoE)</p>
-              <p className="text-[13px] text-zinc-500">Used to configure your WiFi router</p>
+              <p className="text-[12px] text-zinc-500 sm:text-[13px]">Used to configure your WiFi router</p>
             </div>
             <CopyValue value={profile?.pppoeUsername} label="PPPoE Login ID" />
           </div>
 
-          <div className="flex items-center justify-between gap-4 border-b border-[#E5E7EB] py-3">
-            <div>
+          <div className="flex flex-col items-start gap-2 border-b border-[#E5E7EB] py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <div className="min-w-0">
               <p className="text-[14px] font-semibold text-zinc-900">Live IP Address</p>
-              <p className="text-[13px] text-zinc-500">Your current internet address</p>
+              <p className="text-[12px] text-zinc-500 sm:text-[13px]">Your current internet address</p>
             </div>
             <CopyValue value={liveIp} label="Live IP Address" />
           </div>
 
-          <div className="flex items-center justify-between gap-4 border-b border-[#E5E7EB] py-3">
-            <div>
+          <div className="flex flex-col items-start gap-2 border-b border-[#E5E7EB] py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <div className="min-w-0">
               <p className="text-[14px] font-semibold text-zinc-900">Router Hardware ID (MAC)</p>
-              <p className="text-[13px] text-zinc-500">Unique ID of your WiFi box</p>
+              <p className="text-[12px] text-zinc-500 sm:text-[13px]">Unique ID of your WiFi box</p>
             </div>
             <CopyValue value={routerMac} label="Router MAC" />
           </div>
 
-          <div className="flex items-center justify-between gap-4 border-b border-[#E5E7EB] py-3">
-            <div>
+          <div className="flex flex-col items-start gap-2 border-b border-[#E5E7EB] py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <div className="min-w-0">
               <p className="text-[14px] font-semibold text-zinc-900">Customer ID</p>
-              <p className="text-[13px] text-zinc-500">Quote this when calling support</p>
+              <p className="text-[12px] text-zinc-500 sm:text-[13px]">Quote this when calling support</p>
             </div>
             <CopyValue value={profile?.customerNumber} label="Customer ID" />
           </div>
 
-          <div className="flex items-center justify-between gap-4 py-2">
-            <div>
+          <div className="flex flex-col items-start gap-1.5 border-b border-[#E5E7EB] py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 lg:border-b-0 lg:py-2">
+            <div className="min-w-0">
               <p className="text-[14px] font-semibold text-zinc-900">Connection Type</p>
-              <p className="text-[13px] text-zinc-500">Home Fiber broadband</p>
+              <p className="text-[12px] text-zinc-500 sm:text-[13px]">Home Fiber broadband</p>
             </div>
-            <span className="font-mono text-[13px] font-medium text-zinc-900">
+            <span className="font-mono text-[13px] font-medium text-zinc-900 sm:text-right">
               FTTH · {(profile?.connectionType || "PPPoE").toUpperCase()} · {hasStaticIp ? "Static IP" : "Dynamic IP"}
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-4 py-2">
-            <div>
+          <div className="flex flex-col items-start gap-1.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 lg:py-2">
+            <div className="min-w-0 shrink-0">
               <p className="text-[14px] font-semibold text-zinc-900">Local Service Partner</p>
-              <p className="text-[13px] text-zinc-500">Your local area fiber team</p>
+              <p className="text-[12px] text-zinc-500 sm:text-[13px]">Your local area fiber team</p>
             </div>
-            <span className="text-right text-[14px] font-semibold text-zinc-900">
+            <span className="break-words text-left text-[13px] font-semibold text-zinc-900 sm:text-right sm:text-[14px]">
               {profile?.resellerName || "FAB5 Fiber"}
-              {profile?.resellerCode ? ` (${profile.resellerCode})` : ""}
+              {profile?.resellerCode ? (
+                <>
+                  {" "}
+                  <span className="whitespace-nowrap">({profile.resellerCode})</span>
+                </>
+              ) : (
+                ""
+              )}
             </span>
           </div>
         </div>

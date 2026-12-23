@@ -18,7 +18,6 @@ import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useCustomerData } from "./CustomerDataContext";
-import { getInitials } from "./data/formatters";
 import { Sticker } from "./ui/Sticker";
 
 const CONNECTION_NAV = [
@@ -67,7 +66,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
 
   const profile = overview?.profile;
   const snapshot = overview?.snapshot;
-  const displayName = profile?.name || user?.name || "Subscriber";
+  const isOnline = snapshot?.online === true;
   const locationSubtitle = profile?.popArea || snapshot?.nasStatus?.popName || "Home Fiber";
   const isLocationLoading = loadingOverview && !overview;
 
@@ -192,7 +191,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
       {/* Desktop Sidebar — uses the exact smooth transition-all duration-300 ease-in-out pattern from Admin SideBarNavbar */}
       <aside
         className={`relative z-40 hidden h-dvh shrink-0 flex-col border-r border-[#E5E7EB] bg-white transition-all duration-300 ease-in-out md:flex ${
-          collapsed ? "w-[73px]" : "w-[216px]"
+          collapsed ? "w-[73px]" : "w-[228px]"
         }`}
       >
         {/* Fixed-height Floating Toggle Button (stays right under your cursor just like Admin sidebar) */}
@@ -345,35 +344,35 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         {/* Mobile Compact Top Header */}
         {!isFullBleedChat && (
-          <header className="flex items-center justify-between border-b border-[#E5E7EB] bg-white px-4 py-3 md:hidden">
-            <Link href="/customer" className="flex items-center gap-2.5 min-w-0">
-              <Sticker name="samadhan-logo" size={30} alt="Samadhan" />
+          <header className="flex items-center justify-between gap-2 border-b border-[#E5E7EB] bg-white px-3 py-2.5 md:hidden">
+            <Link href="/customer" className="flex items-center gap-2 min-w-0">
+              <Sticker name="samadhan-logo" size={28} alt="Samadhan" />
               <div className="min-w-0">
-                <div className="truncate font-outfit text-[16px] font-extrabold text-zinc-900">Samadhan</div>
+                <div className="truncate font-outfit text-[15px] font-extrabold leading-tight text-zinc-900">
+                  Samadhan
+                </div>
                 {isLocationLoading ? (
                   <div className="skeleton-shimmer mt-0.5 h-3 w-20 rounded" aria-hidden="true" />
                 ) : (
-                  <div className="truncate text-[11px] text-zinc-500">{locationSubtitle}</div>
+                  <div className="truncate text-[11px] leading-tight text-zinc-500">{locationSubtitle}</div>
                 )}
               </div>
             </Link>
-            <div className="flex items-center gap-2">
-              {showDevSwitch && (
-                <button
-                  type="button"
-                  onClick={() => setMode(mode === "live" ? "demo" : "live")}
-                  className="rounded-full border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 text-[11px] font-semibold text-zinc-700"
+            <div className="shrink-0">
+              {isLocationLoading ? (
+                <span className="skeleton-shimmer inline-block h-7 w-20 rounded-full" aria-hidden="true" />
+              ) : (
+                <span
+                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                    isOnline ? "bg-[#ECFDF5] text-[#065F46]" : "bg-zinc-100 text-zinc-600"
+                  }`}
                 >
-                  {mode === "live" ? "Live" : "Demo"}
-                </button>
+                  <span
+                    className={`h-2 w-2 rounded-full ${isOnline ? "bg-[#16A34A]" : "bg-zinc-400"}`}
+                  />
+                  <span>{isOnline ? "WiFi Online" : "Offline"}</span>
+                </span>
               )}
-              <Link
-                href="/customer/account"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-extrabold"
-                style={{ background: "#FFF0F6", border: "1px solid #FBCFE8", color: "#BE185D" }}
-              >
-                {getInitials(displayName)}
-              </Link>
             </div>
           </header>
         )}
@@ -384,7 +383,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
           </main>
         ) : (
           <main className="flex-1 overflow-y-auto overscroll-contain bg-[#F7F8FA] pb-24 md:pb-8">
-            <div className="w-full px-4 py-5 sm:px-8 lg:px-10 lg:py-7">
+            <div className="mx-auto w-full max-w-[1400px] px-3 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-7">
               {children}
             </div>
           </main>
@@ -394,7 +393,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
         {!isFullBleedChat && (
           <nav
             aria-label="Mobile navigation"
-            className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 gap-1 border-t border-[#E5E7EB] bg-white px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden"
+            className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 gap-0.5 border-t border-[#E5E7EB] bg-white px-1 py-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))] md:hidden"
           >
             {MOBILE_NAV.map((item) => {
               const active = isNavActive(item);
@@ -403,13 +402,13 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] transition-colors ${
+                  className={`flex flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-[10px] whitespace-nowrap transition-colors sm:text-[11px] ${
                     active
                       ? "bg-[#FFF0F6] font-extrabold text-[#B80056]"
                       : "font-medium text-zinc-500"
                   }`}
                 >
-                  <Icon className="h-[19px] w-[19px]" />
+                  <Icon className="h-[18px] w-[18px] sm:h-[19px] sm:w-[19px]" />
                   <span>{item.label}</span>
                 </Link>
               );

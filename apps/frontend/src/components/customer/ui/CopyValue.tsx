@@ -16,7 +16,7 @@ interface CopyValueProps {
 export function CopyValue({ value, label, className = "" }: CopyValueProps) {
   if (!value) {
     return (
-      <span className={`rounded-xl border border-zinc-200 bg-[#F7F8FA] px-3.5 py-1.5 font-mono text-[13px] font-medium text-zinc-400 shrink-0 ${className}`}>
+      <span className={`max-w-full rounded-xl border border-zinc-200 bg-[#F7F8FA] px-3 py-1.5 font-mono text-[13px] font-medium text-zinc-400 shrink-0 sm:px-3.5 ${className}`}>
         —
       </span>
     );
@@ -35,7 +35,7 @@ export function CopyValue({ value, label, className = "" }: CopyValueProps) {
     <button
       type="button"
       onClick={handleCopy}
-      className={`copyable-value shrink-0 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-1.5 text-left font-mono text-[13px] font-semibold tabular-nums text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBCFE8] ${className}`}
+      className={`copyable-value max-w-full break-all shrink-0 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-left font-mono text-[13px] font-semibold tabular-nums text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBCFE8] sm:px-3.5 ${className}`}
     >
       {value}
     </button>

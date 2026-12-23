@@ -17,7 +17,7 @@ export function HomePageSkeleton() {
       </div>
 
       {/* Hero Current Plan Card (60% / 40% split) */}
-      <div className="card-elevation flex flex-col gap-6 rounded-[24px] border border-[#E5E7EB] bg-white p-6 sm:p-7 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+      <div className="card-elevation flex flex-col gap-5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-6 sm:rounded-[24px] sm:p-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:p-7">
         <div className="flex flex-col gap-5 lg:w-[60%]">
           <div className="flex items-center gap-3.5">
             <Sk className="h-11 w-11 shrink-0 rounded-2xl" />
@@ -59,18 +59,18 @@ export function HomePageSkeleton() {
       </div>
 
       {/* Bottom 2 Cards (Latest Bill + WiFi at a Glance) */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="card-elevation flex flex-col justify-between gap-5 rounded-[24px] border border-[#E5E7EB] bg-white p-6">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
+        <div className="card-elevation flex flex-col justify-between gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Sk className="h-10 w-10 rounded-xl" />
+              <Sk className="h-9 w-9 rounded-xl sm:h-10 sm:w-10" />
               <Sk className="h-6 w-28 rounded-lg" />
             </div>
             <Sk className="h-4 w-16 rounded-md" />
           </div>
           <div className="space-y-2">
             <Sk className="h-8 w-36 rounded-lg" />
-            <Sk className="h-4 w-48 rounded-md" />
+            <Sk className="h-4 w-48 max-w-full rounded-md" />
           </div>
           <div className="flex items-center gap-3">
             <Sk className="h-10 w-36 rounded-full" />
@@ -78,23 +78,27 @@ export function HomePageSkeleton() {
           </div>
         </div>
 
-        <div className="card-elevation flex flex-col justify-between gap-5 rounded-[24px] border border-[#E5E7EB] bg-white p-6">
+        <div className="card-elevation flex flex-col justify-between gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Sk className="h-10 w-10 rounded-xl" />
-              <Sk className="h-6 w-44 rounded-lg" />
+              <Sk className="h-9 w-9 rounded-xl sm:h-10 sm:w-10" />
+              <Sk className="h-6 w-40 rounded-lg" />
             </div>
             <Sk className="h-4 w-16 rounded-md" />
           </div>
-          <div className="grid grid-cols-3 gap-3 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4">
-            {[1, 2, 3].map((i) => (
+          <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3 sm:grid-cols-3 sm:gap-3 sm:p-4">
+            <div className="col-span-2 space-y-1.5 sm:col-span-1">
+              <Sk className="h-3 w-14 rounded" />
+              <Sk className="h-5 w-28 rounded-md" />
+            </div>
+            {[1, 2].map((i) => (
               <div key={i} className="space-y-1.5">
                 <Sk className="h-3 w-14 rounded" />
                 <Sk className="h-5 w-20 rounded-md" />
               </div>
             ))}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Sk className="h-10 w-40 rounded-full" />
             <Sk className="h-4 w-40 rounded-md" />
           </div>
@@ -167,12 +171,12 @@ export function WifiPageSkeleton() {
       </div>
 
       {/* Row 2: Technical Setup Details */}
-      <div className="card-elevation flex flex-col gap-5 rounded-[24px] border border-[#E5E7EB] bg-white p-6 sm:p-7">
+      <div className="card-elevation flex flex-col gap-5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-6 lg:p-7">
         <div className="space-y-2">
           <Sk className="h-6 w-52 rounded-lg" />
-          <Sk className="h-4 w-64 rounded-md" />
+          <Sk className="h-4 w-64 max-w-full rounded-md" />
         </div>
-        <div className="grid grid-cols-1 gap-x-10 gap-y-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <div key={i} className="flex items-center justify-between gap-4 border-b border-[#E5E7EB] py-3 last:border-b-0">
               <div className="space-y-1.5">

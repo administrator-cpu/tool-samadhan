@@ -68,19 +68,19 @@ export default function CustomerHelpPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 sm:gap-6">
       {/* Top Header */}
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-outfit text-[26px] font-extrabold leading-tight text-zinc-900 sm:text-[30px]">
+      <header className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <h1 className="font-outfit text-[22px] font-extrabold leading-tight text-zinc-900 sm:text-[28px] lg:text-[30px]">
               Help &amp; Support
             </h1>
             {(!fetched.overview || loadingOverview) && !overview ? (
-              <span className="skeleton-shimmer inline-block h-7 w-36 rounded-full" aria-hidden="true" />
+              <span className="skeleton-shimmer hidden h-7 w-36 rounded-full md:inline-block" aria-hidden="true" />
             ) : (
               <span
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[12px] font-semibold ${
+                className={`hidden md:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[12px] font-semibold ${
                   isOnline ? "bg-[#ECFDF5] text-[#065F46]" : "bg-zinc-100 text-zinc-600"
                 }`}
               >
@@ -89,27 +89,29 @@ export default function CustomerHelpPage() {
               </span>
             )}
           </div>
-          <p className="mt-0.5 text-[15px] text-zinc-500">
+          <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
             Track your live and past requests — click any ticket to open chat and details.
           </p>
         </div>
 
         <Link
           href="/customer/help/new"
-          className="btn-fab5-primary whitespace-nowrap rounded-full px-6 py-3 text-[14px] font-bold shadow-sm transition-opacity hover:opacity-95"
+          className="btn-fab5-primary w-full whitespace-nowrap rounded-full px-6 py-3 text-center text-[14px] font-extrabold shadow-sm transition-opacity hover:opacity-95 sm:w-auto"
         >
           + Report a Problem
         </Link>
       </header>
 
-      {/* Quick Utility Strip (2 calm cards: 10s Refresh + Helpline matching Stitch) */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <article className="card-elevation flex items-center justify-between gap-4 rounded-[20px] border border-[#E5E7EB] bg-white px-5 py-4">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <Sticker name="router-restart" size={40} alt="Refresh connection" />
+      {/* Quick Utility Strip (stacks cleanly on < sm so 320px/375px never crush text!) */}
+      <section className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
+        <article className="card-elevation flex flex-col items-start gap-3 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-[20px] sm:px-5 sm:py-4">
+          <div className="flex items-center gap-3 min-w-0 sm:gap-3.5">
+            <Sticker name="router-restart" size={34} alt="Refresh connection" className="sm:h-10 sm:w-10" />
             <div className="min-w-0">
-              <p className="font-outfit text-[16px] font-extrabold text-zinc-900">WiFi acting slow?</p>
-              <p className="text-[13px] text-zinc-500">
+              <p className="font-outfit text-[15px] font-extrabold text-zinc-900 sm:text-[16px]">
+                WiFi acting slow?
+              </p>
+              <p className="text-[12px] text-zinc-500 sm:text-[13px]">
                 Try a quick 10-second line refresh before raising a ticket
               </p>
             </div>
@@ -118,19 +120,21 @@ export default function CustomerHelpPage() {
             type="button"
             disabled={refreshingLine}
             onClick={handleQuickRefresh}
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-4 py-2 text-[13px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 disabled:opacity-60 cursor-pointer"
+            className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-4 py-2 text-[13px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 disabled:opacity-60 cursor-pointer sm:w-auto"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshingLine ? "animate-spin" : ""}`} />
             <span>{refreshingLine ? "Refreshing..." : "Refresh Line"}</span>
           </button>
         </article>
 
-        <article className="card-elevation flex items-center justify-between gap-4 rounded-[20px] border border-[#E5E7EB] bg-white px-5 py-4">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <Sticker name="help-chat" size={40} alt="Helpline support" />
+        <article className="card-elevation flex flex-col items-start gap-3 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-[20px] sm:px-5 sm:py-4">
+          <div className="flex items-center gap-3 min-w-0 sm:gap-3.5">
+            <Sticker name="help-chat" size={34} alt="Helpline support" className="sm:h-10 sm:w-10" />
             <div className="min-w-0">
-              <p className="font-outfit text-[16px] font-extrabold text-zinc-900">Prefer calling support?</p>
-              <p className="text-[13px] text-zinc-500">FAB5 Helpline · 8 AM – 10 PM daily</p>
+              <p className="font-outfit text-[15px] font-extrabold text-zinc-900 sm:text-[16px]">
+                Prefer calling support?
+              </p>
+              <p className="text-[12px] text-zinc-500 sm:text-[13px]">FAB5 Helpline · 8 AM – 10 PM daily</p>
             </div>
           </div>
           {(!fetched.overview || loadingOverview) && !overview ? (
@@ -138,7 +142,7 @@ export default function CustomerHelpPage() {
           ) : (
             <a
               href={`tel:${helplinePhone}`}
-              className="shrink-0 whitespace-nowrap rounded-full border border-[#E5E7EB] bg-[#F7F8FA] px-4 py-2 font-mono text-[14px] font-semibold tabular-nums text-zinc-900 hover:bg-zinc-100"
+              className="w-full shrink-0 whitespace-nowrap rounded-full border border-[#E5E7EB] bg-[#F7F8FA] px-4 py-2 text-center font-mono text-[13px] font-semibold tabular-nums text-zinc-900 hover:bg-zinc-100 sm:w-auto sm:text-[14px]"
             >
               {helplinePhone}
             </a>
@@ -147,11 +151,13 @@ export default function CustomerHelpPage() {
       </section>
 
       {/* Full-Width Clean Ticket List */}
-      <section className="card-elevation flex flex-col gap-5 rounded-[24px] border border-[#E5E7EB] bg-white p-6 sm:p-7">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <section className="card-elevation flex flex-col gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6 lg:p-7">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
           <div>
-            <h2 className="font-outfit text-[20px] font-bold text-zinc-900">Your Support Tickets</h2>
-            <p className="mt-0.5 text-[14px] text-zinc-500">
+            <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
+              Your Support Tickets
+            </h2>
+            <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[14px]">
               {activeList.length} live {activeList.length === 1 ? "request" : "requests"} · {pastList.length} resolved{" "}
               {pastList.length === 1 ? "ticket" : "tickets"}
             </p>
@@ -159,7 +165,7 @@ export default function CustomerHelpPage() {
           <div
             role="tablist"
             aria-label="Filter tickets"
-            className="inline-flex rounded-full border border-[#E5E7EB] bg-[#F7F8FA] p-1"
+            className="grid w-full grid-cols-3 rounded-full border border-[#E5E7EB] bg-[#F7F8FA] p-1 sm:inline-flex sm:w-auto"
           >
             {(
               [
@@ -174,7 +180,7 @@ export default function CustomerHelpPage() {
                 type="button"
                 aria-selected={filter === item.id}
                 onClick={() => setFilter(item.id)}
-                className={`whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer ${
+                className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-center text-[12px] font-semibold transition-colors cursor-pointer sm:px-4 sm:text-[13px] ${
                   filter === item.id
                     ? "bg-[#FFF0F6] text-[#B80056]"
                     : "text-zinc-500 hover:text-zinc-900"
@@ -215,17 +221,18 @@ export default function CustomerHelpPage() {
               return (
                 <article
                   key={ticket.id}
-                  className="flex flex-col gap-3.5 rounded-[20px] border border-[#E5E7EB] bg-white p-5 transition-colors hover:border-[#F9A8D4]"
+                  className="flex flex-col gap-3.5 rounded-[16px] border border-[#E5E7EB] bg-white p-3.5 transition-colors hover:border-[#F9A8D4] sm:rounded-[20px] sm:p-5"
                 >
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="flex min-w-0 flex-1 items-start gap-3.5">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                    <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-3.5">
                       <Sticker
                         name={isResolved ? "ticket-resolved" : "slow-wifi"}
-                        size={42}
+                        size={36}
                         alt={isResolved ? "Resolved ticket" : "Active ticket"}
+                        className="sm:h-[42px] sm:w-[42px]"
                       />
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2.5">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span
                             className={`font-mono text-[12px] font-semibold ${
                               isResolved ? "text-zinc-500" : "text-[#B80056]"
@@ -234,7 +241,7 @@ export default function CustomerHelpPage() {
                             #{ticket.ticket_no}
                           </span>
                           <span
-                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                               isResolved
                                 ? "bg-[#ECFDF5] text-[#065F46]"
                                 : "bg-[#FEF3C7] text-[#92400E]"
@@ -249,7 +256,7 @@ export default function CustomerHelpPage() {
                                   : ticket.status.replace(/_/g, " ")}
                           </span>
                           {isResolved && !hasRating && (
-                            <span className="rounded-full bg-[#FFF0F6] px-2.5 py-0.5 text-[11px] font-semibold text-[#B80056]">
+                            <span className="whitespace-nowrap rounded-full bg-[#FFF0F6] px-2.5 py-0.5 text-[11px] font-semibold text-[#B80056]">
                               Awaiting your rating
                             </span>
                           )}
@@ -262,17 +269,17 @@ export default function CustomerHelpPage() {
 
                         <Link
                           href={`/customer/help/${ticket.id}`}
-                          className="mt-1 block font-outfit text-[17px] font-bold text-zinc-900 hover:text-[#B80056]"
+                          className="mt-1 block font-outfit text-[16px] font-extrabold text-zinc-900 hover:text-[#B80056] sm:text-[17px]"
                         >
                           {ticket.subject || "WiFi Support Request"}
                         </Link>
 
                         {ticket.rca ? (
-                          <p className="mt-0.5 text-[14px] text-zinc-500">
+                          <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[14px]">
                             <span className="font-semibold text-zinc-900">What We Fixed:</span> {ticket.rca}
                           </p>
                         ) : ticket.last_text ? (
-                          <p className="mt-0.5 text-[14px] text-zinc-500">
+                          <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[14px]">
                             {ticket.assigned_employee_name ? (
                               <>
                                 Engineer{" "}
@@ -289,7 +296,7 @@ export default function CustomerHelpPage() {
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex flex-wrap shrink-0 items-center gap-2">
                       {isResolved && canReopen && (
                         <Link
                           href={`/customer/help/${ticket.id}`}
@@ -300,7 +307,7 @@ export default function CustomerHelpPage() {
                       )}
                       <Link
                         href={`/customer/help/${ticket.id}`}
-                        className={`whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-semibold ${
+                        className={`w-full whitespace-nowrap rounded-full px-4 py-2 text-center text-[13px] font-semibold sm:w-auto ${
                           isResolved
                             ? "border border-[#D4D4D8] bg-white text-[#3B4254] hover:bg-zinc-50"
                             : "btn-fab5-slate"
@@ -311,10 +318,10 @@ export default function CustomerHelpPage() {
                     </div>
                   </div>
 
-                  {/* Inline Outside Rate & Write Review Strip for Unrated Resolved Tickets (1:1 Stitch!) */}
+                  {/* Inline Outside Rate & Write Review Strip for Unrated Resolved Tickets (Zero overflow on 320px/375px!) */}
                   {isResolved && !hasRating && (
-                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4">
-                      <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex flex-col gap-3 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
+                      <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                         <span className="text-[13px] font-semibold text-zinc-900">
                           How was our support?
                         </span>
@@ -329,19 +336,19 @@ export default function CustomerHelpPage() {
                           </span>
                         )}
                       </div>
-                      <div className="flex min-w-[240px] flex-1 items-center gap-2.5">
+                      <div className="flex w-full min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center lg:max-w-md">
                         <input
                           type="text"
                           value={draft.text}
                           onChange={(e) => setDraft(ticket.id, { text: e.target.value })}
                           placeholder="Write a short review (optional)..."
-                          className="flex-1 rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:border-[#E1006A] focus:outline-none"
+                          className="w-full min-w-0 flex-1 rounded-full border border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:border-[#E1006A] focus:outline-none sm:px-4"
                         />
                         <button
                           type="button"
                           disabled={draft.stars < 1 || draft.saving}
                           onClick={() => handleInlineReviewSubmit(ticket.id)}
-                          className="btn-fab5-primary shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-bold disabled:opacity-50 cursor-pointer"
+                          className="btn-fab5-primary w-full shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-extrabold disabled:opacity-50 cursor-pointer sm:w-auto"
                         >
                           {draft.saving ? "Saving..." : "Submit Review"}
                         </button>

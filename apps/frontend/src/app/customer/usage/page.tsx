@@ -63,7 +63,7 @@ export default function CustomerUsagePage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 sm:gap-6">
       {/* Mobile Top Pill Switcher: Router & WiFi | Data Usage */}
       <div className="flex rounded-full border border-[#E5E7EB] bg-white p-1 md:hidden">
         <Link
@@ -78,12 +78,12 @@ export default function CustomerUsagePage() {
       </div>
 
       {/* Header */}
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-outfit text-[26px] font-extrabold leading-tight text-zinc-900 sm:text-[30px]">
+      <header className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="font-outfit text-[22px] font-extrabold leading-tight text-zinc-900 sm:text-[28px] lg:text-[30px]">
             Data Usage
           </h1>
-          <p className="mt-0.5 text-[15px] text-zinc-500">
+          <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
             Simple view of how much internet your home used this week and month.
           </p>
         </div>
@@ -99,7 +99,7 @@ export default function CustomerUsagePage() {
               type="button"
               aria-pressed={range === r}
               onClick={() => setRange(r)}
-              className={`whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer ${
+              className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer sm:px-4 sm:text-[13px] ${
                 range === r ? "btn-fab5-slate" : "text-zinc-500 hover:text-zinc-900"
               }`}
             >
@@ -110,20 +110,22 @@ export default function CustomerUsagePage() {
       </header>
 
       {/* Row 1: 2 Spacious Cards (7 cols + 5 cols matching Stitch 1:1!) */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
+      <section className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12 items-stretch">
         {/* Left 7 cols: Weekly Internet Usage */}
-        <article className="card-elevation flex flex-col justify-between gap-5 rounded-[24px] border border-[#E5E7EB] bg-white p-6 sm:p-7 lg:col-span-7">
+        <article className="card-elevation flex flex-col justify-between gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6 lg:col-span-7 lg:p-7">
           <div className="flex flex-col gap-3">
-            <div className="flex items-start gap-4">
-              <Sticker name="data-bars" size={44} alt="Data usage chart" />
-              <div>
-                <h2 className="font-outfit text-[20px] font-bold text-zinc-900">
+            <div className="flex items-start gap-3 sm:gap-4">
+              <Sticker name="data-bars" size={36} alt="Data usage chart" className="sm:h-11 sm:w-11" />
+              <div className="min-w-0">
+                <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
                   {range === 7 ? "Weekly Internet Usage" : "30-Day Internet Usage"}
                 </h2>
-                <p className="mt-1 font-outfit text-[34px] font-extrabold leading-none tabular-nums text-zinc-900 sm:text-[38px]">
-                  {usage ? `${usage.totalUsedGb.toFixed(1)} GB` : "—"}{" "}
-                  <span className="font-body text-[15px] font-normal text-zinc-500">
-                    used in the last {range} days
+                <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <span className="font-outfit text-[30px] font-extrabold leading-none tabular-nums text-zinc-900 sm:text-[38px]">
+                    {usage ? `${usage.totalUsedGb.toFixed(1)} GB` : "—"}
+                  </span>
+                  <span className="font-body text-[13px] font-normal text-zinc-500 sm:text-[15px]">
+                    used in last {range} days
                   </span>
                 </p>
               </div>
@@ -131,20 +133,20 @@ export default function CustomerUsagePage() {
 
             {usage?.peakDay && (
               <div>
-                <span className="inline-block rounded-full bg-[#FFF0F6] px-3 py-1 text-[13px] font-semibold tabular-nums text-[#B80056]">
+                <span className="inline-block rounded-full bg-[#FFF0F6] px-3 py-1 text-[12px] font-semibold tabular-nums text-[#B80056] sm:text-[13px]">
                   Peak day: {formatDayLabel(usage.peakDay.day)} · {usage.peakDay.totalGb.toFixed(1)} GB
                 </span>
               </div>
             )}
           </div>
 
-          {/* Airy vertical bar chart — neutral soft-grey normal bars + vertical pink-coral peak bar */}
+          {/* Airy vertical bar chart — padded horizontally so outer labels never clip at 320px/375px */}
           {loadingUsage ? (
             <UsageChartBarsSkeleton />
           ) : days.length > 0 ? (
-            <div className="overflow-x-auto pb-1">
+            <div className="overflow-x-auto px-2 pb-1 sm:px-1">
               <div
-                className={`grid h-48 items-end gap-3 pt-4 ${
+                className={`grid h-44 items-end gap-1.5 pt-4 sm:h-48 sm:gap-3 ${
                   days.length <= 7 ? "grid-cols-7" : "min-w-[560px]"
                 }`}
                 style={
@@ -159,15 +161,22 @@ export default function CustomerUsagePage() {
                   return (
                     <div
                       key={d.day}
-                      className="flex h-full flex-col items-center justify-end gap-1.5"
+                      className="flex h-full min-w-0 flex-col items-center justify-end gap-1.5"
                       title={`${d.day}: ${d.totalGb.toFixed(1)} GB`}
                     >
                       <span
-                        className={`text-[12px] tabular-nums whitespace-nowrap ${
+                        className={`text-[11px] tabular-nums whitespace-nowrap sm:text-[12px] ${
                           isPeak ? "font-extrabold text-[#B80056]" : "font-semibold text-zinc-500"
                         }`}
                       >
-                        {days.length <= 10 || isPeak ? `${d.totalGb.toFixed(1)} GB` : ""}
+                        {days.length <= 10 || isPeak ? (
+                          <>
+                            <span className="sm:hidden">{d.totalGb.toFixed(1)}</span>
+                            <span className="hidden sm:inline">{d.totalGb.toFixed(1)} GB</span>
+                          </>
+                        ) : (
+                          ""
+                        )}
                       </span>
                       <div className="flex w-full flex-1 items-end justify-center">
                         <div
@@ -185,7 +194,7 @@ export default function CustomerUsagePage() {
                         />
                       </div>
                       <span
-                        className={`text-[13px] ${
+                        className={`text-[11px] sm:text-[13px] ${
                           isPeak ? "font-extrabold text-[#B80056]" : "text-zinc-500"
                         }`}
                       >
@@ -204,15 +213,15 @@ export default function CustomerUsagePage() {
         </article>
 
         {/* Right 5 cols: Monthly Unlimited Allowance (FUP) */}
-        <article className="card-elevation flex flex-col justify-between gap-5 rounded-[24px] border border-[#E5E7EB] bg-white p-6 sm:p-7 lg:col-span-5">
+        <article className="card-elevation flex flex-col justify-between gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6 lg:col-span-5 lg:p-7">
           <div>
-            <h2 className="font-outfit text-[20px] font-bold text-zinc-900">
+            <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
               Monthly Unlimited Allowance (FUP)
             </h2>
-            <p className="mt-2 font-outfit text-[34px] font-extrabold leading-none tabular-nums text-zinc-900 sm:text-[38px]">
+            <p className="mt-2 font-outfit text-[30px] font-extrabold leading-none tabular-nums text-zinc-900 sm:text-[38px]">
               {cycleUsedGb.toFixed(1)} GB
             </p>
-            <p className="mt-1 text-[15px] text-zinc-500">
+            <p className="mt-1 text-[13px] text-zinc-500 sm:text-[15px]">
               {usage?.cycle?.start
                 ? `used this billing cycle (${formatDateShort(usage.cycle.start)}${overview?.profile?.planExpiry ? ` – ${formatDateShort(overview.profile.planExpiry)}` : ""})`
                 : `used in the last ${range} days`}
@@ -220,11 +229,11 @@ export default function CustomerUsagePage() {
           </div>
 
           {cycleCapGb ? (
-            <div className="flex flex-col gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#ECFDF5] p-4">
-              <p className="font-outfit text-[16px] font-extrabold text-[#065F46]">
+            <div className="flex flex-col gap-2 rounded-xl border border-[#E5E7EB] bg-[#ECFDF5] p-3.5 sm:gap-2.5 sm:p-4">
+              <p className="font-outfit text-[15px] font-extrabold text-[#065F46] sm:text-[16px]">
                 Plenty of data left — {cycleRemainingGb?.toLocaleString("en-IN")} GB remaining
               </p>
-              <p className="text-[14px] tabular-nums text-[#065F46]">
+              <p className="text-[13px] tabular-nums text-[#065F46] sm:text-[14px]">
                 {usage?.cycle?.percentUsed ?? 0}% of {cycleCapGb.toLocaleString("en-IN")} GB monthly FUP used
               </p>
               <div className="h-2.5 w-full overflow-hidden rounded-full bg-white">
@@ -235,27 +244,27 @@ export default function CustomerUsagePage() {
               </div>
             </div>
           ) : (
-            <div className="flex flex-col gap-1.5 rounded-xl border border-[#E5E7EB] bg-[#ECFDF5] p-4">
-              <div className="flex items-center gap-2 font-outfit text-[16px] font-extrabold text-[#065F46]">
-                <InfinityIcon className="h-5 w-5" />
+            <div className="flex flex-col gap-1.5 rounded-xl border border-[#E5E7EB] bg-[#ECFDF5] p-3.5 sm:p-4">
+              <div className="flex items-center gap-2 font-outfit text-[15px] font-extrabold text-[#065F46] sm:text-[16px]">
+                <InfinityIcon className="h-5 w-5 shrink-0" />
                 <span>Unlimited Data Plan</span>
               </div>
-              <p className="text-[14px] text-[#065F46]">
+              <p className="text-[13px] text-[#065F46] sm:text-[14px]">
                 No monthly data cap on your current plan — browse freely without FUP slowdown.
               </p>
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:p-4">
               <p className="text-[12px] font-medium text-zinc-500">Downloaded</p>
-              <p className="mt-1 font-outfit text-[22px] font-extrabold tabular-nums text-zinc-900">
+              <p className="mt-1 font-outfit text-[20px] font-extrabold tabular-nums text-zinc-900 sm:text-[22px]">
                 {displayDownGb.toFixed(1)} GB
               </p>
             </div>
-            <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4">
+            <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:p-4">
               <p className="text-[12px] font-medium text-zinc-500">Uploaded</p>
-              <p className="mt-1 font-outfit text-[22px] font-extrabold tabular-nums text-zinc-900">
+              <p className="mt-1 font-outfit text-[20px] font-extrabold tabular-nums text-zinc-900 sm:text-[22px]">
                 {displayUpGb.toFixed(1)} GB
               </p>
             </div>
@@ -264,10 +273,12 @@ export default function CustomerUsagePage() {
       </section>
 
       {/* Row 2: Full-Width Calm Card: Daily Usage History */}
-      <section className="card-elevation flex flex-col gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-6 sm:p-7">
+      <section className="card-elevation flex flex-col gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-6 lg:p-7">
         <div>
-          <h2 className="font-outfit text-[20px] font-bold text-zinc-900">Daily Usage History</h2>
-          <p className="mt-0.5 text-[15px] text-zinc-500">
+          <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
+            Daily Usage History
+          </h2>
+          <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
             Click any day to view session timing and download/upload split.
           </p>
         </div>
@@ -297,52 +308,52 @@ export default function CustomerUsagePage() {
                   <button
                     type="button"
                     onClick={() => setExpandedDay(isExpanded ? null : dayItem.day)}
-                    className="flex w-full items-center justify-between gap-4 text-left cursor-pointer"
+                    className="flex w-full items-center justify-between gap-3 text-left cursor-pointer"
                   >
                     <p
-                      className={`font-outfit text-[16px] text-zinc-900 ${
+                      className={`min-w-0 font-outfit text-[15px] text-zinc-900 sm:text-[16px] ${
                         isExpanded ? "font-extrabold" : "font-semibold"
                       }`}
                     >
                       {formatFullWeekdayDate(dayItem.day)}
                     </p>
-                    <div className="flex items-center gap-4 shrink-0">
+                    <div className="flex items-center gap-3 shrink-0 sm:gap-4">
                       <span
-                        className={`text-[14px] tabular-nums text-zinc-900 ${
+                        className={`text-[13px] tabular-nums text-zinc-900 sm:text-[14px] ${
                           isExpanded ? "font-extrabold" : "font-semibold"
                         }`}
                       >
                         {dayItem.totalGb.toFixed(1)} GB
                       </span>
-                      <span className="text-[14px] tabular-nums text-zinc-500">
+                      <span className="text-[13px] tabular-nums text-zinc-500 sm:text-[14px]">
                         {formatDuration(dayItem.sessionSecs)}
                       </span>
                     </div>
                   </button>
 
                   {isExpanded && (
-                    <div className="grid grid-cols-2 gap-4 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] px-4 py-3 text-[14px] sm:grid-cols-4">
-                      <div>
-                        <p className="text-[12px] text-zinc-500">Session</p>
-                        <p className="mt-0.5 font-semibold tabular-nums text-zinc-900">
+                    <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3 text-[13px] sm:grid-cols-4 sm:gap-4 sm:px-4 sm:py-3 sm:text-[14px]">
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-zinc-500 sm:text-[12px]">Session</p>
+                        <p className="mt-0.5 break-words font-semibold tabular-nums text-zinc-900">
                           {sessionTiming}
                         </p>
                       </div>
-                      <div>
-                        <p className="text-[12px] text-zinc-500">Download</p>
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-zinc-500 sm:text-[12px]">Download</p>
                         <p className="mt-0.5 font-semibold tabular-nums text-zinc-900">
                           {dayItem.downloadGb.toFixed(1)} GB
                         </p>
                       </div>
-                      <div>
-                        <p className="text-[12px] text-zinc-500">Upload</p>
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-zinc-500 sm:text-[12px]">Upload</p>
                         <p className="mt-0.5 font-semibold tabular-nums text-zinc-900">
                           {dayItem.uploadGb.toFixed(1)} GB
                         </p>
                       </div>
-                      <div>
-                        <p className="text-[12px] text-zinc-500">IP</p>
-                        <p className="mt-0.5 font-mono text-[13px] font-semibold tabular-nums text-zinc-900">
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-zinc-500 sm:text-[12px]">IP</p>
+                        <p className="mt-0.5 break-all font-mono text-[12px] font-semibold tabular-nums text-zinc-900 sm:text-[13px]">
                           {ipAddr}
                         </p>
                       </div>
