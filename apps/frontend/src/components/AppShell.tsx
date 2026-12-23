@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
 import { isCustomerRole } from "@/lib/roles";
 import SidebarNavbar from "@/components/SideBarNavbar";
 import ForcePasswordChange from "@/components/ForcePasswordChange";
-import { Loader2 } from "lucide-react";
+import { SamadhanShimmerLoader } from "@/components/SamadhanShimmerLoader";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -16,57 +16,71 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     user,
     _hasHydrated,
     isSessionChecked,
+    isLoggingOut,
+    setLoggingOut,
     getDashboardPath,
   } = useAuthStore();
   const [isMounted, setIsMounted] = useState(false);
+  const redirectedFromRef = useRef<string | null>(null);
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
   useEffect(() => {
+    redirectedFromRef.current = null;
+    if (isLoggingOut && (pathname === "/" || pathname.startsWith("/auth/login"))) {
+      setLoggingOut(false);
+    }
+  }, [pathname, isLoggingOut, setLoggingOut]);
+
+  useEffect(() => {
     if (!_hasHydrated || !isSessionChecked || !isMounted) return;
 
     const publicRoutes = ["/", "/auth/login", "/auth/signup", "/auth/logout", "/privacy", "/download"];
     const isPublicRoute = publicRoutes.includes(pathname);
-    const isDashboardRoute = pathname.startsWith("/customer") || pathname.startsWith("/employee") || pathname.startsWith("/profile");
+    const isDashboardRoute =
+      pathname.startsWith("/customer") ||
+      pathname.startsWith("/enterprise") ||
+      pathname.startsWith("/employee") ||
+      pathname.startsWith("/profile");
+
+    const safeReplace = (target: string) => {
+      const key = `${pathname}->${target}`;
+      if (redirectedFromRef.current === key) return;
+      redirectedFromRef.current = key;
+      router.replace(target);
+    };
 
     if (isAuthenticated && user) {
-      // If logged in and on a public route (except /privacy and /download), redirect to dashboard
-      if (isPublicRoute && pathname !== "/privacy" && pathname !== "/download") {
-        router.replace(getDashboardPath());
+      // If logged in and on a public route (except /privacy, /download, /auth/logout), redirect once to dashboard
+      if (isPublicRoute && pathname !== "/privacy" && pathname !== "/download" && pathname !== "/auth/logout") {
+        safeReplace(getDashboardPath());
         return;
       }
 
-      // RBAC: If agent/admin tries to access customer routes, redirect back
-      if (!isCustomerRole(user.role) && pathname.startsWith("/customer")) {
-        console.warn("[RBAC] Employee attempted to access customer route. Redirecting...");
-        router.replace(getDashboardPath());
+      // RBAC: End-Customer portal (/customer/*) is strictly for END_USER
+      if (pathname.startsWith("/customer") && user.role !== "END_USER") {
+        safeReplace(getDashboardPath());
         return;
       }
 
-      // RBAC: End-Users do not have access to the legacy CRM connections page
-      if (user.role === "END_USER" && pathname.startsWith("/customer/my-connections")) {
-        router.replace("/customer/my-internet");
-        return;
-      }
-
-      // RBAC: Only END_USER can access the BharatRadius My Internet page
-      if (user.role !== "END_USER" && pathname.startsWith("/customer/my-internet")) {
-        router.replace(getDashboardPath());
+      // RBAC: Enterprise B2B portal (/enterprise/*) is strictly for USER
+      if (pathname.startsWith("/enterprise") && user.role !== "USER") {
+        safeReplace(getDashboardPath());
         return;
       }
 
       // RBAC: If customer tries to access employee routes, redirect back
       if (isCustomerRole(user.role) && pathname.startsWith("/employee")) {
         console.warn("[RBAC] Customer attempted to access employee route. Redirecting...");
-        router.replace(getDashboardPath());
+        safeReplace(getDashboardPath());
         return;
       }
-    } else if (!isAuthenticated) {
+    } else if (!isAuthenticated && !isLoggingOut) {
       // If not logged in and trying to access dashboard routes, redirect to home
       if (isDashboardRoute) {
-        router.replace("/");
+        safeReplace("/");
       }
     }
   }, [
@@ -74,6 +88,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     isSessionChecked,
     _hasHydrated,
     isMounted,
+    isLoggingOut,
     pathname,
     router,
     getDashboardPath,
@@ -83,11 +98,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   // Prevent flash of unauthenticated content during hydration
   // EXCEPT on the home page, privacy policy, and download where we want immediate visibility
   if ((!_hasHydrated || !isSessionChecked || !isMounted) && pathname !== "/" && pathname !== "/privacy" && pathname !== "/download") {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <Loader2 className="h-10 w-10 animate-spin text-indigo-600" />
-      </div>
-    );
+    return <SamadhanShimmerLoader />;
   }
 
   // If authenticated, we show the Sidebar Layout for ALL pages (except if we are currently redirecting)
@@ -97,8 +108,28 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       return <ForcePasswordChange />;
     }
 
-    // Hide sidebar for standalone share routes, download page and guest users
-    if (pathname.startsWith("/share/image") || pathname === "/download" || user?.role === "GUEST") {
+    const isAuthRedirectRoute =
+      pathname === "/" ||
+      pathname === "/auth/login" ||
+      pathname === "/auth/signup" ||
+      pathname === "/auth/forgot-password";
+
+    // While redirecting from auth/landing to dashboard over Slow 4G, hold the calm SAMADHAN shimmer
+    // instead of flashing SidebarNavbar or remounting the login form.
+    if (user && isAuthRedirectRoute) {
+      return <SamadhanShimmerLoader />;
+    }
+
+    // Hide legacy B2B sidebar for standalone routes, auth/guest routes, and End-Customer (has its own CustomerShell)
+    if (
+      pathname.startsWith("/share/image") ||
+      pathname === "/download" ||
+      pathname === "/privacy" ||
+      pathname.startsWith("/auth/") ||
+      pathname.startsWith("/guest/") ||
+      user?.role === "GUEST" ||
+      user?.role === "END_USER"
+    ) {
       return <>{children}</>;
     }
 
@@ -113,10 +144,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   // Default layout for unauthenticated users
-  const isDashboardRoute = pathname.startsWith("/customer") || pathname.startsWith("/employee") || pathname.startsWith("/profile");
+  const isDashboardRoute =
+    pathname.startsWith("/customer") ||
+    pathname.startsWith("/enterprise") ||
+    pathname.startsWith("/employee") ||
+    pathname.startsWith("/profile");
 
   if (!isAuthenticated && isDashboardRoute && isMounted) {
-    return null;
+    return <SamadhanShimmerLoader subtitle={isLoggingOut ? "Signing out..." : undefined} />;
   }
 
   return <>{children}</>;

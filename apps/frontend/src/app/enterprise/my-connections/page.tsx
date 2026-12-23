@@ -159,7 +159,7 @@ export default function MyConnectionsPage() {
                     </div>
 
                     <Link
-                      href={`/customer/raise-new-ticket?circuitId=${conn.fabCircuitId || conn.bEndBtsId}`}
+                      href={`/enterprise/raise-new-ticket?circuitId=${conn.fabCircuitId || conn.bEndBtsId}`}
                       className="flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-800 active:scale-[0.98] transition-transform"
                     >
                       <span>Raise Ticket</span>
@@ -219,7 +219,7 @@ export default function MyConnectionsPage() {
                         
                         <td className="px-6 py-4 text-right">
                           <Link
-                            href={`/customer/raise-new-ticket?circuitId=${conn.fabCircuitId || conn.bEndBtsId}`}
+                            href={`/enterprise/raise-new-ticket?circuitId=${conn.fabCircuitId || conn.bEndBtsId}`}
                             className="
                               group inline-flex items-center gap-1.5 rounded-md
                               border border-indigo-300 bg-indigo-50 px-3 py-1.5

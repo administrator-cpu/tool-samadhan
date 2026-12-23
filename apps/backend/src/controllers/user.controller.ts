@@ -8,6 +8,7 @@ import { UserRole, isCustomerRole } from '../types/dto.js';
 import { PushTokenRepository } from '../repositories/index.js';
 import { AppError } from '../errors/AppError.js';
 import { ErrorCodes } from '../errors/error-codes.js';
+import { logger } from '../lib/logger.js';
 
 
 const cookieOptions = {
@@ -99,11 +100,18 @@ export class UserController {
       const refreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
       const authHeader = req.headers.authorization;
       const accessToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : req.cookies?.accessToken;
-      if (refreshToken) {
-        await AuthService.logoutSession(refreshToken);
-      } else if (accessToken) {
-        // Mobile app sends only the access token; end that session too.
-        await AuthService.logoutByAccessToken(accessToken);
+      try {
+        if (refreshToken) {
+          await AuthService.logoutSession(refreshToken);
+        } else if (accessToken) {
+          // Mobile app sends only the access token; end that session too.
+          await AuthService.logoutByAccessToken(accessToken);
+        }
+      } catch (err: any) {
+        // Never trap a user from signing out if Postgres has a transient blip; cookies are still cleared below.
+        logger.warn('[AUTH] Session revocation failed during logout; clearing cookies anyway', {
+          err: err?.message,
+        });
       }
 
       res.clearCookie('accessToken');

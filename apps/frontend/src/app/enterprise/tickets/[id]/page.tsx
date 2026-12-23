@@ -327,7 +327,7 @@ export default function TicketDetailPage() {
     return (
       <div className="min-h-full flex flex-col items-center justify-center bg-[#faf9fa] p-6 text-center">
         <h1 className="text-2xl font-bold text-slate-800 mb-4">{error || "Ticket not found"}</h1>
-        <Link href="/customer/tickets" className="text-primary font-medium hover:underline">
+        <Link href="/enterprise/tickets" className="text-primary font-medium hover:underline">
           Back to My Tickets
         </Link>
       </div>
@@ -342,7 +342,7 @@ export default function TicketDetailPage() {
       <header className="flex flex-col gap-2 sm:flex-row sm:items-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:pr-16 md:px-6 md:py-4 md:pr-6 bg-white border-b border-gray-100 shadow-sm z-10">
         <div className="flex items-start sm:items-center gap-2 sm:gap-3 min-w-0 flex-1 pr-14 sm:pr-0">
           <Link
-            href="/customer/tickets"
+            href="/enterprise/tickets"
             aria-label="Back to My Tickets"
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-gray-100 active:scale-95 transition-transform"
           >

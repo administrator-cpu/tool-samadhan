@@ -117,7 +117,7 @@ export default function HelpPage() {
             </p>
 
             <Link
-              href="/customer/raise-issue"
+              href="/enterprise/raise-issue"
               className="inline-flex px-6 py-3 rounded-full border border-slate-200 bg-white hover:bg-slate-50"
             >
               Create a Support Ticket

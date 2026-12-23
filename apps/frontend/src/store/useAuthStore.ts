@@ -27,11 +27,13 @@ interface AuthState {
   isAuthenticated: boolean;
   _hasHydrated: boolean;
   isSessionChecked: boolean;
+  isLoggingOut: boolean;
   setAuth: (user: User, accessToken: string, refreshToken?: string) => void;
   setUser: (user: User) => void;
   clearAuth: () => void;
   setHasHydrated: (state: boolean) => void;
   setSessionChecked: (state: boolean) => void;
+  setLoggingOut: (state: boolean) => void;
   getDashboardPath: () => string;
   getReportPath: () => string;
 }
@@ -43,6 +45,7 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
       _hasHydrated: false,
       isSessionChecked: false,
+      isLoggingOut: false,
       setAuth: (user, accessToken) => {
         if (!user || !accessToken || accessToken === "undefined" || accessToken === "null") {
           console.warn("[AUTH] Ignored invalid setAuth payload");
@@ -55,6 +58,7 @@ export const useAuthStore = create<AuthState>()(
           user,
           isAuthenticated: true,
           isSessionChecked: true,
+          isLoggingOut: false,
         });
       },
       setUser: (user) => set({ user }),
@@ -72,10 +76,12 @@ export const useAuthStore = create<AuthState>()(
       },
       setHasHydrated: (state) => set({ _hasHydrated: state }),
       setSessionChecked: (state) => set({ isSessionChecked: state }),
+      setLoggingOut: (state) => set({ isLoggingOut: state }),
       getDashboardPath: () => {
         const { user } = get();
         if (!user) return "/";
-        if (isCustomerRole(user.role)) return "/customer";
+        if (user.role === "END_USER") return "/customer";
+        if (user.role === "USER") return "/enterprise";
         if (user.role === "SUPPORT_AGENT") return "/employee/support-agent";
         if (user.role === "ADMIN") return "/employee/admin";
         if (user.role === "SALES") return "/employee/sales";
@@ -84,7 +90,8 @@ export const useAuthStore = create<AuthState>()(
       getReportPath: () => {
         const { user, isAuthenticated } = get();
         if (!isAuthenticated || !user) return "/auth/login?redirect=report";
-        if (isCustomerRole(user.role)) return "/customer/raise-new-ticket";
+        if (user.role === "END_USER") return "/customer/help/new";
+        if (user.role === "USER") return "/enterprise/raise-new-ticket";
         if (user.role === "SUPPORT_AGENT") return "/employee/support-agent/raise-new-ticket";
         if (user.role === "ADMIN") return "/employee/admin/raise-new-ticket";
         if (user.role === "SALES") return "/employee/sales/raise-ticket";

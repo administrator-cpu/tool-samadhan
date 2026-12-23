@@ -100,7 +100,7 @@ export default function TicketsPage() {
           </div>
 
           <Link
-            href="/customer/raise-new-ticket"
+            href="/enterprise/raise-new-ticket"
             className="bg-brand-gradient inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-xl sm:rounded-lg px-4 py-3 font-bold text-white shadow-lg transition-all hover:opacity-90 active:scale-[0.98]"
           >
             <span className="material-symbols-outlined">add_circle</span>
@@ -159,7 +159,7 @@ export default function TicketsPage() {
                 {tickets.map((ticket) => (
                   <Link
                     key={ticket.id}
-                    href={`/customer/tickets/${ticket.id}`}
+                    href={`/enterprise/tickets/${ticket.id}`}
                     className="flex items-center justify-between gap-3 p-4 transition-colors active:bg-slate-50 active:scale-[0.99]"
                   >
                     <div className="min-w-0 flex-1 space-y-1.5">
@@ -243,7 +243,7 @@ export default function TicketsPage() {
                         </td>
                         <td className="px-6 py-6 text-right">
                           <Link
-                            href={`/customer/tickets/${ticket.id}`}
+                            href={`/enterprise/tickets/${ticket.id}`}
                             aria-label={`View ticket ${ticket.ticket_no}`}
                             className="
     group inline-flex items-center gap-1.5 rounded-lg

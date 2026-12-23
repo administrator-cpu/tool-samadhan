@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    <!-- Warm cream-white robot head paper gradient (Light & Dark safe) -->
+    <linearGradient id="bot-head-grad" x1="48" y1="84" x2="212" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="68%" stop-color="#FDF8F6"/>
+      <stop offset="100%" stop-color="#F2E4DC"/>
+    </linearGradient>
+
+    <!-- Warm Orange -> Vermilion-Red ear pods matching samadhan-logo.svg palette -->
+    <linearGradient id="bot-ear-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF8C14"/>
+      <stop offset="52%" stop-color="#F54B15"/>
+      <stop offset="100%" stop-color="#D41F14"/>
+    </linearGradient>
+
+    <!-- Deep warm charcoal-indigo visor -->
+    <linearGradient id="bot-visor-grad" x1="60" y1="112" x2="196" y2="218" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2D2638"/>
+      <stop offset="55%" stop-color="#201A29"/>
+      <stop offset="100%" stop-color="#14101B"/>
+    </linearGradient>
+
+    <!-- Radiant golden-amber eyes -->
+    <linearGradient id="bot-eye-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFE36E"/>
+      <stop offset="55%" stop-color="#FFB900"/>
+      <stop offset="100%" stop-color="#ED8F00"/>
+    </linearGradient>
+
+    <!-- WiFi crown progression matching samadhan-logo.svg (Red -> Orange -> Golden Yellow) -->
+    <linearGradient id="bot-wifi-red" x1="118" y1="54" x2="138" y2="76" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F23A22"/>
+      <stop offset="60%" stop-color="#DF2516"/>
+      <stop offset="100%" stop-color="#B51512"/>
+    </linearGradient>
+    <linearGradient id="bot-wifi-orange" x1="94" y1="28" x2="162" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF8C14"/>
+      <stop offset="52%" stop-color="#F75914"/>
+      <stop offset="100%" stop-color="#DB3C0E"/>
+    </linearGradient>
+    <linearGradient id="bot-wifi-yellow" x1="74" y1="8" x2="182" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE252"/>
+      <stop offset="50%" stop-color="#FFB900"/>
+      <stop offset="100%" stop-color="#E68F00"/>
+    </linearGradient>
+
+    <!-- Enlarged plump rounded robot head silhouette (~88% frame presence) -->
+    <path id="bot-head-shape"
+      d="M 80 86
+         L 176 86
+         C 208 86, 224 104, 224 136
+         L 224 194
+         C 224 226, 206 244, 174 244
+         L 82 244
+         C 50 244, 32 226, 32 194
+         L 32 136
+         C 32 104, 48 86, 80 86
+         Z"/>
+
+    <clipPath id="bot-head-clip">
+      <use href="#bot-head-shape"/>
+    </clipPath>
+
+    <!-- Generous rounded visor -->
+    <path id="bot-visor-shape"
+      d="M 88 110
+         L 168 110
+         C 190 110, 202 122, 202 144
+         L 202 184
+         C 202 206, 190 218, 168 218
+         L 88 218
+         C 66 218, 54 206, 54 184
+         L 54 144
+         C 54 122, 66 110, 88 110
+         Z"/>
+
+    <clipPath id="bot-visor-clip">
+      <use href="#bot-visor-shape"/>
+    </clipPath>
+
+    <!-- Bold, thick WiFi arcs tucked closer to antenna tip (cx=128, cy=65) so they read crisply at 20px–28px -->
+    <path id="bot-wifi-mid"
+      d="M 97.5 47.0
+         A 35 35 0 0 1 158.5 47.0
+         A 6.8 6.8 0 0 1 147.8 55.3
+         A 21.5 21.5 0 0 0 108.2 55.3
+         A 6.8 6.8 0 0 1 97.5 47.0
+         Z"/>
+
+    <path id="bot-wifi-outer"
+      d="M 79.5 28.5
+         A 59 59 0 0 1 176.5 28.5
+         A 7.2 7.2 0 0 1 165.4 37.6
+         A 44.5 44.5 0 0 0 90.6 37.6
+         A 7.2 7.2 0 0 1 79.5 28.5
+         Z"/>
+  </defs>
+
+  <!-- LAYER 1: Short Bright Warm-Cream Antenna Stem (clearly visible on BOTH Light & Dark!) -->
+  <path
+    d="M 120 69 L 136 69 L 138 92 L 118 92 Z"
+    fill="#F5E9E2"
+    stroke="#634B54"
+    stroke-width="4"
+    stroke-linejoin="round"
+  />
+
+  <!-- LAYER 2: Warm Orange->Red Ear Pods matching samadhan-logo.svg -->
+  <g id="ear-pods">
+    <!-- Left Ear Pod -->
+    <rect x="10" y="130" width="30" height="66" rx="15" fill="url(#bot-ear-grad)" stroke="#9E1A12" stroke-width="4.8"/>
+    <path d="M 16 145 C 16 137, 22 134, 29 135 C 24 139, 21 144, 20 154 C 17.5 152, 16 149, 16 145 Z" fill="#FFBD4A" opacity="0.58"/>
+    <!-- Right Ear Pod (highlight naturally on top crown, away from inner head crease) -->
+    <rect x="216" y="130" width="30" height="66" rx="15" fill="url(#bot-ear-grad)" stroke="#9E1A12" stroke-width="4.8"/>
+    <path d="M 225 135 C 232 134, 239 138, 240 146 C 236 143, 231 141, 224 141 C 223 138, 224 136, 225 135 Z" fill="#FFBD4A" opacity="0.55"/>
+  </g>
+
+  <!-- LAYER 3: Bold Smooth Trazo WiFi Crown (Red Dot -> Orange Arc -> Golden Yellow Arc) -->
+  <g id="wifi-crown">
+    <!-- Red center dot -->
+    <circle cx="128" cy="64" r="11" fill="url(#bot-wifi-red)" stroke="#991410" stroke-width="3"/>
+    <path d="M 120.5 60.8 A 7.6 7.6 0 0 1 130.5 56.6 A 8 8 0 0 0 122.2 62.6 Z" fill="#FF856E" opacity="0.65"/>
+
+    <!-- Bold Orange middle wave -->
+    <use href="#bot-wifi-mid" fill="url(#bot-wifi-orange)" stroke="#B32F0C" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Bold Golden-Yellow outer wave -->
+    <use href="#bot-wifi-outer" fill="url(#bot-wifi-yellow)" stroke="#B56804" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+
+  <!-- LAYER 4: Plump Cream-White Robot Head -->
+  <g id="robot-head">
+    <use href="#bot-head-shape" fill="url(#bot-head-grad)"/>
+
+    <g clip-path="url(#bot-head-clip)">
+      <!-- Broad upper-left pure white gouache highlight -->
+      <path
+        d="M 34 146 C 34 102, 54 88, 90 88 L 166 88 C 126 94, 68 100, 50 126 C 42 140, 38 158, 36 176 C 34 166, 34 156, 34 146 Z"
+        fill="#FFFFFF"
+        opacity="0.88"
+      />
+      <!-- Soft matte lower-right warm-paper gouache shade -->
+      <path
+        d="M 224 166 L 224 244 L 66 244 C 110 238, 178 232, 202 212 C 216 198, 220 182, 224 166 Z"
+        fill="#E3CFC6"
+        opacity="0.72"
+      />
+    </g>
+
+    <!-- Crisp warm slate-plum outline (distinct on both Light & Dark!) -->
+    <use href="#bot-head-shape" stroke="#5A454F" stroke-width="5.6" stroke-linejoin="round"/>
+  </g>
+
+  <!-- LAYER 5: Charcoal Visor + Big Friendly Golden-Amber Face -->
+  <g id="robot-face">
+    <use href="#bot-visor-shape" fill="url(#bot-visor-grad)"/>
+
+    <g clip-path="url(#bot-visor-clip)">
+      <path
+        d="M 54 156 C 54 120, 70 110, 100 110 L 158 110 C 126 118, 88 128, 70 154 C 61 166, 56 178, 54 188 Z"
+        fill="#443957"
+        opacity="0.48"
+      />
+    </g>
+
+    <use href="#bot-visor-shape" stroke="#130E1A" stroke-width="3.6" stroke-linejoin="round"/>
+
+    <!-- Warm Coral-Peach glowing cheeks -->
+    <ellipse cx="78" cy="178" rx="10.5" ry="6" fill="#FF6E61" opacity="0.62"/>
+    <ellipse cx="178" cy="178" rx="10.5" ry="6" fill="#FF6E61" opacity="0.62"/>
+
+    <!-- Big Cheerful Golden-Amber Eyes -->
+    <g id="eyes">
+      <ellipse cx="98" cy="151" rx="14.5" ry="17" fill="url(#bot-eye-grad)" stroke="#C77600" stroke-width="2.2"/>
+      <circle cx="93" cy="144" r="4.8" fill="#FFFDF0"/>
+
+      <ellipse cx="158" cy="151" rx="14.5" ry="17" fill="url(#bot-eye-grad)" stroke="#C77600" stroke-width="2.2"/>
+      <circle cx="153" cy="144" r="4.8" fill="#FFFDF0"/>
+    </g>
+
+    <!-- Deeper, Bolder Happy Smile (unmistakably cheerful even at 20px!) -->
+    <path
+      d="M 106 182 Q 128 205 150 182"
+      stroke="#FFD54F"
+      stroke-width="9.5"
+      stroke-linecap="round"
+      fill="none"
+    />
+  </g>
+</svg>

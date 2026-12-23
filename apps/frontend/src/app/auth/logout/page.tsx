@@ -5,14 +5,16 @@ import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { SamadhanShimmerLoader } from "@/components/SamadhanShimmerLoader";
 
 export default function LogoutPage() {
   const router = useRouter();
   const clearAuth = useAuthStore((state) => state.clearAuth);
+  const setLoggingOut = useAuthStore((state) => state.setLoggingOut);
 
   useEffect(() => {
     const performLogout = async () => {
+      setLoggingOut(true);
       try {
         await api.post("/logout");
       } catch (err) {
@@ -20,17 +22,12 @@ export default function LogoutPage() {
       } finally {
         clearAuth();
         toast.success("You have been logged out.");
-        router.push("/auth/login");
+        router.replace("/auth/login");
       }
     };
 
     performLogout();
-  }, [clearAuth, router]);
+  }, [clearAuth, setLoggingOut, router]);
 
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 gap-4">
-      <Loader2 className="h-10 w-10 animate-spin text-indigo-600" />
-      <p className="text-slate-600 font-medium animate-pulse">Logging you out securely...</p>
-    </div>
-  );
+  return <SamadhanShimmerLoader subtitle="Signing out..." />;
 }
