@@ -680,9 +680,35 @@ export function normalizeUsageAndSessions(
   };
 }
 
+export function sortPlansForCustomer(plans: EndUserPlanItem[]): EndUserPlanItem[] {
+  const current = plans.find((p) => p.current);
+  const currentSpeed = current?.downloadMbps ?? 0;
+
+  return [...plans].sort((a, b) => {
+    if (a.current !== b.current) return a.current ? -1 : 1;
+
+    if (current) {
+      const aUpgrade = a.downloadMbps > currentSpeed;
+      const bUpgrade = b.downloadMbps > currentSpeed;
+      if (aUpgrade !== bUpgrade) return aUpgrade ? -1 : 1;
+
+      if (aUpgrade && bUpgrade) {
+        if (a.downloadMbps !== b.downloadMbps) return a.downloadMbps - b.downloadMbps;
+      } else if (a.downloadMbps !== b.downloadMbps) {
+        return b.downloadMbps - a.downloadMbps;
+      }
+    } else if (a.downloadMbps !== b.downloadMbps) {
+      return a.downloadMbps - b.downloadMbps;
+    }
+
+    if (a.validityDays !== b.validityDays) return a.validityDays - b.validityDays;
+    return a.pricePaise - b.pricePaise;
+  });
+}
+
 export function normalizePlans(payload: any): EndUserPlanItem[] {
   const rows = Array.isArray(payload?.items) ? payload.items : [];
-  return rows
+  const normalized = rows
     .map((p: any) => {
       const downloadKbps = asNumberOrNull(p.downloadKbps) ?? 0;
       const uploadKbps = asNumberOrNull(p.uploadKbps) ?? downloadKbps;
@@ -705,6 +731,7 @@ export function normalizePlans(payload: any): EndUserPlanItem[] {
       };
     })
     .filter((p: EndUserPlanItem) => p.id.length > 0);
+  return sortPlansForCustomer(normalized);
 }
 
 export function normalizeBills(

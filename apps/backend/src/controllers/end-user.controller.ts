@@ -6,6 +6,22 @@ import { sendResponse } from '../utils/response.js';
 import { AppError } from '../errors/AppError.js';
 import { ErrorCodes } from '../errors/error-codes.js';
 import { logger } from '../lib/logger.js';
+import { inMemoryCache } from '../utils/cache.js';
+
+const SUBSCRIBER_CACHE_TTL_SECONDS = 60;
+const subscriberCacheKey = (userId: string) => `eu:sub:${userId}`;
+
+type AuthenticatedSubscriber = {
+  user: NonNullable<Awaited<ReturnType<typeof UserRepository.findById>>>;
+  profile: NonNullable<Awaited<ReturnType<typeof EndUserProfileRepository.findByUserId>>>;
+};
+
+// Known ceiling: per-process inMemoryCache; move to Redis when running multiple backend replicas.
+const subscriberInFlight = new Map<string, Promise<AuthenticatedSubscriber>>();
+
+export function invalidateEndUserSubscriberCache(userId: string): void {
+  inMemoryCache.delete(subscriberCacheKey(String(userId)));
+}
 
 function toIsoOrNull(value: Date | string | null | undefined): string | null {
   if (!value) return null;
@@ -13,15 +29,30 @@ function toIsoOrNull(value: Date | string | null | undefined): string | null {
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
-async function getAuthenticatedSubscriber(userId: string) {
-  const [user, profile] = await Promise.all([
-    UserRepository.findById(db, userId),
-    EndUserProfileRepository.findByUserId(db, userId),
-  ]);
-  if (!user || !profile) {
-    throw new AppError(404, 'Subscriber profile not found.', ErrorCodes.CUSTOMER_NOT_FOUND);
-  }
-  return { user, profile };
+async function getAuthenticatedSubscriber(userId: string): Promise<AuthenticatedSubscriber> {
+  const key = subscriberCacheKey(userId);
+  const cached = inMemoryCache.get<AuthenticatedSubscriber>(key);
+  if (cached) return cached;
+
+  const existing = subscriberInFlight.get(key);
+  if (existing) return existing;
+
+  const promise = (async () => {
+    // Sequential queries use 1 pool slot at a time instead of grabbing 2 simultaneous connections per request.
+    const user = await UserRepository.findById(db, userId);
+    const profile = user ? await EndUserProfileRepository.findByUserId(db, userId) : null;
+    if (!user || !profile) {
+      throw new AppError(404, 'Subscriber profile not found.', ErrorCodes.CUSTOMER_NOT_FOUND);
+    }
+    const result: AuthenticatedSubscriber = { user, profile };
+    inMemoryCache.set(key, result, SUBSCRIBER_CACHE_TTL_SECONDS);
+    return result;
+  })().finally(() => {
+    subscriberInFlight.delete(key);
+  });
+
+  subscriberInFlight.set(key, promise);
+  return promise;
 }
 
 export class EndUserController {

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Download, ReceiptText } from "lucide-react";
 import { toast } from "sonner";
 import { useCustomerData } from "@/components/customer/CustomerDataContext";
+import { CustomerPlanItem } from "@/components/customer/data/types";
 import { daysUntil, formatDateShort, formatInr } from "@/components/customer/data/formatters";
 import { Sticker } from "@/components/customer/ui/Sticker";
 import {
@@ -13,6 +14,40 @@ import {
 } from "@/components/customer/ui/CustomerSkeletons";
 
 type BillingTab = "invoices" | "payments" | "recharges";
+
+function formatValidityLabel(days: number): string {
+  if (days === 30) return "1 Month";
+  if (days === 90) return "3 Months";
+  if (days === 180) return "6 Months";
+  if (days === 365) return "1 Year";
+  return `${days} Days`;
+}
+
+function sortPlansForCustomer(plans: CustomerPlanItem[]): CustomerPlanItem[] {
+  const current = plans.find((p) => p.current);
+  const currentSpeed = current?.downloadMbps ?? 0;
+
+  return [...plans].sort((a, b) => {
+    if (a.current !== b.current) return a.current ? -1 : 1;
+
+    if (current) {
+      const aUpgrade = a.downloadMbps > currentSpeed;
+      const bUpgrade = b.downloadMbps > currentSpeed;
+      if (aUpgrade !== bUpgrade) return aUpgrade ? -1 : 1;
+
+      if (aUpgrade && bUpgrade) {
+        if (a.downloadMbps !== b.downloadMbps) return a.downloadMbps - b.downloadMbps;
+      } else if (a.downloadMbps !== b.downloadMbps) {
+        return b.downloadMbps - a.downloadMbps;
+      }
+    } else if (a.downloadMbps !== b.downloadMbps) {
+      return a.downloadMbps - b.downloadMbps;
+    }
+
+    if (a.validityDays !== b.validityDays) return a.validityDays - b.validityDays;
+    return a.priceInr - b.priceInr;
+  });
+}
 
 function formatMonthYear(isoDate?: string | null): string {
   if (!isoDate) return "—";
@@ -37,6 +72,7 @@ export default function CustomerBillsPage() {
   } = useCustomerData();
 
   const [tab, setTab] = useState<BillingTab>("invoices");
+  const [validityFilter, setValidityFilter] = useState<number | "all">("all");
   const [payingPlanId, setPayingPlanId] = useState<string | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
@@ -46,7 +82,22 @@ export default function CustomerBillsPage() {
   }, [loadPlans, loadBills]);
 
   const profile = overview?.profile;
-  const currentPlan = plans.find((p) => p.current) || null;
+  const sortedPlans = useMemo(() => sortPlansForCustomer(plans), [plans]);
+  const currentPlan = useMemo(() => sortedPlans.find((p) => p.current) || null, [sortedPlans]);
+  const otherPlans = useMemo(() => sortedPlans.filter((p) => !p.current), [sortedPlans]);
+  const uniqueValidities = useMemo(
+    () => Array.from(new Set(otherPlans.map((p) => p.validityDays))).sort((a, b) => a - b),
+    [otherPlans]
+  );
+  const activeValidityFilter =
+    validityFilter !== "all" && uniqueValidities.includes(validityFilter) ? validityFilter : "all";
+  const filteredOtherPlans = useMemo(
+    () =>
+      activeValidityFilter === "all"
+        ? otherPlans
+        : otherPlans.filter((p) => p.validityDays === activeValidityFilter),
+    [otherPlans, activeValidityFilter]
+  );
   const daysLeft = daysUntil(profile?.planExpiry);
   const isRechargeLoading =
     ((!fetched.overview || loadingOverview) && !overview) ||
@@ -161,78 +212,130 @@ export default function CustomerBillsPage() {
         </article>
 
         {/* Right 7 cols: Switch or Upgrade Plan (Concentric: 24px - 14px = 10px mobile; 28px - 16px = 12px desktop) */}
-        <article className="card-elevation flex flex-col gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:rounded-[28px] sm:p-4 lg:col-span-7">
-          <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
-            Switch or Upgrade Plan
-          </h2>
+        <article className="card-elevation flex flex-col gap-3.5 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:rounded-[28px] sm:p-4 lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
+              Switch or Upgrade Plan
+            </h2>
+            {!isPlansLoading && uniqueValidities.length > 1 && (
+              <div
+                role="group"
+                aria-label="Filter plans by duration"
+                className="flex flex-wrap items-center gap-1.5"
+              >
+                <button
+                  type="button"
+                  onClick={() => setValidityFilter("all")}
+                  aria-pressed={activeValidityFilter === "all"}
+                  className={`rounded-full px-3 py-1 text-[12px] font-semibold transition-colors cursor-pointer ${
+                    activeValidityFilter === "all"
+                      ? "bg-[#FFF0F6] text-[#B80056]"
+                      : "bg-[#F7F8FA] text-zinc-600 hover:text-zinc-900"
+                  }`}
+                >
+                  All
+                </button>
+                {uniqueValidities.map((days) => (
+                  <button
+                    key={days}
+                    type="button"
+                    onClick={() => setValidityFilter(days)}
+                    aria-pressed={activeValidityFilter === days}
+                    className={`rounded-full px-3 py-1 text-[12px] font-semibold transition-colors cursor-pointer ${
+                      activeValidityFilter === days
+                        ? "bg-[#FFF0F6] text-[#B80056]"
+                        : "bg-[#F7F8FA] text-zinc-600 hover:text-zinc-900"
+                    }`}
+                  >
+                    {formatValidityLabel(days)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
           {isPlansLoading ? (
             <BillsPlanListSkeleton />
-          ) : plans.length === 0 ? (
+          ) : sortedPlans.length === 0 ? (
             <div className="rounded-xl bg-[#F7F8FA] p-6 text-center text-sm text-zinc-500">
               No plans available online yet. Contact your local service partner to renew.
             </div>
           ) : (
-            <div className="flex flex-col gap-3 lg:max-h-[340px] lg:overflow-y-auto lg:pr-1">
-              {plans.map((plan) => {
-                const isUpgrade = currentPlan ? plan.downloadMbps > currentPlan.downloadMbps : false;
-                return (
-                  <div
-                    key={plan.id}
-                    className={`flex flex-col items-start gap-3 rounded-[10px] bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-[12px] sm:p-4 ${
-                      plan.current
-                        ? "border-[1.5px] border-[#16A34A]"
-                        : "border border-[#E5E7EB]"
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-outfit text-[15px] font-extrabold leading-snug text-zinc-900 sm:text-[16px]">
-                          {plan.name} · {plan.downloadMbps} Mbps{" "}
-                          {plan.dataCapGb ? `${plan.dataCapGb} GB` : "Unlimited"}
-                        </p>
-                        {plan.current && (
-                          <span className="whitespace-nowrap rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-semibold text-[#065F46] sm:text-[12px]">
-                            Your Current Plan
-                          </span>
-                        )}
-                        {!plan.current && plan.description && (
-                          <span className="rounded-full bg-[#FFF0F6] px-2.5 py-0.5 text-[11px] font-semibold text-[#B80056] sm:text-[12px]">
-                            {plan.description}
-                          </span>
+            <div className="flex flex-col gap-3">
+              {/* Pinned Current Plan — always visible at the top without scrolling */}
+              {currentPlan && (
+                <div className="flex flex-col items-start gap-3 rounded-[10px] border-[1.5px] border-[#16A34A] bg-[#F7FEF9] p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-[12px] sm:p-4">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-outfit text-[15px] font-extrabold leading-snug text-zinc-900 sm:text-[16px]">
+                        {currentPlan.name} · {currentPlan.downloadMbps} Mbps{" "}
+                        {currentPlan.dataCapGb ? `${currentPlan.dataCapGb} GB` : "Unlimited"}
+                      </p>
+                      <span className="whitespace-nowrap rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-semibold text-[#065F46] sm:text-[12px]">
+                        Your Current Plan
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[13px] text-zinc-600 sm:text-[14px]">
+                      {formatInr(currentPlan.priceInr)} / {currentPlan.validityDays} days
+                    </p>
+                  </div>
+                  <span className="shrink-0 whitespace-nowrap rounded-full bg-[#ECFDF5] px-4 py-1.5 text-[12px] font-semibold text-[#065F46] sm:text-[13px]">
+                    Active
+                  </span>
+                </div>
+              )}
+
+              {/* Scrollable Other Plans — sorted Upgrades first, then speed & duration */}
+              {filteredOtherPlans.length > 0 && (
+                <div className="flex flex-col gap-2.5 lg:max-h-[260px] lg:overflow-y-auto lg:pr-1">
+                  {filteredOtherPlans.map((plan) => {
+                    const isUpgrade = currentPlan ? plan.downloadMbps > currentPlan.downloadMbps : false;
+                    return (
+                      <div
+                        key={plan.id}
+                        className="flex flex-col items-start gap-3 rounded-[10px] border border-[#E5E7EB] bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-[12px] sm:p-4"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-outfit text-[15px] font-extrabold leading-snug text-zinc-900 sm:text-[16px]">
+                              {plan.name} · {plan.downloadMbps} Mbps{" "}
+                              {plan.dataCapGb ? `${plan.dataCapGb} GB` : "Unlimited"}
+                            </p>
+                            {plan.description && (
+                              <span className="rounded-full bg-[#FFF0F6] px-2.5 py-0.5 text-[11px] font-semibold text-[#B80056] sm:text-[12px]">
+                                {plan.description}
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[14px]">
+                            {formatInr(plan.priceInr)} / {plan.validityDays} days
+                          </p>
+                        </div>
+
+                        {isUpgrade ? (
+                          <button
+                            type="button"
+                            disabled={payingPlanId !== null}
+                            onClick={() => handlePayPlan(plan.id)}
+                            className="w-full shrink-0 whitespace-nowrap rounded-full border border-[#FF007A] bg-[#FFF0F6] px-5 py-2 text-[13px] font-semibold text-[#B80056] transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer sm:w-auto"
+                          >
+                            {payingPlanId === plan.id ? "Opening..." : "Upgrade"}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={payingPlanId !== null}
+                            onClick={() => handlePayPlan(plan.id)}
+                            className="w-full shrink-0 whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-5 py-2 text-[13px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 disabled:opacity-60 cursor-pointer sm:w-auto"
+                          >
+                            {payingPlanId === plan.id ? "Opening..." : "Switch"}
+                          </button>
                         )}
                       </div>
-                      <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[14px]">
-                        {formatInr(plan.priceInr)} / {plan.validityDays} days
-                      </p>
-                    </div>
-
-                    {plan.current ? (
-                      <span className="shrink-0 whitespace-nowrap rounded-full bg-[#ECFDF5] px-4 py-1.5 text-[12px] font-semibold text-[#065F46] sm:text-[13px]">
-                        Active
-                      </span>
-                    ) : isUpgrade ? (
-                      <button
-                        type="button"
-                        disabled={payingPlanId !== null}
-                        onClick={() => handlePayPlan(plan.id)}
-                        className="w-full shrink-0 whitespace-nowrap rounded-full border border-[#FF007A] bg-[#FFF0F6] px-5 py-2 text-[13px] font-semibold text-[#B80056] transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer sm:w-auto"
-                      >
-                        {payingPlanId === plan.id ? "Opening..." : "Upgrade"}
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={payingPlanId !== null}
-                        onClick={() => handlePayPlan(plan.id)}
-                        className="w-full shrink-0 whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-5 py-2 text-[13px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 disabled:opacity-60 cursor-pointer sm:w-auto"
-                      >
-                        {payingPlanId === plan.id ? "Opening..." : "Switch"}
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
         </article>

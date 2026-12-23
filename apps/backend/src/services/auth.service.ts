@@ -11,6 +11,7 @@ import { AppError } from '../errors/AppError.js';
 import { ErrorCodes } from '../errors/error-codes.js';
 import { LoginDto, AuthResult, UserRole, EndUserSummary } from '../types/dto.js';
 import { disconnectUser } from './socket.service.js';
+import { invalidateEndUserSubscriberCache } from '../controllers/end-user.controller.js';
 
 const PHONE_LOGIN_MAX_ATTEMPTS = 15;
 const PHONE_LOGIN_WINDOW_SECONDS = 15 * 60;
@@ -138,7 +139,7 @@ export class AuthService {
       }
     }
 
-    return db.transaction(async (tx) => {
+    const authResult = await db.transaction(async (tx) => {
       // Re-check inside tx to handle concurrent first-time logins safely
       let user = await UserRepository.findEndUserByPhone(tx, normalizedPhone);
       let endUserProfile = user ? await EndUserProfileRepository.findByUserId(tx, user.id) : null;
@@ -219,6 +220,9 @@ export class AuthService {
         refreshToken,
       };
     });
+
+    invalidateEndUserSubscriberCache(authResult.user.id);
+    return authResult;
   }
 
   static async refreshSession(refreshToken: string, reqMeta: { userAgent: string; ipAddress: string }): Promise<AuthResult> {
@@ -303,20 +307,20 @@ export class AuthService {
   }
 
   static async logoutSession(refreshToken: string): Promise<void> {
-    return db.transaction(async (tx) => {
-      let decoded: any;
-      try {
-        decoded = verifyRefreshToken(refreshToken);
-      } catch (error) {
-        return; // Token already invalid, nothing to do
-      }
+    let decoded: any;
+    try {
+      decoded = verifyRefreshToken(refreshToken);
+    } catch {
+      return; // Token already invalid, nothing to do
+    }
 
-      const tokenHash = hashToken(refreshToken);
-      await SessionRepository.markRevokedByJti(tx, decoded.jti, tokenHash);
+    const tokenHash = hashToken(refreshToken);
+    invalidateEndUserSubscriberCache(String(decoded.userId));
+    // Single atomic UPDATE — no multi-statement transaction needed (1 remote DB round-trip instead of 3).
+    await SessionRepository.markRevokedByJti(db, decoded.jti, tokenHash);
 
-      // Force disconnect sockets
-      disconnectUser(decoded.userId);
-    });
+    // Force disconnect sockets
+    disconnectUser(decoded.userId);
   }
 
   /**
@@ -327,9 +331,8 @@ export class AuthService {
   static async logoutByAccessToken(accessToken: string): Promise<void> {
     const decoded: any = decodeAccessTokenForLogout(accessToken);
     if (!decoded?.jti || decoded.userId === undefined) return;
-    await db.transaction(async (tx) => {
-      await SessionRepository.markRevokedByJtiAndUser(tx, decoded.jti, decoded.userId);
-    });
+    invalidateEndUserSubscriberCache(String(decoded.userId));
+    await SessionRepository.markRevokedByJtiAndUser(db, decoded.jti, decoded.userId);
     disconnectUser(decoded.userId);
   }
 }
