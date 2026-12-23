@@ -214,7 +214,7 @@ export default function CustomerUsagePage() {
 
         {/* Right 5 cols: Monthly Unlimited Allowance (FUP) (Concentric: 24px - 14px = 10px mobile; 28px - 16px = 12px desktop) */}
         <article className="card-elevation flex flex-col justify-between gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:gap-5 sm:rounded-[28px] sm:p-4 lg:col-span-5">
-          <div>
+          <div className="px-1.5 pt-1 sm:px-2 sm:pt-2">
             <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
               Monthly Unlimited Allowance (FUP)
             </h2>

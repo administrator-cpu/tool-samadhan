@@ -256,7 +256,7 @@ export default function CustomerReportProblemPage() {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setSelectedIssue(opt.key)}
-                    className={`relative flex items-center gap-3 rounded-[16px] p-3.5 text-left transition-colors cursor-pointer sm:gap-3.5 sm:rounded-[18px] sm:p-4 ${
+                    className={`relative flex items-center gap-3 rounded-[12px] p-3.5 text-left transition-colors cursor-pointer sm:gap-3.5 sm:p-4 ${
                       selected
                         ? "border-2 border-[#FF007A] bg-[#FFF0F6]"
                         : "border border-[#E5E7EB] bg-white hover:border-[#D4D4D8]"
@@ -350,7 +350,7 @@ export default function CustomerReportProblemPage() {
               {attachments.map((file, idx) => (
                 <div
                   key={`${file.name}-${idx}`}
-                  className="relative flex flex-col justify-between gap-2 rounded-xl border border-[#E5E7EB] bg-white p-2.5"
+                  className="relative flex flex-col justify-between gap-2 rounded-[14px] border border-[#E5E7EB] bg-white p-1.5"
                 >
                   <button
                     type="button"

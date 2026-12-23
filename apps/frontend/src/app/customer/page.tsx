@@ -389,7 +389,7 @@ export default function CustomerHomePage() {
 
         {/* Right Card: Your WiFi at a Glance (Concentric: 24px - 14px = 10px mobile; 28px - 16px = 12px desktop) */}
         <article className="card-elevation flex flex-col gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:rounded-[28px] sm:p-4">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 px-1.5 pt-1 sm:px-2 sm:pt-1.5">
             <div className="flex items-center gap-2 min-w-0 sm:gap-3">
               <Sticker name="fiber-signal" size={30} alt="Fiber signal" className="sm:h-10 sm:w-10" />
               <h2 className="truncate font-outfit text-[15px] font-extrabold text-zinc-900 min-[360px]:text-[17px] sm:text-[20px]">

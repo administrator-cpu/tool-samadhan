@@ -213,45 +213,10 @@ export default function CustomerBillsPage() {
 
         {/* Right 7 cols: Switch or Upgrade Plan (Concentric: 24px - 14px = 10px mobile; 28px - 16px = 12px desktop) */}
         <article className="card-elevation flex flex-col gap-3.5 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:rounded-[28px] sm:p-4 lg:col-span-7">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 px-1.5 pt-1 sm:px-2 sm:pt-2">
             <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
               Switch or Upgrade Plan
             </h2>
-            {!isPlansLoading && uniqueValidities.length > 1 && (
-              <div
-                role="group"
-                aria-label="Filter plans by duration"
-                className="flex flex-wrap items-center gap-1.5"
-              >
-                <button
-                  type="button"
-                  onClick={() => setValidityFilter("all")}
-                  aria-pressed={activeValidityFilter === "all"}
-                  className={`rounded-full px-3 py-1 text-[12px] font-semibold transition-colors cursor-pointer ${
-                    activeValidityFilter === "all"
-                      ? "bg-[#FFF0F6] text-[#B80056]"
-                      : "bg-[#F7F8FA] text-zinc-600 hover:text-zinc-900"
-                  }`}
-                >
-                  All
-                </button>
-                {uniqueValidities.map((days) => (
-                  <button
-                    key={days}
-                    type="button"
-                    onClick={() => setValidityFilter(days)}
-                    aria-pressed={activeValidityFilter === days}
-                    className={`rounded-full px-3 py-1 text-[12px] font-semibold transition-colors cursor-pointer ${
-                      activeValidityFilter === days
-                        ? "bg-[#FFF0F6] text-[#B80056]"
-                        : "bg-[#F7F8FA] text-zinc-600 hover:text-zinc-900"
-                    }`}
-                  >
-                    {formatValidityLabel(days)}
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
 
           {isPlansLoading ? (
@@ -262,26 +227,62 @@ export default function CustomerBillsPage() {
             </div>
           ) : (
             <div className="flex flex-col gap-3">
-              {/* Pinned Current Plan — always visible at the top without scrolling */}
+              {/* Pinned Current Plan — quiet neutral slate surface + single crisp live dot pill */}
               {currentPlan && (
-                <div className="flex flex-col items-start gap-3 rounded-[10px] border-[1.5px] border-[#16A34A] bg-[#F7FEF9] p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-[12px] sm:p-4">
+                <div className="flex flex-col items-start gap-3 rounded-[10px] border border-[#DDE2EA] bg-[#F7F8FA] p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-[12px] sm:p-4">
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-outfit text-[15px] font-extrabold leading-snug text-zinc-900 sm:text-[16px]">
-                        {currentPlan.name} · {currentPlan.downloadMbps} Mbps{" "}
-                        {currentPlan.dataCapGb ? `${currentPlan.dataCapGb} GB` : "Unlimited"}
-                      </p>
-                      <span className="whitespace-nowrap rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-semibold text-[#065F46] sm:text-[12px]">
-                        Your Current Plan
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-[13px] text-zinc-600 sm:text-[14px]">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-zinc-500">
+                      Current Plan
+                    </p>
+                    <p className="mt-0.5 font-outfit text-[15px] font-extrabold leading-snug text-zinc-900 sm:text-[16px]">
+                      {currentPlan.name} · {currentPlan.downloadMbps} Mbps{" "}
+                      {currentPlan.dataCapGb ? `${currentPlan.dataCapGb} GB` : "Unlimited"}
+                    </p>
+                    <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[14px]">
                       {formatInr(currentPlan.priceInr)} / {currentPlan.validityDays} days
                     </p>
                   </div>
-                  <span className="shrink-0 whitespace-nowrap rounded-full bg-[#ECFDF5] px-4 py-1.5 text-[12px] font-semibold text-[#065F46] sm:text-[13px]">
+                  <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-[12px] font-semibold text-zinc-900 sm:text-[13px]">
+                    <span className="h-2 w-2 rounded-full bg-[#16A34A]" aria-hidden="true" />
                     Active
                   </span>
+                </div>
+              )}
+
+              {/* Duration filter pills — positioned directly above the alternative plans list they filter */}
+              {uniqueValidities.length > 1 && (
+                <div
+                  role="group"
+                  aria-label="Filter plans by duration"
+                  className="flex flex-wrap items-center gap-1.5"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setValidityFilter("all")}
+                    aria-pressed={activeValidityFilter === "all"}
+                    className={`rounded-full px-3 py-1 text-[12px] font-semibold transition-colors cursor-pointer ${
+                      activeValidityFilter === "all"
+                        ? "bg-[#FFF0F6] text-[#B80056]"
+                        : "border border-[#E5E7EB] bg-white text-zinc-600 hover:text-zinc-900"
+                    }`}
+                  >
+                    All
+                  </button>
+                  {uniqueValidities.map((days) => (
+                    <button
+                      key={days}
+                      type="button"
+                      onClick={() => setValidityFilter(days)}
+                      aria-pressed={activeValidityFilter === days}
+                      className={`rounded-full px-3 py-1 text-[12px] font-semibold transition-colors cursor-pointer ${
+                        activeValidityFilter === days
+                          ? "bg-[#FFF0F6] text-[#B80056]"
+                          : "border border-[#E5E7EB] bg-white text-zinc-600 hover:text-zinc-900"
+                      }`}
+                    >
+                      {formatValidityLabel(days)}
+                    </button>
+                  ))}
                 </div>
               )}
 
@@ -297,7 +298,7 @@ export default function CustomerBillsPage() {
                       >
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="font-outfit text-[15px] font-extrabold leading-snug text-zinc-900 sm:text-[16px]">
+                            <p className="font-outfit text-[15px] font-medium leading-snug text-zinc-900 sm:text-[16px]">
                               {plan.name} · {plan.downloadMbps} Mbps{" "}
                               {plan.dataCapGb ? `${plan.dataCapGb} GB` : "Unlimited"}
                             </p>

@@ -155,7 +155,7 @@ export default function CustomerAccountPage() {
 
           {/* Submitted Documents Card (Concentric: 24px - 14px = 10px mobile; 28px - 16px = 12px desktop) */}
           <article className="card-elevation flex flex-col gap-3.5 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:gap-4 sm:rounded-[28px] sm:p-4">
-            <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-1.5 px-1.5 pt-1 sm:gap-2 sm:px-2 sm:pt-1.5">
               <h2 className="font-outfit text-[17px] font-extrabold text-zinc-900 sm:text-[18px]">
                 Your KYC Documents
               </h2>
@@ -169,7 +169,7 @@ export default function CustomerAccountPage() {
               <KycDocumentsSkeleton />
             ) : docCount === 0 ? (
               <div className="flex items-start gap-3 rounded-[10px] border border-dashed border-[#D4D4D8] bg-[#F7F8FA] p-3.5 sm:items-center sm:rounded-[12px] sm:p-4">
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#92400E]">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-[#92400E]">
                   <Upload className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
@@ -222,7 +222,7 @@ export default function CustomerAccountPage() {
 
           {/* Account Security & Relocation Card (Concentric: 24px - 14px = 10px mobile; 28px - 16px = 12px desktop) */}
           <article className="card-elevation flex flex-col gap-3.5 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:gap-4 sm:rounded-[28px] sm:p-4">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2 px-1.5 pt-1 sm:px-2 sm:pt-1.5">
               <div className="min-w-0">
                 <h2 className="font-outfit text-[16px] font-extrabold text-zinc-900 sm:text-[17px]">
                   Account Security &amp; Relocation

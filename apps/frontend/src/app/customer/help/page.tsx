@@ -343,13 +343,13 @@ export default function CustomerHelpPage() {
                           value={draft.text}
                           onChange={(e) => setDraft(ticket.id, { text: e.target.value })}
                           placeholder="Write a short review (optional)..."
-                          className="w-full min-w-0 flex-1 rounded-[8px] border border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:border-[#E1006A] focus:outline-none sm:px-4"
+                          className="w-full min-w-0 flex-1 rounded-full border border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:border-[#E1006A] focus:outline-none sm:px-4"
                         />
                         <button
                           type="button"
                           disabled={draft.stars < 1 || draft.saving}
                           onClick={() => handleInlineReviewSubmit(ticket.id)}
-                          className="btn-fab5-primary w-full shrink-0 whitespace-nowrap rounded-[8px] px-4 py-2 text-[13px] font-extrabold disabled:opacity-50 cursor-pointer sm:w-auto sm:rounded-full"
+                          className="btn-fab5-primary w-full shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-extrabold disabled:opacity-50 cursor-pointer sm:w-auto"
                         >
                           {draft.saving ? "Saving..." : "Submit Review"}
                         </button>

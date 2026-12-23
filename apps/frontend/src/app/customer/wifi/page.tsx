@@ -120,7 +120,7 @@ export default function CustomerWifiPage() {
         {/* Left 7 cols: Live Connection Health (Concentric: 24px - 14px = 10px mobile; 28px - 16px = 12px desktop) */}
         <article className="card-elevation flex flex-col justify-between gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:gap-5 sm:rounded-[28px] sm:p-4 lg:col-span-7">
           <div className="flex flex-col gap-4 sm:gap-5">
-            <div className="flex items-center gap-3 sm:gap-4">
+            <div className="flex items-center gap-3 px-1 pt-0.5 sm:gap-4 sm:px-1.5 sm:pt-1">
               <Sticker name="fiber-signal" size={40} alt="Fiber signal" className="sm:h-12 sm:w-12" />
               <div className="min-w-0">
                 <h2 className="font-outfit text-[18px] font-extrabold leading-snug text-zinc-900 sm:text-[21px]">
@@ -194,7 +194,7 @@ export default function CustomerWifiPage() {
         {/* Right 5 cols: Router MAC Lock */}
         <article className="card-elevation flex flex-col justify-between gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:rounded-[28px] sm:p-4 lg:col-span-5">
           <div className="flex flex-col gap-3.5 sm:gap-4">
-            <div className="flex items-center gap-3 sm:gap-3.5">
+            <div className="flex items-center gap-3 px-1 pt-0.5 sm:gap-3.5 sm:px-1.5 sm:pt-1">
               <Sticker name="router-restart" size={38} alt="Router MAC lock" className="sm:h-11 sm:w-11" />
               <div className="min-w-0">
                 <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">

@@ -51,7 +51,7 @@ export function RateTicketModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="customer-modal-panel w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl"
+        className="customer-modal-panel w-full max-w-md rounded-[24px] border border-zinc-200 bg-white p-6 shadow-xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div>

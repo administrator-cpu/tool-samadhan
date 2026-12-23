@@ -649,7 +649,7 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
                       key={`rca-img-${idx}`}
                       type="button"
                       onClick={() => setLightbox({ images: ticket.rca_images!, currentIndex: idx })}
-                      className="h-[130px] w-[130px] overflow-hidden rounded-xl border border-emerald-200 bg-white cursor-pointer"
+                      className="h-[130px] w-[130px] overflow-hidden rounded-[6px] border border-emerald-200 bg-white cursor-pointer sm:rounded-[8px]"
                     >
                       <img src={url} alt={`Resolution photo ${idx + 1}`} className="h-full w-full object-cover" />
                     </button>
