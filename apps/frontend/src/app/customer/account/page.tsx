@@ -153,8 +153,8 @@ export default function CustomerAccountPage() {
             )}
           </article>
 
-          {/* Submitted Documents Card */}
-          <article className="card-elevation flex flex-col gap-3.5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-4 sm:rounded-[24px] sm:p-6">
+          {/* Submitted Documents Card (Concentric: 24px - 14px = 10px mobile; 28px - 16px = 12px desktop) */}
+          <article className="card-elevation flex flex-col gap-3.5 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:gap-4 sm:rounded-[28px] sm:p-4">
             <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
               <h2 className="font-outfit text-[17px] font-extrabold text-zinc-900 sm:text-[18px]">
                 Your KYC Documents
@@ -168,7 +168,7 @@ export default function CustomerAccountPage() {
             {(!fetched.kyc || loadingKyc) && !kyc ? (
               <KycDocumentsSkeleton />
             ) : docCount === 0 ? (
-              <div className="flex items-start gap-3 rounded-xl border border-dashed border-[#D4D4D8] bg-[#F7F8FA] p-3.5 sm:items-center sm:p-4">
+              <div className="flex items-start gap-3 rounded-[10px] border border-dashed border-[#D4D4D8] bg-[#F7F8FA] p-3.5 sm:items-center sm:rounded-[12px] sm:p-4">
                 <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#92400E]">
                   <Upload className="h-4 w-4" />
                 </span>
@@ -220,8 +220,8 @@ export default function CustomerAccountPage() {
             )}
           </article>
 
-          {/* Account Security & Relocation Card (Zero duplicated MAC Lock!) */}
-          <article className="card-elevation flex flex-col gap-3.5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-4 sm:rounded-[24px] sm:p-6">
+          {/* Account Security & Relocation Card (Concentric: 24px - 14px = 10px mobile; 28px - 16px = 12px desktop) */}
+          <article className="card-elevation flex flex-col gap-3.5 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:gap-4 sm:rounded-[28px] sm:p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <h2 className="font-outfit text-[16px] font-extrabold text-zinc-900 sm:text-[17px]">
@@ -237,7 +237,7 @@ export default function CustomerAccountPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5">
-              <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5">
+              <div className="flex flex-col justify-between gap-3 rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:rounded-[12px]">
                 <div>
                   <p className="text-[12px] font-semibold text-zinc-900">Portal Login</p>
                   <p className="mt-0.5 text-[12px] text-zinc-500">
@@ -260,7 +260,7 @@ export default function CustomerAccountPage() {
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5">
+              <div className="flex flex-col justify-between gap-3 rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:rounded-[12px]">
                 <div>
                   <p className="text-[12px] font-semibold text-zinc-900">Shifting Homes?</p>
                   <p className="mt-0.5 text-[12px] text-zinc-500">

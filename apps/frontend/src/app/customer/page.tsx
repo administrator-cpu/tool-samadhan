@@ -321,7 +321,7 @@ export default function CustomerHomePage() {
       {/* 5. Bottom Row — ONLY 2 Spacious Single-Purpose 50/50 Cards */}
       <section className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2 items-stretch">
         {/* Left Card: Latest Bill */}
-        <article className="card-elevation flex flex-col gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-6">
+        <article className="card-elevation flex flex-col gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:rounded-[28px] sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0 sm:gap-3">
               <Sticker name="bill-receipt" size={34} alt="Bill receipt" className="sm:h-10 sm:w-10" />
@@ -387,8 +387,8 @@ export default function CustomerHomePage() {
           )}
         </article>
 
-        {/* Right Card: Your WiFi at a Glance */}
-        <article className="card-elevation flex flex-col gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-6">
+        {/* Right Card: Your WiFi at a Glance (Concentric: 24px - 14px = 10px mobile; 28px - 16px = 12px desktop) */}
+        <article className="card-elevation flex flex-col gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:rounded-[28px] sm:p-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0 sm:gap-3">
               <Sticker name="fiber-signal" size={30} alt="Fiber signal" className="sm:h-10 sm:w-10" />
@@ -404,7 +404,7 @@ export default function CustomerHomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3 sm:grid-cols-3 sm:p-4">
+          <div className="grid grid-cols-2 gap-3 rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-3 sm:grid-cols-3 sm:rounded-[12px] sm:p-4">
             <div className="col-span-2 min-w-0 sm:col-span-1">
               <p className="text-[12px] text-zinc-500">
                 {snapshot?.cpe?.wifi?.ssid ? "WiFi Name" : "Live IP"}

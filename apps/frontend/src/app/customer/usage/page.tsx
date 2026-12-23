@@ -212,8 +212,8 @@ export default function CustomerUsagePage() {
           )}
         </article>
 
-        {/* Right 5 cols: Monthly Unlimited Allowance (FUP) */}
-        <article className="card-elevation flex flex-col justify-between gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6 lg:col-span-5 lg:p-7">
+        {/* Right 5 cols: Monthly Unlimited Allowance (FUP) (Concentric: 24px - 14px = 10px mobile; 28px - 16px = 12px desktop) */}
+        <article className="card-elevation flex flex-col justify-between gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:gap-5 sm:rounded-[28px] sm:p-4 lg:col-span-5">
           <div>
             <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
               Monthly Unlimited Allowance (FUP)
@@ -229,7 +229,7 @@ export default function CustomerUsagePage() {
           </div>
 
           {cycleCapGb ? (
-            <div className="flex flex-col gap-2 rounded-xl border border-[#E5E7EB] bg-[#ECFDF5] p-3.5 sm:gap-2.5 sm:p-4">
+            <div className="flex flex-col gap-2 rounded-[10px] border border-[#E5E7EB] bg-[#ECFDF5] p-3.5 sm:gap-2.5 sm:rounded-[12px] sm:p-4">
               <p className="font-outfit text-[15px] font-extrabold text-[#065F46] sm:text-[16px]">
                 Plenty of data left — {cycleRemainingGb?.toLocaleString("en-IN")} GB remaining
               </p>
@@ -244,7 +244,7 @@ export default function CustomerUsagePage() {
               </div>
             </div>
           ) : (
-            <div className="flex flex-col gap-1.5 rounded-xl border border-[#E5E7EB] bg-[#ECFDF5] p-3.5 sm:p-4">
+            <div className="flex flex-col gap-1.5 rounded-[10px] border border-[#E5E7EB] bg-[#ECFDF5] p-3.5 sm:rounded-[12px] sm:p-4">
               <div className="flex items-center gap-2 font-outfit text-[15px] font-extrabold text-[#065F46] sm:text-[16px]">
                 <InfinityIcon className="h-5 w-5 shrink-0" />
                 <span>Unlimited Data Plan</span>
@@ -256,13 +256,13 @@ export default function CustomerUsagePage() {
           )}
 
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
-            <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:p-4">
+            <div className="rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:rounded-[12px] sm:p-4">
               <p className="text-[12px] font-medium text-zinc-500">Downloaded</p>
               <p className="mt-1 font-outfit text-[20px] font-extrabold tabular-nums text-zinc-900 sm:text-[22px]">
                 {displayDownGb.toFixed(1)} GB
               </p>
             </div>
-            <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:p-4">
+            <div className="rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:rounded-[12px] sm:p-4">
               <p className="text-[12px] font-medium text-zinc-500">Uploaded</p>
               <p className="mt-1 font-outfit text-[20px] font-extrabold tabular-nums text-zinc-900 sm:text-[22px]">
                 {displayUpGb.toFixed(1)} GB

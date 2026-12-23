@@ -160,8 +160,8 @@ export default function CustomerBillsPage() {
           )}
         </article>
 
-        {/* Right 7 cols: Switch or Upgrade Plan (Stacked Horizontal Rows matching Stitch) */}
-        <article className="card-elevation flex flex-col gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-6 lg:col-span-7 lg:p-7">
+        {/* Right 7 cols: Switch or Upgrade Plan (Concentric: 24px - 14px = 10px mobile; 28px - 16px = 12px desktop) */}
+        <article className="card-elevation flex flex-col gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:rounded-[28px] sm:p-4 lg:col-span-7">
           <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
             Switch or Upgrade Plan
           </h2>
@@ -179,7 +179,7 @@ export default function CustomerBillsPage() {
                 return (
                   <div
                     key={plan.id}
-                    className={`flex flex-col items-start gap-3 rounded-xl bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-4 ${
+                    className={`flex flex-col items-start gap-3 rounded-[10px] bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-[12px] sm:p-4 ${
                       plan.current
                         ? "border-[1.5px] border-[#16A34A]"
                         : "border border-[#E5E7EB]"

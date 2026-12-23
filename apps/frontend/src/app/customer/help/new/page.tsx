@@ -454,7 +454,7 @@ export default function CustomerReportProblemPage() {
                 <div>
                   <p className="font-semibold text-zinc-900">Live chat in English or हिंदी</p>
                   <p className="text-[12px] text-zinc-500 sm:text-[13px]">
-                    Reply anytime, attach photos, or rate our work once fixed.
+                    Reply anytime, attach photos, or rate our support once resolved.
                   </p>
                 </div>
               </li>

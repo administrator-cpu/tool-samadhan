@@ -1,5 +1,6 @@
 export type StickerName =
   | "samadhan-logo"
+  | "samadhan-ai"
   | "wifi-router"
   | "speed-bolt"
   | "bill-receipt"

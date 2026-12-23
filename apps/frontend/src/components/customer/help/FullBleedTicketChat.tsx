@@ -27,6 +27,10 @@ import {
 import { getRatingLabel, StarRating } from "@/components/customer/ui/StarRating";
 import { Sticker } from "@/components/customer/ui/Sticker";
 import { TicketChatSkeleton } from "@/components/customer/ui/CustomerSkeletons";
+import {
+  classifyCustomerEvent,
+  formatMilestoneText,
+} from "@/components/customer/help/formatCustomerEvent";
 
 interface FullTicket {
   id: number | string;
@@ -52,10 +56,18 @@ interface ChatEvent {
   id: number;
   event_type: string;
   message: string | null;
+  actor_user_id?: string | null;
   actor_name: string | null;
   created_at: string;
   metadata?: {
     attachments?: string[];
+    oldStatus?: string;
+    newStatus?: string;
+    old_status?: string;
+    new_status?: string;
+    status?: string;
+    autoClosed?: boolean;
+    source?: string;
     [key: string]: any;
   };
   translations?: Record<string, string>;
@@ -379,113 +391,130 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col bg-white">
-      {/* Unified Edge-to-Edge Top Bar (Zero Duplicate Pills, Flush With Sidebar & Top) */}
-      <header className="flex shrink-0 items-start justify-between gap-2.5 border-b border-[#E5E7EB] bg-white px-3 py-3 sm:items-center sm:gap-4 sm:px-8 sm:py-4">
-        <div className="flex min-w-0 items-start gap-2.5 sm:items-center sm:gap-3.5">
-          <Link
-            href="/customer/help"
-            aria-label="Back to Help & Support"
-            className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-[#F7F8FA] text-zinc-900 transition-colors hover:bg-zinc-100 sm:mt-0"
-          >
-            <ArrowLeft className="h-[18px] w-[18px] sm:h-[19px] sm:w-[19px]" />
-          </Link>
+      {/* Unified Edge-to-Edge Top Bar — Clean 2-Row Full-Width Layout on Mobile, Single-Row on Desktop */}
+      <header className="shrink-0 border-b border-[#E5E7EB] bg-white px-3 py-2.5 sm:px-8 sm:py-4">
+        {/* Row 1: Back + Title + Ticket # + EN/हिंदी Toggle */}
+        <div className="flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
+            <Link
+              href="/customer/help"
+              aria-label="Back to Help & Support"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-[#F7F8FA] text-zinc-900 transition-colors hover:bg-zinc-100"
+            >
+              <ArrowLeft className="h-[18px] w-[18px] sm:h-[19px] sm:w-[19px]" />
+            </Link>
 
-          <Sticker
-            name={isResolved ? "slow-wifi" : "slow-wifi"}
-            size={40}
-            alt=""
-            className="hidden sm:block"
-          />
+            <Sticker
+              name={isResolved ? "slow-wifi" : "slow-wifi"}
+              size={40}
+              alt=""
+              className="hidden sm:block"
+            />
 
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <h1 className="font-outfit text-[17px] font-extrabold leading-tight text-zinc-900 sm:text-[21px]">
-                {ticket.subject || "WiFi Support"}
-              </h1>
-              <span className="font-mono text-[12px] font-semibold text-zinc-500 whitespace-nowrap">
-                #{ticket.ticket_no}
-              </span>
+            <div className="min-w-0">
+              <div className="flex items-baseline gap-1.5 sm:gap-2.5">
+                <h1 className="truncate font-outfit text-[16px] font-extrabold leading-tight text-zinc-900 sm:text-[21px]">
+                  {ticket.subject || "WiFi Support"}
+                </h1>
+                <span className="shrink-0 whitespace-nowrap font-mono text-[11px] font-semibold text-zinc-500 sm:text-[12px]">
+                  #{ticket.ticket_no}
+                </span>
+              </div>
+              <p className="mt-0.5 hidden truncate text-[13px] text-zinc-500 sm:block">
+                {ticket.assigned_employee?.name ? (
+                  <>
+                    Handled by <span className="font-semibold text-zinc-900">{ticket.assigned_employee.name}</span> ·{" "}
+                  </>
+                ) : (
+                  ""
+                )}
+                Opened {formatRelativeDate(ticket.created_at)}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+            <span
+              className={`hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${
+                isResolved
+                  ? "bg-emerald-50 text-emerald-700"
+                  : "bg-amber-50 text-amber-800"
+              }`}
+            >
               <span
-                className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold sm:hidden ${
-                  isResolved
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-amber-50 text-amber-800"
+                className={`h-1.5 w-1.5 rounded-full ${
+                  isResolved ? "bg-emerald-500" : "bg-amber-500"
+                }`}
+              />
+              {ticket.status === "RESOLVED"
+                ? "Resolved"
+                : ticket.status === "CLOSED"
+                  ? "Closed"
+                  : ticket.status === "IN_PROGRESS"
+                    ? "Working on it"
+                    : "Open"}
+            </span>
+
+            {/* EN / हिंदी Toggle */}
+            <div className="inline-flex rounded-full border border-zinc-200 bg-zinc-50 p-0.5 text-[11px] font-semibold sm:text-xs">
+              <button
+                type="button"
+                onClick={() => setTargetLang("en")}
+                className={`rounded-full px-2 py-1 transition-colors cursor-pointer sm:px-2.5 ${
+                  targetLang === "en"
+                    ? "bg-[#3B4254] text-white"
+                    : "text-zinc-600 hover:text-zinc-900"
                 }`}
               >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    isResolved ? "bg-emerald-500" : "bg-amber-500"
-                  }`}
-                />
-                {ticket.status === "RESOLVED"
-                  ? "Resolved"
-                  : ticket.status === "CLOSED"
-                    ? "Closed"
-                    : ticket.status === "IN_PROGRESS"
-                      ? "Working"
-                      : "Open"}
-              </span>
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setTargetLang("hi")}
+                className={`rounded-full px-2 py-1 transition-colors cursor-pointer sm:px-2.5 ${
+                  targetLang === "hi"
+                    ? "bg-[#3B4254] text-white"
+                    : "text-zinc-600 hover:text-zinc-900"
+                }`}
+              >
+                हिंदी
+              </button>
             </div>
-            <p className="mt-0.5 text-[12px] leading-snug text-zinc-500 sm:text-[13px]">
-              {ticket.assigned_employee?.name ? (
-                <>
-                  Handled by <span className="font-semibold text-zinc-900">{ticket.assigned_employee.name}</span> ·{" "}
-                </>
-              ) : (
-                ""
-              )}
-              Opened {formatRelativeDate(ticket.created_at)}
-            </p>
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-          <span
-            className={`hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${
-              isResolved
-                ? "bg-emerald-50 text-emerald-700"
-                : "bg-amber-50 text-amber-800"
-            }`}
-          >
+        {/* Row 2 (Mobile Only): Full-Width Status + Engineer + Timestamp Strip (Zero dead space under toggle) */}
+        <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#F1F5F9] pt-2 sm:hidden">
+          <div className="flex min-w-0 items-center gap-2">
             <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                isResolved ? "bg-emerald-500" : "bg-amber-500"
-              }`}
-            />
-            {ticket.status === "RESOLVED"
-              ? "Resolved"
-              : ticket.status === "CLOSED"
-                ? "Closed"
-                : ticket.status === "IN_PROGRESS"
-                  ? "Working on it"
-                  : "Open"}
-          </span>
-
-          {/* EN / हिंदी Toggle */}
-          <div className="inline-flex rounded-full border border-zinc-200 bg-zinc-50 p-0.5 text-[11px] font-semibold sm:text-xs">
-            <button
-              type="button"
-              onClick={() => setTargetLang("en")}
-              className={`rounded-full px-2 py-1 transition-colors cursor-pointer sm:px-2.5 ${
-                targetLang === "en"
-                  ? "bg-[#3B4254] text-white"
-                  : "text-zinc-600 hover:text-zinc-900"
+              className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                isResolved
+                  ? "bg-[#ECFDF5] text-[#065F46]"
+                  : "bg-[#FEF3C7] text-[#92400E]"
               }`}
             >
-              EN
-            </button>
-            <button
-              type="button"
-              onClick={() => setTargetLang("hi")}
-              className={`rounded-full px-2 py-1 transition-colors cursor-pointer sm:px-2.5 ${
-                targetLang === "hi"
-                  ? "bg-[#3B4254] text-white"
-                  : "text-zinc-600 hover:text-zinc-900"
-              }`}
-            >
-              हिंदी
-            </button>
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  isResolved ? "bg-[#16A34A]" : "bg-[#D97706]"
+                }`}
+              />
+              {ticket.status === "RESOLVED"
+                ? "Resolved"
+                : ticket.status === "CLOSED"
+                  ? "Closed"
+                  : ticket.status === "IN_PROGRESS"
+                    ? "Working"
+                    : "Open"}
+            </span>
+            {ticket.assigned_employee?.name && (
+              <span className="truncate text-[12px] font-semibold text-zinc-700">
+                {ticket.assigned_employee.name}
+              </span>
+            )}
           </div>
+          <span className="shrink-0 whitespace-nowrap text-[11px] font-medium text-zinc-500">
+            {formatRelativeDate(ticket.created_at)}
+          </span>
         </div>
       </header>
 
@@ -498,9 +527,9 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
             </span>
           </div>
           {chatMessages.map((ev) => {
-            const isCustomer =
-              ev.event_type === "TICKET_CREATED" || ev.event_type === "USER_REPLY";
-            const isStatusNote = ev.event_type === "STATUS_CHANGED";
+            const eventKind = classifyCustomerEvent(ev);
+            const isCustomer = eventKind === "customer";
+            const isAi = eventKind === "ai";
             const displayText =
               targetLang !== "en" && ev.translations?.[targetLang]
                 ? ev.translations[targetLang]
@@ -509,11 +538,13 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
               ? ev.metadata!.attachments
               : [];
 
-            if (isStatusNote) {
+            if (eventKind === "milestone") {
+              const milestoneText = formatMilestoneText(ev, targetLang === "hi" ? "hi" : "en");
               return (
                 <div key={ev.id} className="flex justify-center px-2">
                   <span className="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-center text-[11px] font-medium leading-snug text-zinc-500 sm:rounded-full sm:px-3.5 sm:text-xs">
-                    {displayText} · {formatTimeShort(ev.created_at)}
+                    {milestoneText} ·{" "}
+                    <span className="whitespace-nowrap">{formatTimeShort(ev.created_at)}</span>
                   </span>
                 </div>
               );
@@ -526,24 +557,37 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
               >
                 {/* Sender + Timestamp */}
                 <div className="mb-1 flex items-center gap-2 text-xs text-zinc-500">
-                  {!isCustomer && (
+                  {isAi ? (
+                    <Sticker name="samadhan-ai" size={28} alt="Samadhan AI" />
+                  ) : !isCustomer ? (
                     <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FFF0F6] text-[10px] font-extrabold text-[#B80056]">
                       {getInitials(ev.actor_name || ticket.assigned_employee?.name || "Support")}
                     </span>
-                  )}
+                  ) : null}
                   <span className="font-semibold text-zinc-700">
-                    {isCustomer ? "You" : ev.actor_name || ticket.assigned_employee?.name || "Support Team"}
+                    {isCustomer
+                      ? "You"
+                      : isAi
+                        ? "Samadhan AI"
+                        : ev.actor_name || ticket.assigned_employee?.name || "Support Team"}
                   </span>
+                  {isAi && (
+                    <span className="rounded-full border border-amber-200/80 bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                      Auto update
+                    </span>
+                  )}
                   <span>{formatTimeShort(ev.created_at)}</span>
                 </div>
 
-                {/* Message Bubble (Soft Rose for Customer, Crisp White for Support — NEVER black!) */}
+                {/* Message Bubble (Soft Rose for Customer, Warm Tint for Samadhan AI, Crisp White for Support Engineer) */}
                 {displayText && (
                   <div
                     className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed sm:max-w-[70%] ${
                       isCustomer
                         ? "rounded-tr-sm border border-[#FBCFE8] bg-[#FFF0F6] text-zinc-900"
-                        : "rounded-tl-sm border border-zinc-200 bg-white text-zinc-900"
+                        : isAi
+                          ? "rounded-tl-sm border border-amber-200/80 bg-[#FFFDF7] text-zinc-900"
+                          : "rounded-tl-sm border border-zinc-200 bg-white text-zinc-900"
                     }`}
                   >
                     <p className="whitespace-pre-wrap break-words">{displayText}</p>
@@ -577,17 +621,14 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
             );
           })}
 
-          {/* Inline Emerald "What We Fixed" Official Resolution Card */}
+          {/* Inline Emerald Resolution Summary Card */}
           {ticket.rca && (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 sm:p-5">
+            <div className="rounded-[20px] border border-emerald-200 bg-emerald-50/80 p-3.5 sm:rounded-[24px] sm:p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <Sticker name="ticket-resolved" size={26} alt="Resolved" className="sm:h-7 sm:w-7" />
                   <span className="whitespace-nowrap text-sm font-extrabold text-emerald-950">
-                    What We Fixed
-                  </span>
-                  <span className="whitespace-nowrap rounded-full border border-emerald-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-                    Official Resolution
+                    Resolution Summary
                   </span>
                 </div>
                 {ticket.resolved_at && (
@@ -653,7 +694,7 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
               <form onSubmit={handleSubmitRating} className="space-y-3">
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-sm font-extrabold text-zinc-900">Did this fix your WiFi?</span>
+                    <span className="text-sm font-extrabold text-zinc-900">Was your issue resolved?</span>
                     <StarRating value={ratingVal} onChange={setRatingVal} size={22} />
                     {ratingVal > 0 && (
                       <span className="text-xs font-semibold text-zinc-600">

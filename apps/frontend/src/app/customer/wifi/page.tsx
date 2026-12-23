@@ -117,8 +117,8 @@ export default function CustomerWifiPage() {
 
       {/* Row 1: 2 Spacious Cards (7 cols + 5 cols matching Stitch) */}
       <section className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12 items-stretch">
-        {/* Left 7 cols: Live Connection Health */}
-        <article className="card-elevation flex flex-col justify-between gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6 lg:col-span-7 lg:p-7">
+        {/* Left 7 cols: Live Connection Health (Concentric: 24px - 14px = 10px mobile; 28px - 16px = 12px desktop) */}
+        <article className="card-elevation flex flex-col justify-between gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:gap-5 sm:rounded-[28px] sm:p-4 lg:col-span-7">
           <div className="flex flex-col gap-4 sm:gap-5">
             <div className="flex items-center gap-3 sm:gap-4">
               <Sticker name="fiber-signal" size={40} alt="Fiber signal" className="sm:h-12 sm:w-12" />
@@ -135,7 +135,7 @@ export default function CustomerWifiPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:p-4">
+              <div className="rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:rounded-[12px] sm:p-4">
                 <p className="text-[12px] font-medium text-zinc-500">
                   {snapshot?.cpe?.wifi?.ssid ? "WiFi Name (SSID)" : "Live IP Address"}
                 </p>
@@ -144,7 +144,7 @@ export default function CustomerWifiPage() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:p-4">
+              <div className="rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:rounded-[12px] sm:p-4">
                 <p className="text-[12px] font-medium text-zinc-500">
                   {snapshot?.cpe?.wifi?.clients != null ? "Connected Devices" : "Plan Speed"}
                 </p>
@@ -157,7 +157,7 @@ export default function CustomerWifiPage() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:p-4">
+              <div className="rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:rounded-[12px] sm:p-4">
                 <p className="text-[12px] font-medium text-zinc-500">Online Since</p>
                 <p className="mt-1 break-words font-outfit text-[15px] font-extrabold leading-snug tabular-nums text-zinc-900 sm:text-[16px]">
                   {snapshot?.lastSession?.startedAt
@@ -166,7 +166,7 @@ export default function CustomerWifiPage() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:p-4">
+              <div className="rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:rounded-[12px] sm:p-4">
                 <p className="text-[12px] font-medium text-zinc-500">Area POP Hub</p>
                 <p className="mt-1 break-words font-outfit text-[15px] font-extrabold leading-snug text-zinc-900 sm:text-[16px]">
                   {snapshot?.nasStatus?.nasName || snapshot?.nasStatus?.popName || profile?.popArea || "Local Fiber Hub"}
@@ -192,7 +192,7 @@ export default function CustomerWifiPage() {
         </article>
 
         {/* Right 5 cols: Router MAC Lock */}
-        <article className="card-elevation flex flex-col justify-between gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-6 lg:col-span-5 lg:p-7">
+        <article className="card-elevation flex flex-col justify-between gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:rounded-[28px] sm:p-4 lg:col-span-5">
           <div className="flex flex-col gap-3.5 sm:gap-4">
             <div className="flex items-center gap-3 sm:gap-3.5">
               <Sticker name="router-restart" size={38} alt="Router MAC lock" className="sm:h-11 sm:w-11" />
@@ -218,7 +218,7 @@ export default function CustomerWifiPage() {
                 : "Your active router MAC is detected automatically by RADIUS."}
             </p>
 
-            <div className="flex flex-col gap-1 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:p-4">
+            <div className="flex flex-col gap-1 rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:rounded-[12px] sm:p-4">
               <p className="text-[12px] font-medium text-zinc-500">
                 {macLocked ? "Bound Router MAC" : "Connected Router MAC"}
               </p>

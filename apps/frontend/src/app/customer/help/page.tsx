@@ -13,6 +13,7 @@ import { RateTicketModal } from "@/components/customer/help/RateTicketModal";
 import { getRatingLabel, StarRating } from "@/components/customer/ui/StarRating";
 import { Sticker } from "@/components/customer/ui/Sticker";
 import { HelpTicketListSkeleton } from "@/components/customer/ui/CustomerSkeletons";
+import { formatTicketPreviewText } from "@/components/customer/help/formatCustomerEvent";
 
 type FilterTab = "all" | "active" | "past";
 
@@ -103,8 +104,8 @@ export default function CustomerHelpPage() {
       </header>
 
       {/* Quick Utility Strip (stacks cleanly on < sm so 320px/375px never crush text!) */}
-      <section className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
-        <article className="card-elevation flex flex-col items-start gap-3 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-[20px] sm:px-5 sm:py-4">
+      <section className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
+        <article className="card-elevation flex flex-col items-start gap-3 rounded-[22px] border border-[#E5E7EB] bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-[24px] sm:p-4">
           <div className="flex items-center gap-3 min-w-0 sm:gap-3.5">
             <Sticker name="router-restart" size={34} alt="Refresh connection" className="sm:h-10 sm:w-10" />
             <div className="min-w-0">
@@ -127,7 +128,7 @@ export default function CustomerHelpPage() {
           </button>
         </article>
 
-        <article className="card-elevation flex flex-col items-start gap-3 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-[20px] sm:px-5 sm:py-4">
+        <article className="card-elevation flex flex-col items-start gap-3 rounded-[22px] border border-[#E5E7EB] bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-[24px] sm:p-4">
           <div className="flex items-center gap-3 min-w-0 sm:gap-3.5">
             <Sticker name="help-chat" size={34} alt="Helpline support" className="sm:h-10 sm:w-10" />
             <div className="min-w-0">
@@ -150,8 +151,8 @@ export default function CustomerHelpPage() {
         </article>
       </section>
 
-      {/* Full-Width Clean Ticket List */}
-      <section className="card-elevation flex flex-col gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6 lg:p-7">
+      {/* Clean 2-Layer Ticket List (No redundant outer card border — individual ticket cards sit directly on #F7F8FA with exact concentric corners!) */}
+      <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
           <div>
             <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
@@ -165,7 +166,7 @@ export default function CustomerHelpPage() {
           <div
             role="tablist"
             aria-label="Filter tickets"
-            className="grid w-full grid-cols-3 rounded-full border border-[#E5E7EB] bg-[#F7F8FA] p-1 sm:inline-flex sm:w-auto"
+            className="grid w-full grid-cols-3 rounded-full border border-[#E5E7EB] bg-white p-1 sm:inline-flex sm:w-auto"
           >
             {(
               [
@@ -195,7 +196,7 @@ export default function CustomerHelpPage() {
         {(!fetched.tickets || loadingTickets) && tickets.length === 0 ? (
           <HelpTicketListSkeleton />
         ) : visibleTickets.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl bg-[#F7F8FA] px-6 py-12 text-center">
+          <div className="card-elevation flex flex-col items-center justify-center rounded-[24px] border border-[#E5E7EB] bg-white px-6 py-12 text-center">
             <Sticker name="ticket-resolved" size={50} alt="All clear" />
             <h3 className="mt-3 font-outfit text-[17px] font-extrabold text-zinc-900">
               {filter === "active" ? "No live complaints right now" : "No support tickets yet"}
@@ -205,7 +206,7 @@ export default function CustomerHelpPage() {
             </p>
             <Link
               href="/customer/help/new"
-              className="btn-fab5-primary mt-5 rounded-full px-6 py-2.5 text-[14px] font-bold"
+              className="btn-fab5-primary mt-5 rounded-full px-6 py-2.5 text-[14px] font-extrabold"
             >
               + Report a Problem
             </Link>
@@ -217,11 +218,12 @@ export default function CustomerHelpPage() {
               const hasRating = typeof ticket.rating === "number" && ticket.rating > 0;
               const canReopen = canReopenWithin24h(ticket.status, ticket.resolved_at);
               const draft = draftRatings[ticket.id] || { stars: 0, text: "", saving: false };
+              const preview = formatTicketPreviewText(ticket.last_text, ticket.assigned_employee_name);
 
               return (
                 <article
                   key={ticket.id}
-                  className="flex flex-col gap-3.5 rounded-[16px] border border-[#E5E7EB] bg-white p-3.5 transition-colors hover:border-[#F9A8D4] sm:rounded-[20px] sm:p-5"
+                  className="card-elevation flex flex-col gap-3.5 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 transition-colors hover:border-[#F9A8D4] sm:rounded-[28px] sm:p-4"
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                     <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-3.5">
@@ -276,20 +278,19 @@ export default function CustomerHelpPage() {
 
                         {ticket.rca ? (
                           <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[14px]">
-                            <span className="font-semibold text-zinc-900">What We Fixed:</span> {ticket.rca}
+                            <span className="font-semibold text-zinc-900">Resolution:</span> {ticket.rca}
                           </p>
-                        ) : ticket.last_text ? (
+                        ) : preview ? (
                           <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[14px]">
-                            {ticket.assigned_employee_name ? (
+                            {preview.senderLabel ? (
                               <>
-                                Engineer{" "}
                                 <span className="font-semibold text-zinc-900">
-                                  {ticket.assigned_employee_name}
+                                  {preview.senderLabel}
                                 </span>
-                                : &ldquo;{ticket.last_text}&rdquo;
+                                : {preview.quoted ? <>&ldquo;{preview.text}&rdquo;</> : preview.text}
                               </>
                             ) : (
-                              ticket.last_text
+                              preview.text
                             )}
                           </p>
                         ) : null}
@@ -318,9 +319,9 @@ export default function CustomerHelpPage() {
                     </div>
                   </div>
 
-                  {/* Inline Outside Rate & Write Review Strip for Unrated Resolved Tickets (Zero overflow on 320px/375px!) */}
+                  {/* Inline Outside Rate & Write Review Strip (Exact Concentric Corners: outer 24px - 14px pad = 10px inner on mobile; 28px - 16px = 12px on desktop!) */}
                   {isResolved && !hasRating && (
-                    <div className="flex flex-col gap-3 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex flex-col gap-3 rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-2.5 sm:rounded-[12px] sm:p-3 lg:flex-row lg:items-center lg:justify-between">
                       <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                         <span className="text-[13px] font-semibold text-zinc-900">
                           How was our support?
@@ -342,13 +343,13 @@ export default function CustomerHelpPage() {
                           value={draft.text}
                           onChange={(e) => setDraft(ticket.id, { text: e.target.value })}
                           placeholder="Write a short review (optional)..."
-                          className="w-full min-w-0 flex-1 rounded-full border border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:border-[#E1006A] focus:outline-none sm:px-4"
+                          className="w-full min-w-0 flex-1 rounded-[8px] border border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:border-[#E1006A] focus:outline-none sm:px-4"
                         />
                         <button
                           type="button"
                           disabled={draft.stars < 1 || draft.saving}
                           onClick={() => handleInlineReviewSubmit(ticket.id)}
-                          className="btn-fab5-primary w-full shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-extrabold disabled:opacity-50 cursor-pointer sm:w-auto"
+                          className="btn-fab5-primary w-full shrink-0 whitespace-nowrap rounded-[8px] px-4 py-2 text-[13px] font-extrabold disabled:opacity-50 cursor-pointer sm:w-auto sm:rounded-full"
                         >
                           {draft.saving ? "Saving..." : "Submit Review"}
                         </button>
