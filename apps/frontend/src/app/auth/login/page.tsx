@@ -8,9 +8,10 @@ import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
 import {
   ArrowRight,
+  Building2,
   Lock,
   Mail,
-  Phone,
+  Wifi,
   Loader2,
   Eye,
   EyeOff,
@@ -261,7 +262,7 @@ export default function LoginPage() {
                   mode === "email" ? "opacity-100" : "opacity-0 pointer-events-none select-none"
                 }`}
               >
-                Sign in to continue to Samadhan
+                Sign in to your enterprise account
               </p>
               <p
                 aria-hidden={mode !== "phone"}
@@ -269,7 +270,7 @@ export default function LoginPage() {
                   mode === "phone" ? "opacity-100" : "opacity-0 pointer-events-none select-none"
                 }`}
               >
-                Sign in with your registered broadband mobile number
+                Sign in with your registered home WiFi mobile number
               </p>
             </div>
           </div>
@@ -298,8 +299,8 @@ export default function LoginPage() {
                 mode === "email" ? "text-slate-900" : "text-slate-500 hover:text-slate-700"
               }`}
             >
-              <Mail className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
-              <span className="truncate">Email</span>
+              <Building2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+              <span className="truncate">Enterprise</span>
             </button>
             <button
               id="tab-phone"
@@ -312,8 +313,8 @@ export default function LoginPage() {
                 mode === "phone" ? "text-slate-900" : "text-slate-500 hover:text-slate-700"
               }`}
             >
-              <Phone className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
-              <span className="truncate">Phone (Subscriber)</span>
+              <Wifi className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+              <span className="truncate">Retail</span>
             </button>
           </div>
 
@@ -483,12 +484,8 @@ export default function LoginPage() {
                       } bg-white py-4 pl-16 pr-4 text-slate-900 tabular-nums placeholder:text-slate-400 shadow-sm transition-colors duration-150 focus:outline-none focus:ring-1`}
                     />
                   </div>
-                  {errors.phone ? (
+                  {errors.phone && (
                     <p className="text-xs font-medium text-red-500 ml-1">{errors.phone}</p>
-                  ) : (
-                    <p className="text-xs text-slate-500 ml-1">
-                      End-user login only — no password required.
-                    </p>
                   )}
                 </div>
               </div>
