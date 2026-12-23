@@ -42,25 +42,49 @@ export interface AuthResult {
 
 export interface EndUserSnapshot {
   online: boolean | null;
+  status?: string | null;
+  expired?: boolean | null;
+  expiresAt?: string | null;
   lastSession: {
     startedAt?: string | null;
+    updatedAt?: string | null;
     endedAt?: string | null;
+    stoppedAt?: string | null;
     durationSeconds?: number | null;
     terminateCause?: string | null;
     ipAddress?: string | null;
+    framedIp?: string | null;
+    mac?: string | null;
   } | null;
   nasStatus: {
+    id?: string | null;
     status: 'up' | 'likely_down' | 'unknown';
     since?: string | null;
+    checkedAt?: string | null;
     nasName?: string | null;
+    popName?: string | null;
+    openSessions?: number | null;
   } | null;
   openIncident: {
     id: string;
+    kind?: string | null;
     title?: string | null;
     status?: string | null;
     startedAt?: string | null;
+    detectedAt?: string | null;
+    resolvedAt?: string | null;
+    affectedCount?: number | null;
     eta?: string | null;
     message?: string | null;
+  } | null;
+  cpe?: {
+    online: boolean | null;
+    lastInformAt: string | null;
+    wifi: {
+      ssid: string | null;
+      clients: number | null;
+    } | null;
+    opticalRxDbm: number | null;
   } | null;
   fetchedAt: string;
 }
@@ -75,6 +99,167 @@ export interface EndUserPaymentItem {
   gatewayReference: string | null;
   description: string | null;
   date: string | null;
+}
+
+export interface EndUserDevice {
+  mac: string | null;
+  seenAt: string | null;
+  online: boolean;
+  source: string | null;
+  refused: {
+    mac: string | null;
+    at: string | null;
+    reason: string | null;
+  } | null;
+}
+
+export interface EndUserUsageDay {
+  day: string;
+  uploadBytes: number;
+  downloadBytes: number;
+  totalBytes: number;
+  uploadGb: number;
+  downloadGb: number;
+  totalGb: number;
+  sessionSecs: number;
+}
+
+export interface EndUserSessionItem {
+  id: string;
+  username: string | null;
+  framedIp: string | null;
+  mac: string | null;
+  startedAt: string | null;
+  updatedAt: string | null;
+  stoppedAt: string | null;
+  sessionSecs: number;
+  uploadBytes: number;
+  downloadBytes: number;
+  uploadGb: number;
+  downloadGb: number;
+  totalGb: number;
+  terminateCause: string | null;
+  stale: boolean;
+}
+
+export interface EndUserUsageResponse {
+  rangeDays: number;
+  totalUsedGb: number;
+  weeklyUsedGb: number;
+  peakDay: EndUserUsageDay | null;
+  cycle: {
+    start: string | null;
+    usedBytes: number;
+    capBytes: number | null;
+    usedGb: number;
+    capGb: number | null;
+    percentUsed: number | null;
+    fupActive: boolean;
+  } | null;
+  days: EndUserUsageDay[];
+  sessions: EndUserSessionItem[];
+}
+
+export interface EndUserPlanItem {
+  id: string;
+  name: string;
+  description: string | null;
+  downloadKbps: number;
+  uploadKbps: number;
+  downloadMbps: number;
+  uploadMbps: number;
+  dataCapBytes: number | null;
+  dataCapGb: number | null;
+  validityDays: number;
+  pricePaise: number;
+  priceInr: number;
+  current: boolean;
+}
+
+export interface EndUserInvoiceItem {
+  id: string;
+  number: string;
+  type: string | null;
+  issueDate: string | null;
+  dueDate: string | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  totalPaise: number;
+  paidPaise: number;
+  balancePaise: number;
+  totalInr: number;
+  paidInr: number;
+  balanceInr: number;
+  status: string | null;
+}
+
+export interface EndUserPaymentRecord {
+  id: string;
+  method: string | null;
+  amountPaise: number;
+  amountInr: number;
+  status: string | null;
+  receiptNo: string | null;
+  gatewayPaymentId: string | null;
+  capturedAt: string | null;
+  createdAt: string | null;
+}
+
+export interface EndUserRechargeRecord {
+  id: string;
+  planName: string | null;
+  channel: string | null;
+  status: string | null;
+  amountPaise: number;
+  amountInr: number;
+  taxPaise: number;
+  rechargeDate: string | null;
+  oldExpiresAt: string | null;
+  newExpiresAt: string | null;
+}
+
+export interface EndUserBillsResponse {
+  invoices: EndUserInvoiceItem[];
+  payments: EndUserPaymentRecord[];
+  recharges: EndUserRechargeRecord[];
+  amountDuePaise: number;
+  amountDueInr: number;
+}
+
+export interface EndUserKycDocument {
+  id: string;
+  kind: string;
+  mimeType: string | null;
+  sizeBytes: number | null;
+  maskedNumber: string | null;
+  createdAt: string | null;
+}
+
+export interface EndUserKycResponse {
+  status: string | null;
+  cafNo: string | null;
+  aadhaar: string | null;
+  documents: EndUserKycDocument[];
+}
+
+export interface EndUserResellerDetail {
+  id: string;
+  code: string | null;
+  name: string | null;
+  ownerName: string | null;
+  phone: string | null;
+  email: string | null;
+  status: string | null;
+}
+
+export interface EndUserPaymentLinkResponse {
+  id: string;
+  linkUrl: string;
+  amountPaise: number;
+  amountInr: number;
+  method: string | null;
+  status: string | null;
+  linkExpiresAt: string | null;
 }
 
 export interface PaginatedResponse<T> {

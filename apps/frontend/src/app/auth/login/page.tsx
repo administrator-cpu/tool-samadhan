@@ -52,6 +52,15 @@ export default function LoginPage() {
   }, [isAuthenticated, isSessionChecked, _hasHydrated, router, getDashboardPath, user, clearAuth]);
 
   const [mode, setMode] = useState<LoginMode>("email");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("mode") === "phone") {
+        setMode("phone");
+      }
+    }
+  }, []);
   const emailPanelRef = useRef<HTMLDivElement>(null);
   const phonePanelRef = useRef<HTMLDivElement>(null);
   const [panelHeight, setPanelHeight] = useState<number | undefined>(undefined);
@@ -196,9 +205,9 @@ export default function LoginPage() {
       }
 
       setAuth(loggedInUser, accessToken);
-      toast.success(`Welcome back, ${loggedInUser.name || "User"}!`);
+      toast.success(`Welcome back, ${loggedInUser.name || "User"}!`, { duration: 2200 });
       const dashboardPath = useAuthStore.getState().getDashboardPath();
-      router.push(dashboardPath);
+      router.replace(dashboardPath);
     } catch (error: any) {
       console.warn("[AUTH] Login failed:", error?.message || error);
       const message =
@@ -221,7 +230,6 @@ export default function LoginPage() {
       } else {
         toast.error(message);
       }
-    } finally {
       setIsLoading(false);
     }
   };

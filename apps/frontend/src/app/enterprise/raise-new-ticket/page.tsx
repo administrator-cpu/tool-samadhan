@@ -160,7 +160,7 @@ export default function CreateTicketPage() {
       }
       
       toast.success("Ticket raised successfully!");
-      router.push("/customer/tickets");
+      router.push("/enterprise/tickets");
     } catch (err: any) {
       toast.error(err.message || "Failed to create ticket.");
     } finally {
@@ -234,7 +234,7 @@ export default function CreateTicketPage() {
       {/* Header */}
       {/* <header className="w-full px-6 py-6 sm:px-8">
         <Link
-          href="/customer"
+          href="/enterprise"
           className="group inline-flex items-center gap-2 text-slate-500 transition-colors hover:text-slate-800"
         >
           <span className="material-symbols-outlined text-[20px] transition-transform group-hover:-translate-x-1">

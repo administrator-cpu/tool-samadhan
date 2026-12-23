@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    <!-- Vibrant Orange (top) to Red (bottom) gradient for the "S" -->
+    <linearGradient id="samadhan-s-grad" x1="108" y1="12" x2="108" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF8C14"/>
+      <stop offset="36%" stop-color="#F54B15"/>
+      <stop offset="72%" stop-color="#DF2516"/>
+      <stop offset="100%" stop-color="#C21414"/>
+    </linearGradient>
+
+    <!-- Soft warm-paper gradient for the opaque white speech bubble (Light + Dark safe) -->
+    <linearGradient id="bubble-paper" x1="72" y1="54" x2="148" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="76%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F7EFEA"/>
+    </linearGradient>
+
+    <!-- Tactile matte Trazo gradients for each WiFi signal wave (Red -> Orange -> Yellow) -->
+    <linearGradient id="wifi-red-grad" x1="176" y1="122" x2="191" y2="138" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ED351E"/>
+      <stop offset="58%" stop-color="#DF2516"/>
+      <stop offset="100%" stop-color="#B81512"/>
+    </linearGradient>
+    <linearGradient id="wifi-orange-grad" x1="190" y1="104" x2="208" y2="155" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7F1A"/>
+      <stop offset="52%" stop-color="#F75914"/>
+      <stop offset="100%" stop-color="#DB3C0E"/>
+    </linearGradient>
+    <linearGradient id="wifi-yellow-grad" x1="201" y1="88" x2="227" y2="171" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFD83B"/>
+      <stop offset="50%" stop-color="#FFB900"/>
+      <stop offset="100%" stop-color="#EB9400"/>
+    </linearGradient>
+
+    <!-- Exact smooth cubic-Bezier "S" path (shared by fill, clipPath, and rim) -->
+    <path id="samadhan-s-shape"
+      d="M 134 114
+         C 149 107, 156 96, 156 84
+         C 156 63, 137 50.5, 110.5 50.5
+         C 83.5 50.5, 64.5 63, 64.5 84
+         C 64.5 96, 70 105, 79 110.5
+         L 79 130.5
+         L 98 117.5
+         C 146 128.5, 180.4 150, 180.4 185
+         C 180.4 218.5, 150 242.6, 109.5 242.6
+         C 66 242.6, 28.1 218, 28.1 186
+         C 28.1 175.5, 36 168.5, 46.5 168.5
+         C 56.5 168.5, 63.5 175, 65.8 186
+         C 68.5 199, 85.5 210, 108.5 210
+         C 130 210, 144.8 199.5, 144.8 185
+         C 144.8 164.5, 122 153, 88 142
+         C 52 130, 27.3 114, 27.3 84
+         C 27.3 41, 65 12.5, 113 12.5
+         C 159 12.5, 192.2 33, 192.2 62
+         C 192.2 88, 168 106, 134 114
+         Z"/>
+
+    <clipPath id="samadhan-s-clip">
+      <use href="#samadhan-s-shape"/>
+    </clipPath>
+
+    <!-- Closed smooth capsule paths for the Middle (Orange) and Outer (Yellow) WiFi arcs -->
+    <path id="wifi-arc-mid"
+      d="M 197.2 105.1
+         A 34 34 0 0 1 197.2 154.9
+         A 5 5 0 0 1 190.4 147.6
+         A 24 24 0 0 0 190.4 112.4
+         A 5 5 0 0 1 197.2 105.1
+         Z"/>
+    <clipPath id="wifi-mid-clip">
+      <use href="#wifi-arc-mid"/>
+    </clipPath>
+
+    <path id="wifi-arc-outer"
+      d="M 208.4 89.0
+         A 53.5 53.5 0 0 1 208.4 171.0
+         A 5.5 5.5 0 0 1 201.3 162.6
+         A 42.5 42.5 0 0 0 201.3 97.4
+         A 5.5 5.5 0 0 1 208.4 89.0
+         Z"/>
+    <clipPath id="wifi-outer-clip">
+      <use href="#wifi-arc-outer"/>
+    </clipPath>
+  </defs>
+
+  <!-- LAYER 1: Explicit Opaque White Speech Bubble (tucked behind "S" rim — Light & Dark safe) -->
+  <g id="speech-bubble">
+    <path
+      d="M 110.5 48
+         C 141 48, 160 62, 160 84
+         C 160 105, 140 119.5, 110.5 119.5
+         C 105.5 119.5, 100.8 119, 96.5 118.2
+         L 77.5 133.5
+         L 77.5 111
+         C 66.5 104.5, 61.5 95.5, 61.5 84
+         C 61.5 62, 81 48, 110.5 48
+         Z"
+      fill="url(#bubble-paper)"
+      stroke="#E6D5CC"
+      stroke-width="2"
+      stroke-linejoin="round"
+    />
+    <!-- Subtle Trazo lower-right warm-paper depth crescent inside bubble -->
+    <path
+      d="M 146 95
+         C 138 109, 121 116, 100 115.5
+         C 120 119, 144 113, 154 96
+         C 151 94, 148 94, 146 95
+         Z"
+      fill="#F1DDD2"
+      opacity="0.72"
+    />
+  </g>
+
+  <!-- LAYER 2: Smooth Trazo "S" (Orange -> Red gradient + matte gouache tonal bands + hue-matched rim) -->
+  <g id="samadhan-s">
+    <use href="#samadhan-s-shape" fill="url(#samadhan-s-grad)"/>
+
+    <g clip-path="url(#samadhan-s-clip)">
+      <!-- Broad matte upper-left Trazo gouache warm-orange wash -->
+      <path
+        d="M 27 96
+           C 25 48, 63 13, 118 13
+           C 148 13, 174 24, 186 39
+           C 167 30, 142 26, 113 29
+           C 72 34, 44 62, 46 96
+           C 47 110, 54 120, 65 128
+           C 43 121, 29 111, 27 96
+           Z"
+        fill="#FFA32B"
+        opacity="0.48"
+      />
+      <!-- Soft secondary warm gouache top-arch highlight (matte, integrated) -->
+      <path
+        d="M 48 52
+           C 65 28, 96 17, 130 19
+           C 106 23, 76 34, 58 56
+           C 53 62, 46 58, 48 52
+           Z"
+        fill="#FFBD4A"
+        opacity="0.38"
+      />
+      <!-- Subtle matte lift along top-left rim of bottom cap -->
+      <path
+        d="M 30 185
+           C 30 173, 41 168, 52 170
+           C 44 174, 37 180, 36 190
+           C 33 190, 30 188, 30 185
+           Z"
+        fill="#FF7933"
+        opacity="0.36"
+      />
+
+      <!-- Matte lower-right Trazo crimson shade on upper-right crescent -->
+      <path
+        d="M 188 52
+           C 195 77, 174 102, 135 114
+           C 161 100, 177 80, 178 58
+           C 179 45, 174 36, 166 29
+           C 178 35, 185 43, 188 52
+           Z"
+        fill="#B51414"
+        opacity="0.38"
+      />
+      <!-- Matte lower-right Trazo crimson shade hugging strictly the outer-bottom curve of lower bowl -->
+      <path
+        d="M 156 144
+           C 174 156, 182 170, 182 186
+           C 182 219, 152 243, 108 243
+           C 81 243, 56 233, 42 216
+           C 62 228, 89 233, 114 231
+           C 148 228, 168 208, 168 183
+           C 168 168, 164 155, 156 144
+           Z"
+        fill="#A31114"
+        opacity="0.44"
+      />
+    </g>
+
+    <!-- Hue-matched darker colored Trazo outline (crisp on both Light & Dark!) -->
+    <use href="#samadhan-s-shape" stroke="#9E1A12" stroke-width="3.2" stroke-linejoin="round"/>
+  </g>
+
+  <!-- LAYER 3: Three Crisp Matte Trazo Chat Dots inside the White Bubble -->
+  <g id="chat-dots">
+    <g>
+      <circle cx="90" cy="85.5" r="6.3" fill="#F54B15" stroke="#B5270D" stroke-width="1.6"/>
+      <path d="M 85.4 83.2 A 4.8 4.8 0 0 1 91.6 80.7 A 5.2 5.2 0 0 0 86.4 84.4 Z" fill="#FF9E3D" opacity="0.65"/>
+    </g>
+    <g>
+      <circle cx="110.5" cy="85.5" r="6.3" fill="#F54B15" stroke="#B5270D" stroke-width="1.6"/>
+      <path d="M 105.9 83.2 A 4.8 4.8 0 0 1 112.1 80.7 A 5.2 5.2 0 0 0 106.9 84.4 Z" fill="#FF9E3D" opacity="0.65"/>
+    </g>
+    <g>
+      <circle cx="131" cy="85.5" r="6.3" fill="#F54B15" stroke="#B5270D" stroke-width="1.6"/>
+      <path d="M 126.4 83.2 A 4.8 4.8 0 0 1 132.6 80.7 A 5.2 5.2 0 0 0 127.4 84.4 Z" fill="#FF9E3D" opacity="0.65"/>
+    </g>
+  </g>
+
+  <!-- LAYER 4: Smooth Matte Trazo WiFi Signal (Red Dot -> Orange Middle Arc -> Yellow Outer Arc) -->
+  <g id="wifi-signals">
+    <!-- Smallest dot: Red (#DF2516) -->
+    <g>
+      <circle cx="183.5" cy="130" r="7.8" fill="url(#wifi-red-grad)" stroke="#991410" stroke-width="2.1"/>
+      <path d="M 178 127.6 A 5.8 5.8 0 0 1 185.2 124.2 A 6.2 6.2 0 0 0 179.2 128.9 Z" fill="#FF7359" opacity="0.58"/>
+    </g>
+
+    <!-- Middle wave: True Vibrant Orange -->
+    <g>
+      <use href="#wifi-arc-mid" fill="url(#wifi-orange-grad)"/>
+      <g clip-path="url(#wifi-mid-clip)">
+        <path
+          d="M 192 108 A 27 27 0 0 1 200 130 A 30 30 0 0 0 190 112 Z"
+          fill="#FFA64D"
+          opacity="0.62"
+        />
+        <path
+          d="M 206 132 A 32 32 0 0 1 196 155 L 202 156 A 35 35 0 0 0 210 132 Z"
+          fill="#C22D0B"
+          opacity="0.34"
+        />
+      </g>
+      <use href="#wifi-arc-mid" stroke="#B32F0C" stroke-width="2.2" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Largest outer wave: Radiant Golden Yellow (crisp ochre rim for Light & Dark) -->
+    <g>
+      <use href="#wifi-arc-outer" fill="url(#wifi-yellow-grad)"/>
+      <g clip-path="url(#wifi-outer-clip)">
+        <path
+          d="M 203 93 A 46 46 0 0 1 217 128 A 50 50 0 0 0 201 97 Z"
+          fill="#FFEB85"
+          opacity="0.72"
+        />
+        <path
+          d="M 224 134 A 51 51 0 0 1 207 171 L 214 172 A 55 55 0 0 0 230 134 Z"
+          fill="#D97F00"
+          opacity="0.38"
+        />
+      </g>
+      <use href="#wifi-arc-outer" stroke="#B56804" stroke-width="2.2" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

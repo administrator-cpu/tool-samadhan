@@ -106,6 +106,7 @@ export const env = {
     baseUrl: getEnvStr('BHARATRADIUS_BASE_URL', 'https://bharatradius.com').replace(/\/+$/, ''),
     customerKey: getEnvStr('BHARATRADIUS_CUSTOMER_KEY', ''),
     staffKey: getEnvStr('BHARATRADIUS_STAFF_KEY', ''),
+    opsKey: getEnvStr('BHARATRADIUS_OPS_KEY', ''),
     // Live BharatRadius uses Authorization: Bearer <key>
     authHeader: getEnvStr('BHARATRADIUS_AUTH_HEADER', 'Authorization'),
   },

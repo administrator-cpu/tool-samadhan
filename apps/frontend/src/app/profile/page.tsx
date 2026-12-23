@@ -14,7 +14,7 @@ import Image from "next/image";
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { isAuthenticated, clearAuth } = useAuthStore();
+  const { isAuthenticated, clearAuth, setLoggingOut } = useAuthStore();
   const { profileData, profileLastFetched, setProfileData } = useUICacheStore();
   
   const [loading, setLoading] = useState(true);
@@ -84,6 +84,7 @@ export default function ProfilePage() {
   }, [isAuthenticated, router, clearAuth, profileData, profileLastFetched, setProfileData]);
 
   const handleLogout = async () => {
+    setLoggingOut(true);
     try {
       await api.post("/logout");
     } catch (err) {
@@ -91,7 +92,7 @@ export default function ProfilePage() {
     } finally {
       clearAuth();
       toast.success("Logged out successfully");
-      router.push("/auth/login");
+      router.replace("/auth/login");
     }
   };
 

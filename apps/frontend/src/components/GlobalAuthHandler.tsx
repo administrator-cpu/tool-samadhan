@@ -11,6 +11,9 @@ export default function GlobalAuthHandler() {
 
   useEffect(() => {
     const handleExpiry = () => {
+      if (useAuthStore.getState().isLoggingOut) {
+        return;
+      }
       console.log("[GlobalAuthHandler] Session expired event received.");
       clearAuth();
       const currentPath = typeof window !== "undefined" ? window.location.pathname : "";
@@ -21,7 +24,7 @@ export default function GlobalAuthHandler() {
         description: "Your session has expired. Please login again.",
         duration: 5000,
       });
-      router.push("/auth/login");
+      router.replace("/auth/login");
     };
 
     window.addEventListener("auth-session-expired", handleExpiry);

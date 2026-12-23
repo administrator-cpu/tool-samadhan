@@ -134,7 +134,7 @@ const SidebarContent = ({ collapsed, mobile, navItems, pathname, setIsMobileOpen
 const SidebarNavbar = () => {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, clearAuth } = useAuthStore();
+  const { user, clearAuth, setLoggingOut } = useAuthStore();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
@@ -154,6 +154,7 @@ const SidebarNavbar = () => {
   }, [isMobileOpen]);
 
   const handleLogout = async () => {
+    setLoggingOut(true);
     try {
       await api.post("/logout");
     } catch (err) {
@@ -161,7 +162,7 @@ const SidebarNavbar = () => {
     } finally {
       clearAuth();
       toast.success("Logged out successfully");
-      router.push("/");
+      router.replace("/");
     }
   };
 
@@ -172,22 +173,12 @@ const SidebarNavbar = () => {
   };
 
   const customerItems: NavItem[] = [
-    { label: "Dashboard", icon: "home", href: "/customer" },
-    { label: "Raise Ticket", icon: "report", href: "/customer/raise-new-ticket" },
-    { label: "My Tickets", icon: "confirmation_number", href: "/customer/tickets" },
-    { label: "My connection", icon: "cable", href: "/customer/my-connections" },
-    { label: "Drishti", icon: "analytics", href: "/customer/drishti" },
-    { label: "Guidelines", icon: "policy", href: "/customer/support-guidelines" },
-    { label: "Profile", icon: "person", href: "/profile" },
-  ];
-
-  const endUserItems: NavItem[] = [
-    { label: "Dashboard", icon: "home", href: "/customer" },
-    { label: "Raise Ticket", icon: "report", href: "/customer/raise-new-ticket" },
-    { label: "My Tickets", icon: "confirmation_number", href: "/customer/tickets" },
-    { label: "My Internet", icon: "wifi", href: "/customer/my-internet" },
-    { label: "Drishti", icon: "analytics", href: "/customer/drishti" },
-    { label: "Guidelines", icon: "policy", href: "/customer/support-guidelines" },
+    { label: "Dashboard", icon: "home", href: "/enterprise" },
+    { label: "Raise Ticket", icon: "report", href: "/enterprise/raise-new-ticket" },
+    { label: "My Tickets", icon: "confirmation_number", href: "/enterprise/tickets" },
+    { label: "My connection", icon: "cable", href: "/enterprise/my-connections" },
+    { label: "Drishti", icon: "analytics", href: "/enterprise/drishti" },
+    { label: "Guidelines", icon: "policy", href: "/enterprise/support-guidelines" },
     { label: "Profile", icon: "person", href: "/profile" },
   ];
 
@@ -219,7 +210,6 @@ const SidebarNavbar = () => {
 
   const roleNavMap: Record<string, NavItem[]> = {
     USER: customerItems,
-    END_USER: endUserItems,
     SUPPORT_AGENT: employeeItems,
     MANAGER: employeeItems,
     ADMIN: employeeAdminItems,

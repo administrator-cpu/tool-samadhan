@@ -26,11 +26,17 @@
   --color-on-error-container: #93000a;
   --color-error: #ba1a1a;
 
+  --font-sans: "Geist", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-plus-jakarta: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-outfit: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-caveat: "Caveat", cursive;
   --font-heading: var(--font-outfit);
   --font-body: var(--font-plus-jakarta);
 
   --radius-card: 16px;
   --radius-pill: 999px;
+  --ease-out-ui: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-ui: cubic-bezier(0.77, 0, 0.175, 1);
   --shadow-float: 0 20px 40px -10px rgba(0,0,0,0.05);
   --shadow-button: 0 4px 14px 0 rgba(67, 56, 202, 0.39);
   --background: oklch(1 0 0);
@@ -84,6 +90,7 @@
   --font-body: var(--font-body);
   --font-heading: var(--font-sans);
   --font-sans: var(--font-sans);
+  --font-outfit: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -345,4 +352,148 @@ button:disabled {
 @utility bg-brand-gradient-hover {
   background: linear-gradient(to right, #e6006e, #e64f4f, #e6a600);
   color: white;
+}
+
+/* End-Customer Portal CTA tokens (imperceptibly balanced warm amber right edge + legibility text-shadow) */
+.btn-fab5-primary {
+  background: linear-gradient(92deg, #FA0077 0%, #F74F52 62%, #F3A200 100%);
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(24, 24, 27, 0.28), 0 0 1px rgba(24, 24, 27, 0.16);
+  transition: transform 150ms var(--ease-out-ui), opacity 150ms ease;
+}
+.btn-fab5-primary:hover {
+  background: linear-gradient(92deg, #E3006C 0%, #E54649 62%, #DC9300 100%);
+}
+.btn-fab5-primary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn-fab5-slate {
+  background-color: #3B4254;
+  color: #FFFFFF;
+  transition: transform 150ms var(--ease-out-ui), background-color 150ms ease, opacity 150ms ease;
+}
+.btn-fab5-slate:hover {
+  background-color: #2F3545;
+}
+.btn-fab5-slate:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.card-elevation {
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px rgba(16, 24, 40, 0.03);
+}
+.copyable-value {
+  cursor: copy;
+  user-select: all;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.copyable-value:hover {
+  background-color: #F1F5F9;
+  border-color: #CBD5E1;
+}
+
+@keyframes samadhanGpuSweep {
+  0% {
+    transform: translate3d(-115%, 0, 0);
+  }
+  100% {
+    transform: translate3d(115%, 0, 0);
+  }
+}
+
+@keyframes samadhanGentlePulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+.samadhan-shimmer-text {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  padding-inline: 0.25rem;
+  color: #94A3B8;
+}
+
+.samadhan-shimmer-text::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    rgba(247, 248, 250, 0) 20%,
+    rgba(247, 248, 250, 0.92) 50%,
+    rgba(247, 248, 250, 0) 80%
+  );
+  transform: translate3d(-115%, 0, 0);
+  animation: samadhanGpuSweep 1.4s linear infinite;
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: #EBEEF3;
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0) 20%,
+    rgba(255, 255, 255, 0.78) 50%,
+    rgba(255, 255, 255, 0) 80%
+  );
+  transform: translate3d(-115%, 0, 0);
+  animation: samadhanGpuSweep 1.4s linear infinite;
+}
+
+.customer-modal-backdrop {
+  opacity: 1;
+  transition: opacity 180ms var(--ease-out-ui);
+}
+@starting-style {
+  .customer-modal-backdrop {
+    opacity: 0;
+  }
+}
+
+.customer-modal-panel {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 180ms var(--ease-out-ui), transform 180ms var(--ease-out-ui);
+}
+@starting-style {
+  .customer-modal-panel {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .samadhan-shimmer-text::after,
+  .skeleton-shimmer::after {
+    display: none;
+  }
+  .samadhan-shimmer-text,
+  .skeleton-shimmer {
+    animation: samadhanGentlePulse 1.8s var(--ease-in-out-ui) infinite;
+  }
+  .btn-fab5-primary:active:not(:disabled),
+  .btn-fab5-slate:active:not(:disabled) {
+    transform: none;
+  }
+  .customer-modal-panel {
+    transition: opacity 180ms var(--ease-out-ui);
+  }
+  @starting-style {
+    .customer-modal-panel {
+      transform: scale(1);
+    }
+  }
 }
