@@ -40,8 +40,8 @@ export const quickReplies = [
     text: "This is to inform you that our concerned team is reviewing the details thoroughly to ensure an accurate and effective resolution. We appreciate your patience while we work on this."
   },
   {
-    id: "qr_outage_extreme_ix_4h",
-    text: "We regret to inform you that the link is currently affected due to an outage in Extreme IX. Our team is actively coordinating with the concerned team to expedite the restoration of services. The Estimated Restoration Time is 4hrs."
+    id: "qr_resolved_unreachable_2h",
+    text: "The reported issue has been resolved. However, we attempted to contact you on your registered mobile number for confirmation but were unable to reach you. We are awaiting your confirmation. In the absence of a response, the TT will be automatically closed after 2 hours. The Reason for Outage (RFO) will be shared within the next 12 hours for your reference."
   },
   {
     id: "qr_engineers_on_site_delayed",

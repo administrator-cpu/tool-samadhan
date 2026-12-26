@@ -75,6 +75,10 @@ export const STATIC_TRANSLATIONS: Record<string, Record<string, string>> = {
     en: "We regret to inform you that the link is currently affected due to an outage in Extreme IX. Our team is actively coordinating with the concerned team to expedite the restoration of services. The Estimated Restoration Time is 4hrs.",
     hi: "हमें आपको सूचित करते हुए खेद है कि Extreme IX में आउटेज के कारण लिंक वर्तमान में प्रभावित है। हमारी टीम सेवाओं की शीघ्र बहाली के लिए संबंधित टीम के साथ सक्रिय रूप से समन्वय कर रही है। अनुमानित बहाली का समय 4 घंटे है।",
   },
+  qr_resolved_unreachable_2h: {
+    en: "The reported issue has been resolved. However, we attempted to contact you on your registered mobile number for confirmation but were unable to reach you. We are awaiting your confirmation. In the absence of a response, the TT will be automatically closed after 2 hours. The Reason for Outage (RFO) will be shared within the next 12 hours for your reference.",
+    hi: "रिपोर्ट की गई समस्या का समाधान हो गया है। हालांकि, पुष्टि के लिए हमने आपके पंजीकृत मोबाइल नंबर पर संपर्क करने का प्रयास किया लेकिन आपसे संपर्क नहीं हो सका। हम आपकी पुष्टि की प्रतीक्षा कर रहे हैं। कोई प्रतिक्रिया न मिलने पर 2 घंटे के बाद TT स्वचालित रूप से बंद हो जाएगा। आपके संदर्भ के लिए आउटेज का कारण (RFO) अगले 12 घंटों के भीतर साझा किया जाएगा।",
+  },
   qr_engineers_on_site_delayed: {
     en: "Field engineers are working on site to expedite the resolution of the outage. However, it is taking longer than previously anticipated timeline due to unforeseen reasons. We are in continuous touch with the team for faster restoration of the service. ERT is awaited.",
     hi: "आउटेज के समाधान में तेजी लाने के लिए फील्ड इंजीनियर साइट पर काम कर रहे हैं। हालांकि, कुछ अप्रत्याशित कारणों से समाधान में पहले के अनुमान से अधिक समय लग रहा है। सेवा की शीघ्र बहाली के लिए हम टीम के साथ लगातार संपर्क में हैं। ERT की प्रतीक्षा है।",
