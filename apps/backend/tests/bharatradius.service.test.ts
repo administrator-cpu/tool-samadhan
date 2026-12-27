@@ -146,4 +146,33 @@ describe('BharatRadius live payload normalizers', () => {
     expect(rehydrated?.subscriber_created_at?.toISOString()).toBe('2025-05-01T10:00:00.000Z');
     expect(rehydrateSubscriberProfile(null)).toBeNull();
   });
+
+  it('preserves structured address_details and strips redundant trailing state/country from line1', () => {
+    const profile = normalizeSubscriberProfile(
+      {
+        subscriberId: 'sub-addr-1',
+        name: 'SHEWANTRAO TAYADE',
+        address: {
+          line1: 'ADDITIONAL DISTRICT COURT MRHKAR,,Maharashtra,India',
+          line2: null,
+          city: 'Buldhana',
+          district: null,
+          state: 'Maharashtra',
+          pincode: '443301',
+          lat: null,
+          lng: null,
+        },
+      },
+      '9049170188'
+    );
+
+    expect(profile?.address_details).toEqual({
+      line1: 'ADDITIONAL DISTRICT COURT MRHKAR',
+      line2: null,
+      city: 'Buldhana',
+      district: null,
+      state: 'Maharashtra',
+      pincode: '443301',
+    });
+  });
 });

@@ -150,22 +150,29 @@ export default function CustomerAccountPage() {
         </button>
       </div>
 
-      {/* Tab 1: Personal & Connection Details (Line-free 2-column stacked grid) */}
-      {activeTab === "personal" && (
-        <section
-          id="panel-personal"
-          role="tabpanel"
-          aria-labelledby="tab-personal"
-          className="card-elevation overflow-hidden rounded-[20px] border border-[#E5E7EB] bg-white sm:rounded-[24px]"
-        >
-          <div className="p-4 sm:p-6 lg:p-7">
-            <h2 className="font-outfit text-[17px] font-extrabold text-zinc-900 sm:text-[18px]">
-              Personal &amp; Connection Details
-            </h2>
+      {/* Tab 1: Personal & Address (Line-free 2x2 grid + structured Installation Address) */}
+      {activeTab === "personal" && (() => {
+        const addr = profile?.addressDetails;
+        const hasStructuredAddr = Boolean(
+          addr && (addr.line1 || addr.line2 || addr.city || addr.district || addr.state || addr.pincode)
+        );
+        const localityCount = addr
+          ? [addr.city, addr.district, addr.state, addr.pincode].filter(Boolean).length
+          : 0;
 
-            <dl className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2">
-              {/* Left Column: Identity & Contact */}
-              <div className="flex flex-col gap-5">
+        return (
+          <section
+            id="panel-personal"
+            role="tabpanel"
+            aria-labelledby="tab-personal"
+            className="card-elevation overflow-hidden rounded-[20px] border border-[#E5E7EB] bg-white sm:rounded-[24px]"
+          >
+            <div className="p-4 sm:p-6 lg:p-7">
+              <h2 className="font-outfit text-[17px] font-extrabold text-zinc-900 sm:text-[18px]">
+                Personal Details
+              </h2>
+
+              <dl className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2">
                 <div className="flex flex-col gap-1">
                   <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
                     Full Name
@@ -184,6 +191,28 @@ export default function CustomerAccountPage() {
                   </dd>
                 </div>
 
+                <div className="flex flex-col gap-1">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                    Email
+                  </dt>
+                  <dd className="break-all text-[15px] font-medium text-zinc-900">
+                    {profile?.email || "Not added"}
+                  </dd>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                    Account Status
+                  </dt>
+                  <dd
+                    className={`text-[15px] font-semibold capitalize ${
+                      isAccountHealthy ? "text-zinc-900" : "text-rose-700"
+                    }`}
+                  >
+                    {profile?.accountStatus || "Active"}
+                  </dd>
+                </div>
+
                 {profile?.alternatePhone && (
                   <div className="flex flex-col gap-1">
                     <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
@@ -194,61 +223,6 @@ export default function CustomerAccountPage() {
                     </dd>
                   </div>
                 )}
-
-                <div className="flex flex-col gap-1">
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
-                    Email
-                  </dt>
-                  <dd className="break-all text-[15px] font-medium text-zinc-900">
-                    {profile?.email || "Not added"}
-                  </dd>
-                </div>
-              </div>
-
-              {/* Right Column: Account & Connection */}
-              <div className="flex flex-col gap-5">
-                <div className="flex flex-col gap-1.5">
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
-                    Account Status
-                  </dt>
-                  <dd>
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[13px] font-semibold ${
-                        isAccountHealthy
-                          ? "border-[#A7F3D0]/80 bg-[#ECFDF5] text-[#065F46]"
-                          : "border-rose-200 bg-rose-50 text-rose-700"
-                      }`}
-                    >
-                      <span
-                        className={`h-2 w-2 rounded-full ${
-                          isAccountHealthy ? "bg-[#16A34A]" : "bg-rose-600"
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span className="capitalize">
-                        {profile?.accountStatus || "Active"} ({profile?.billingType || "Prepaid"})
-                      </span>
-                    </span>
-                  </dd>
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
-                    Area Hub
-                  </dt>
-                  <dd className="break-words text-[15px] font-semibold text-zinc-900">
-                    {overview?.snapshot?.nasStatus?.popName || profile?.popArea || "Local Hub"}
-                  </dd>
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
-                    Billing Cycle
-                  </dt>
-                  <dd className="text-[15px] font-semibold capitalize text-zinc-900">
-                    {profile?.billingType || "Prepaid"} · {profile?.planValidityDays || 30} Days
-                  </dd>
-                </div>
 
                 {SUPPORT_PHONE_CONFIG.enabled && profile?.resellerPhone && (
                   <div className="flex flex-col gap-1">
@@ -262,40 +236,119 @@ export default function CustomerAccountPage() {
                     </dd>
                   </div>
                 )}
+              </dl>
+
+              {/* Installation Address separated by one clean hairline */}
+              <div className="mt-6 border-t border-[#E5E7EB] pt-5">
+                <h3 className="font-outfit text-[15px] font-extrabold text-zinc-900 sm:text-[16px]">
+                  Installation Address
+                </h3>
+
+                {hasStructuredAddr && addr ? (
+                  <dl className="mt-4 flex flex-col gap-4">
+                    {addr.line1 && (
+                      <div className="flex flex-col gap-1">
+                        <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                          Address Line 1
+                        </dt>
+                        <dd className="break-words text-[15px] font-medium leading-relaxed text-zinc-900">
+                          {formatDisplayAddress(addr.line1)}
+                        </dd>
+                      </div>
+                    )}
+
+                    {addr.line2 && (
+                      <div className="flex flex-col gap-1">
+                        <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                          Address Line 2
+                        </dt>
+                        <dd className="break-words text-[15px] font-medium leading-relaxed text-zinc-900">
+                          {formatDisplayAddress(addr.line2)}
+                        </dd>
+                      </div>
+                    )}
+
+                    {localityCount > 0 && (
+                      <div
+                        className={`grid grid-cols-2 gap-x-8 gap-y-4 ${
+                          localityCount >= 4 ? "sm:grid-cols-4" : "sm:grid-cols-3"
+                        }`}
+                      >
+                        {addr.city && (
+                          <div className="flex flex-col gap-1">
+                            <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                              City
+                            </dt>
+                            <dd className="break-words text-[15px] font-medium text-zinc-900">
+                              {formatDisplayAddress(addr.city)}
+                            </dd>
+                          </div>
+                        )}
+
+                        {addr.district && (
+                          <div className="flex flex-col gap-1">
+                            <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                              District
+                            </dt>
+                            <dd className="break-words text-[15px] font-medium text-zinc-900">
+                              {formatDisplayAddress(addr.district)}
+                            </dd>
+                          </div>
+                        )}
+
+                        {addr.state && (
+                          <div className="flex flex-col gap-1">
+                            <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                              State
+                            </dt>
+                            <dd className="break-words text-[15px] font-medium text-zinc-900">
+                              {formatDisplayAddress(addr.state)}
+                            </dd>
+                          </div>
+                        )}
+
+                        {addr.pincode && (
+                          <div className="flex flex-col gap-1">
+                            <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                              Pincode
+                            </dt>
+                            <dd className="font-mono text-[15px] font-medium tabular-nums text-zinc-900">
+                              {addr.pincode}
+                            </dd>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </dl>
+                ) : (
+                  <p className="mt-2 break-words text-[15px] font-medium leading-relaxed text-zinc-900">
+                    {formatDisplayAddress(profile?.address) || "Not updated"}
+                  </p>
+                )}
               </div>
-            </dl>
-
-            {/* Full-width Installation Address separated by one clean hairline */}
-            <div className="mt-6 border-t border-[#E5E7EB] pt-5">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
-                Installation Address
-              </p>
-              <p className="mt-1 break-words text-[15px] font-medium leading-relaxed text-zinc-900">
-                {formatDisplayAddress(profile?.address) || "Not updated"}
-              </p>
             </div>
-          </div>
 
-          {/* Conditional KYC Pending Reminder Footer (auto-hidden once verified) */}
-          {!isKycVerified && (
-            <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#E5E7EB] bg-[#FAFAFB] px-4 py-3.5 sm:px-6 lg:px-7">
-              <p className="flex items-center gap-2 text-[13px] text-zinc-600">
-                <span className="h-2 w-2 shrink-0 rounded-full bg-[#D97706]" aria-hidden="true" />
-                <span>
-                  <strong className="font-semibold text-[#B45309]">KYC Pending</strong> — upload your CAF form or contact support
-                </span>
-              </p>
-              <button
-                type="button"
-                onClick={() => setActiveTab("kyc")}
-                className="shrink-0 whitespace-nowrap text-[13px] font-semibold text-[#B80056] transition-colors hover:text-[#960046] cursor-pointer"
-              >
-                Complete KYC →
-              </button>
-            </div>
-          )}
-        </section>
-      )}
+            {/* Conditional KYC Pending Reminder Footer (auto-hidden once verified) */}
+            {!isKycVerified && (
+              <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#E5E7EB] bg-[#FAFAFB] px-4 py-3.5 sm:px-6 lg:px-7">
+                <p className="flex items-center gap-2 text-[13px] text-zinc-600">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#D97706]" aria-hidden="true" />
+                  <span>
+                    <strong className="font-semibold text-[#B45309]">KYC Pending</strong> — upload your CAF form or contact support
+                  </span>
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("kyc")}
+                  className="shrink-0 whitespace-nowrap text-[13px] font-semibold text-[#B80056] transition-colors hover:text-[#960046] cursor-pointer"
+                >
+                  Complete KYC →
+                </button>
+              </div>
+            )}
+          </section>
+        );
+      })()}
 
       {/* Tab 2: Focused KYC Verification & Uploaded Documents */}
       {activeTab === "kyc" && (

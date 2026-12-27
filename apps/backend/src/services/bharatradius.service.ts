@@ -22,6 +22,15 @@ import {
   EndUserUsageResponse,
 } from '../types/dto.js';
 
+export interface StructuredSubscriberAddress {
+  line1: string | null;
+  line2: string | null;
+  city: string | null;
+  district: string | null;
+  state: string | null;
+  pincode: string | null;
+}
+
 export interface VerifiedSubscriberProfile {
   subscriber_id: string;
   tenant_id: string | null;
@@ -31,6 +40,7 @@ export interface VerifiedSubscriberProfile {
   alternate_phone: string | null;
   email: string | null;
   address: string | null;
+  address_details?: StructuredSubscriberAddress | null;
   pop_area: string | null;
   latitude: string | null;
   longitude: string | null;
@@ -184,21 +194,50 @@ function extractBharatRadiusError(body: any): {
   };
 }
 
+function stripTrailingDuplicateAddressSegments(
+  rawLine: string | null,
+  known: { city: string | null; district: string | null; state: string | null; pincode: string | null }
+): string | null {
+  const cleaned = cleanDisplayAddress(rawLine);
+  if (!cleaned) return null;
+  const redundant = new Set(
+    ['india', known.city, known.district, known.state, known.pincode]
+      .filter((v): v is string => Boolean(v))
+      .map((v) => v.trim().toLowerCase())
+  );
+  const segments = cleaned
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  while (segments.length > 1 && redundant.has(segments[segments.length - 1].toLowerCase())) {
+    segments.pop();
+  }
+  return segments.join(', ') || cleaned;
+}
+
 function formatAddress(rawAddress: unknown): {
   address: string | null;
+  address_details: StructuredSubscriberAddress | null;
   pop_area: string | null;
   latitude: string | null;
   longitude: string | null;
 } {
   if (!rawAddress) {
-    return { address: null, pop_area: null, latitude: null, longitude: null };
+    return { address: null, address_details: null, pop_area: null, latitude: null, longitude: null };
   }
   if (typeof rawAddress === 'string') {
-    return { address: cleanDisplayAddress(rawAddress), pop_area: null, latitude: null, longitude: null };
+    return { address: cleanDisplayAddress(rawAddress), address_details: null, pop_area: null, latitude: null, longitude: null };
   }
   if (typeof rawAddress === 'object') {
     const addr = rawAddress as Record<string, unknown>;
+    const city = cleanDisplayAddress(asStringOrNull(addr.city));
+    const district = cleanDisplayAddress(asStringOrNull(addr.district));
+    const state = cleanDisplayAddress(asStringOrNull(addr.state));
+    const pincode = cleanDisplayAddress(asStringOrNull(addr.pincode ?? addr.postalCode ?? addr.zip));
     const line1Clean = cleanDisplayAddress(asStringOrNull(addr.line1));
+    const line1Display = stripTrailingDuplicateAddressSegments(line1Clean, { city, district, state, pincode });
+    const line2Display = cleanDisplayAddress(asStringOrNull(addr.line2));
+
     // Avoid duplicating city/state/pincode if line1 already contains them (common in migrated ISP data)
     const parts: string[] = [];
     const pushIfNew = (val: unknown) => {
@@ -213,21 +252,35 @@ function formatAddress(rawAddress: unknown): {
     pushIfNew(addr.line2);
     pushIfNew(addr.street);
     pushIfNew(addr.area);
-    pushIfNew(addr.city);
-    pushIfNew(addr.state);
-    pushIfNew(addr.pincode ?? addr.postalCode ?? addr.zip);
+    pushIfNew(city);
+    pushIfNew(district);
+    pushIfNew(state);
+    pushIfNew(pincode);
+
+    const hasStructured = Boolean(line1Display || line2Display || city || district || state || pincode);
+    const address_details: StructuredSubscriberAddress | null = hasStructured
+      ? {
+          line1: line1Display,
+          line2: line2Display,
+          city,
+          district,
+          state,
+          pincode,
+        }
+      : null;
 
     const full =
       cleanDisplayAddress(asStringOrNull(addr.full ?? addr.formatted ?? addr.text)) ??
       (parts.length ? parts.join(', ') : null);
     return {
       address: full,
+      address_details,
       pop_area: asStringOrNull(addr.pop ?? addr.popArea ?? addr.pop_area ?? addr.area ?? addr.city),
       latitude: asStringOrNull(addr.lat ?? addr.latitude),
       longitude: asStringOrNull(addr.lng ?? addr.lon ?? addr.longitude),
     };
   }
-  return { address: null, pop_area: null, latitude: null, longitude: null };
+  return { address: null, address_details: null, pop_area: null, latitude: null, longitude: null };
 }
 
 /**
@@ -361,6 +414,7 @@ export function normalizeSubscriberProfile(
     alternate_phone: asStringOrNull(root.altPhone ?? root.alternatePhone ?? root.alternate_phone),
     email: emailRaw ? emailRaw.toLowerCase() : null,
     address: addrObj.address,
+    address_details: addrObj.address_details,
     pop_area: asStringOrNull(root.popName ?? root.popArea ?? root.pop_area ?? root.pop) ?? addrObj.pop_area,
     latitude: asStringOrNull(root.lat ?? root.latitude ?? locationObj?.lat ?? locationObj?.latitude) ?? addrObj.latitude,
     longitude: asStringOrNull(root.lng ?? root.longitude ?? locationObj?.lng ?? locationObj?.lon ?? locationObj?.longitude) ?? addrObj.longitude,

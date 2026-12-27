@@ -105,6 +105,7 @@ export class EndUserController {
             alternatePhone: liveProfile?.alternate_phone ?? profile.alternate_phone,
             email: liveProfile?.email ?? user.email,
             address: cleanDisplayAddress(liveProfile?.address ?? profile.address),
+            addressDetails: liveProfile?.address_details ?? null,
             popArea: resolvedPop,
             planId: liveProfile?.plan_id ?? null,
             planName: liveProfile?.plan_name ?? profile.plan_name,

@@ -356,22 +356,29 @@ export function AccountPageSkeleton() {
       {/* Single Full-Width Tab Sheet Shimmer */}
       <div className="card-elevation overflow-hidden rounded-[20px] border border-[#E5E7EB] bg-white sm:rounded-[24px]">
         <div className="p-4 sm:p-6 lg:p-7">
-          <Sk className="h-5 w-56 rounded-lg" />
+          <Sk className="h-5 w-40 rounded-lg" />
           <div className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2">
-            {[1, 2].map((col) => (
-              <div key={col} className="flex flex-col gap-5">
-                {[1, 2, 3].map((row) => (
-                  <div key={row} className="space-y-1.5">
-                    <Sk className="h-3 w-24 rounded" />
-                    <Sk className="h-4 w-44 max-w-full rounded" />
-                  </div>
-                ))}
+            {[1, 2, 3, 4].map((cell) => (
+              <div key={cell} className="space-y-1.5">
+                <Sk className="h-3 w-24 rounded" />
+                <Sk className="h-4 w-44 max-w-full rounded" />
               </div>
             ))}
           </div>
-          <div className="mt-6 space-y-1.5 border-t border-[#E5E7EB] pt-5">
-            <Sk className="h-3 w-36 rounded" />
-            <Sk className="h-4 w-3/4 max-w-full rounded" />
+          <div className="mt-6 space-y-4 border-t border-[#E5E7EB] pt-5">
+            <Sk className="h-5 w-40 rounded-lg" />
+            <div className="space-y-1.5">
+              <Sk className="h-3 w-28 rounded" />
+              <Sk className="h-4 w-2/3 max-w-full rounded" />
+            </div>
+            <div className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-3">
+              {[1, 2, 3].map((item) => (
+                <div key={item} className="space-y-1.5">
+                  <Sk className="h-3 w-16 rounded" />
+                  <Sk className="h-4 w-28 rounded" />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
