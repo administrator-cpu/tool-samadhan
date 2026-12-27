@@ -122,49 +122,22 @@ export function WifiPageSkeleton() {
         <Sk className="h-9 w-36 rounded-full" />
       </div>
 
-      {/* Row 1: 7 cols + 5 cols */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="card-elevation flex flex-col justify-between gap-5 rounded-[24px] border border-[#E5E7EB] bg-white p-6 sm:p-7 lg:col-span-7">
-          <div className="flex items-center gap-4">
-            <Sk className="h-12 w-12 shrink-0 rounded-2xl" />
-            <div className="space-y-2">
-              <Sk className="h-6 w-56 rounded-lg" />
-              <Sk className="h-5 w-44 rounded-full" />
-            </div>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 space-y-2">
-                <Sk className="h-3.5 w-24 rounded" />
-                <Sk className="h-5 w-36 rounded-md" />
-              </div>
-            ))}
+      {/* Row 1: Full-Width Live Connection Health */}
+      <div className="card-elevation flex flex-col gap-5 rounded-[24px] border border-[#E5E7EB] bg-white p-6 sm:p-7">
+        <div className="flex items-center gap-4">
+          <Sk className="h-12 w-12 shrink-0 rounded-2xl" />
+          <div className="space-y-2">
+            <Sk className="h-6 w-56 rounded-lg" />
+            <Sk className="h-5 w-44 rounded-full" />
           </div>
         </div>
-
-        <div className="card-elevation flex flex-col justify-between gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-6 sm:p-7 lg:col-span-5">
-          <div className="space-y-4">
-            <div className="flex items-center gap-3.5">
-              <Sk className="h-11 w-11 shrink-0 rounded-2xl" />
-              <div className="space-y-2">
-                <Sk className="h-6 w-36 rounded-lg" />
-                <Sk className="h-5 w-24 rounded-full" />
-              </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 space-y-2">
+              <Sk className="h-3.5 w-24 rounded" />
+              <Sk className="h-5 w-36 rounded-md" />
             </div>
-            <div className="space-y-1.5">
-              <Sk className="h-4 w-full rounded" />
-              <Sk className="h-4 w-4/5 rounded" />
-            </div>
-            <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 space-y-2">
-              <Sk className="h-3.5 w-32 rounded" />
-              <Sk className="h-5 w-44 rounded-md" />
-              <Sk className="h-3.5 w-36 rounded" />
-            </div>
-          </div>
-          <div className="space-y-3 pt-1">
-            <Sk className="h-4 w-5/6 rounded" />
-            <Sk className="h-10 w-36 rounded-full" />
-          </div>
+          ))}
         </div>
       </div>
 
