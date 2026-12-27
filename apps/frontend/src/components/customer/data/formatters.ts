@@ -40,6 +40,25 @@ export function getFirstName(name?: string | null): string {
   return firstFullWord || rest[0] || "there";
 }
 
+export function formatDisplayAddress(address?: string | null): string {
+  if (!address) return "";
+  const normalized = address
+    .trim()
+    .replace(/\s*,\s*/g, ", ")
+    .replace(/\s+/g, " ");
+  if (!normalized) return "";
+  return normalized
+    .split(", ")
+    .map((segment) => {
+      const letters = segment.replace(/[^a-zA-Z]/g, "");
+      if (letters.length > 2 && letters === letters.toUpperCase()) {
+        return segment.split(" ").map(titleCaseWord).join(" ");
+      }
+      return segment;
+    })
+    .join(", ");
+}
+
 export function getInitials(name?: string | null): string {
   if (!name) return "CU";
   const parts = name.trim().split(/\s+/).filter(Boolean);

@@ -9,7 +9,7 @@ import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useCustomerData } from "@/components/customer/CustomerDataContext";
 import { SUPPORT_PHONE_CONFIG } from "@/components/customer/data/config";
-import { formatDateShort, formatDisplayName } from "@/components/customer/data/formatters";
+import { formatDateShort, formatDisplayAddress, formatDisplayName } from "@/components/customer/data/formatters";
 import { Sticker } from "@/components/customer/ui/Sticker";
 import { AccountPageSkeleton, KycDocumentsSkeleton } from "@/components/customer/ui/CustomerSkeletons";
 
@@ -17,6 +17,7 @@ export default function CustomerAccountPage() {
   const router = useRouter();
   const { user, clearAuth, setLoggingOut } = useAuthStore();
   const { mode, fetched, overview, loadingOverview, kyc, loadingKyc, loadKyc } = useCustomerData();
+  const [activeTab, setActiveTab] = useState<"personal" | "kyc">("personal");
   const [openingDocId, setOpeningDocId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -87,15 +88,228 @@ export default function CustomerAccountPage() {
         </div>
       </header>
 
-      {/* 12-col Split: Left 7 cols (KYC Hero + Documents) + Right 5 cols (Personal + Partner) */}
-      <section className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12 items-start">
-        {/* Left 7 cols */}
-        <div className="flex flex-col gap-4 sm:gap-5 lg:col-span-7">
-          {/* KYC Verification Hero Card */}
-          <article className="card-elevation flex flex-col gap-3.5 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:gap-4 sm:rounded-[24px] sm:p-6">
+      {/* Clean 2-Tab Navigation: Personal & Address (1st) · KYC & Documents (2nd) */}
+      <div
+        role="tablist"
+        aria-label="Account sections"
+        className="flex items-center gap-4 border-b border-[#E5E7EB] sm:gap-7"
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            setActiveTab((prev) => (prev === "personal" ? "kyc" : "personal"));
+          }
+        }}
+      >
+        <button
+          id="tab-personal"
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "personal"}
+          aria-controls="panel-personal"
+          onClick={() => setActiveTab("personal")}
+          className={`relative whitespace-nowrap pb-3 text-[13px] font-semibold transition-colors sm:text-[14px] cursor-pointer ${
+            activeTab === "personal"
+              ? "text-[#B80056]"
+              : "text-zinc-500 hover:text-zinc-900"
+          }`}
+        >
+          Personal &amp; Address
+          {activeTab === "personal" && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#B80056]"
+            />
+          )}
+        </button>
+
+        <button
+          id="tab-kyc"
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "kyc"}
+          aria-controls="panel-kyc"
+          onClick={() => setActiveTab("kyc")}
+          className={`relative inline-flex items-center gap-1.5 whitespace-nowrap pb-3 text-[13px] font-semibold transition-colors sm:gap-2 sm:text-[14px] cursor-pointer ${
+            activeTab === "kyc"
+              ? "text-[#B80056]"
+              : "text-zinc-500 hover:text-zinc-900"
+          }`}
+        >
+          <span>KYC &amp; Documents</span>
+          {!isKycVerified && (
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FEF3C7] px-1.5 text-[11px] font-extrabold text-[#92400E]">
+              1
+            </span>
+          )}
+          {activeTab === "kyc" && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#B80056]"
+            />
+          )}
+        </button>
+      </div>
+
+      {/* Tab 1: Personal & Connection Details (Line-free 2-column stacked grid) */}
+      {activeTab === "personal" && (
+        <section
+          id="panel-personal"
+          role="tabpanel"
+          aria-labelledby="tab-personal"
+          className="card-elevation overflow-hidden rounded-[20px] border border-[#E5E7EB] bg-white sm:rounded-[24px]"
+        >
+          <div className="p-4 sm:p-6 lg:p-7">
+            <h2 className="font-outfit text-[17px] font-extrabold text-zinc-900 sm:text-[18px]">
+              Personal &amp; Connection Details
+            </h2>
+
+            <dl className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2">
+              {/* Left Column: Identity & Contact */}
+              <div className="flex flex-col gap-5">
+                <div className="flex flex-col gap-1">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                    Full Name
+                  </dt>
+                  <dd className="break-words text-[15px] font-semibold text-zinc-900">
+                    {formatDisplayName(profile?.name || user?.name) || "—"}
+                  </dd>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                    Registered Mobile
+                  </dt>
+                  <dd className="font-mono text-[15px] font-medium tabular-nums text-zinc-900">
+                    {profile?.phone || user?.phone || "—"}
+                  </dd>
+                </div>
+
+                {profile?.alternatePhone && (
+                  <div className="flex flex-col gap-1">
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                      Alternate Mobile
+                    </dt>
+                    <dd className="font-mono text-[15px] font-medium tabular-nums text-zinc-900">
+                      {profile.alternatePhone}
+                    </dd>
+                  </div>
+                )}
+
+                <div className="flex flex-col gap-1">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                    Email
+                  </dt>
+                  <dd className="break-all text-[15px] font-medium text-zinc-900">
+                    {profile?.email || "Not added"}
+                  </dd>
+                </div>
+              </div>
+
+              {/* Right Column: Account & Connection */}
+              <div className="flex flex-col gap-5">
+                <div className="flex flex-col gap-1.5">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                    Account Status
+                  </dt>
+                  <dd>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[13px] font-semibold ${
+                        isAccountHealthy
+                          ? "border-[#A7F3D0]/80 bg-[#ECFDF5] text-[#065F46]"
+                          : "border-rose-200 bg-rose-50 text-rose-700"
+                      }`}
+                    >
+                      <span
+                        className={`h-2 w-2 rounded-full ${
+                          isAccountHealthy ? "bg-[#16A34A]" : "bg-rose-600"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span className="capitalize">
+                        {profile?.accountStatus || "Active"} ({profile?.billingType || "Prepaid"})
+                      </span>
+                    </span>
+                  </dd>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                    Area Hub
+                  </dt>
+                  <dd className="break-words text-[15px] font-semibold text-zinc-900">
+                    {overview?.snapshot?.nasStatus?.popName || profile?.popArea || "Local Hub"}
+                  </dd>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                    Billing Cycle
+                  </dt>
+                  <dd className="text-[15px] font-semibold capitalize text-zinc-900">
+                    {profile?.billingType || "Prepaid"} · {profile?.planValidityDays || 30} Days
+                  </dd>
+                </div>
+
+                {SUPPORT_PHONE_CONFIG.enabled && profile?.resellerPhone && (
+                  <div className="flex flex-col gap-1">
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                      Support Helpline
+                    </dt>
+                    <dd className="font-mono text-[15px] font-semibold text-[#B80056]">
+                      <a href={`tel:${profile.resellerPhone}`} className="hover:underline">
+                        {profile.resellerPhone}
+                      </a>
+                    </dd>
+                  </div>
+                )}
+              </div>
+            </dl>
+
+            {/* Full-width Installation Address separated by one clean hairline */}
+            <div className="mt-6 border-t border-[#E5E7EB] pt-5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                Installation Address
+              </p>
+              <p className="mt-1 break-words text-[15px] font-medium leading-relaxed text-zinc-900">
+                {formatDisplayAddress(profile?.address) || "Not updated"}
+              </p>
+            </div>
+          </div>
+
+          {/* Conditional KYC Pending Reminder Footer (auto-hidden once verified) */}
+          {!isKycVerified && (
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#E5E7EB] bg-[#FAFAFB] px-4 py-3.5 sm:px-6 lg:px-7">
+              <p className="flex items-center gap-2 text-[13px] text-zinc-600">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-[#D97706]" aria-hidden="true" />
+                <span>
+                  <strong className="font-semibold text-[#B45309]">KYC Pending</strong> — upload your CAF form or contact support
+                </span>
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveTab("kyc")}
+                className="shrink-0 whitespace-nowrap text-[13px] font-semibold text-[#B80056] transition-colors hover:text-[#960046] cursor-pointer"
+              >
+                Complete KYC →
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Tab 2: Focused KYC Verification & Uploaded Documents */}
+      {activeTab === "kyc" && (
+        <section
+          id="panel-kyc"
+          role="tabpanel"
+          aria-labelledby="tab-kyc"
+          className="card-elevation flex flex-col gap-5 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:gap-6 sm:rounded-[24px] sm:p-6 lg:p-7"
+        >
+          {/* Top Section: KYC Verification Status */}
+          <div className="flex flex-col gap-3.5 sm:gap-4">
             <div className="flex items-center gap-3 sm:items-start sm:gap-4">
               <Sticker name="kyc-id" size={40} alt="KYC ID verification" className="sm:h-14 sm:w-14" />
-              <div className="flex flex-col gap-1.5 min-w-0">
+              <div className="flex min-w-0 flex-col gap-1.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
                     KYC Verification
@@ -131,7 +345,7 @@ export default function CustomerAccountPage() {
               </span>
             </div>
 
-            <p className="text-[13px] text-zinc-500 sm:text-[14px]">
+            <p className="max-w-[68ch] text-[13px] text-zinc-500 sm:text-[14px]">
               {isKycVerified
                 ? "Your telecom KYC verification is complete and compliant with DoT guidelines."
                 : "Upload your signed CAF form or contact our support team to complete verification and avoid service interruption."}
@@ -155,24 +369,26 @@ export default function CustomerAccountPage() {
                 )}
               </div>
             )}
-          </article>
+          </div>
 
-          {/* Submitted Documents Card */}
-          <article className="card-elevation flex flex-col gap-3.5 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:gap-4 sm:rounded-[24px] sm:p-6">
+          {/* Bottom Section: Uploaded Documents */}
+          <div className="flex flex-col gap-3.5 border-t border-[#E5E7EB] pt-5 sm:pt-6">
             <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
-              <h2 className="font-outfit text-[17px] font-extrabold text-zinc-900 sm:text-[18px]">
-                Your KYC Documents
-              </h2>
-              <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500 sm:text-[12px]">
-                <Lock className="h-3.5 w-3.5 shrink-0" />
-                <span>Links expire in a few minutes for your privacy</span>
-              </span>
+              <h3 className="font-outfit text-[15px] font-extrabold text-zinc-900 sm:text-[16px]">
+                Uploaded Documents
+              </h3>
+              {docCount > 0 && (
+                <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500 sm:text-[12px]">
+                  <Lock className="h-3.5 w-3.5 shrink-0" />
+                  <span>Links expire in a few minutes for your privacy</span>
+                </span>
+              )}
             </div>
 
             {(!fetched.kyc || loadingKyc) && !kyc ? (
               <KycDocumentsSkeleton />
             ) : docCount === 0 ? (
-              <div className="flex items-start gap-3 rounded-[12px] border border-dashed border-[#D4D4D8] bg-[#F7F8FA] p-3.5 sm:items-center sm:p-4">
+              <div className="flex items-start gap-3 rounded-[12px] border border-[#E5E7EB]/80 bg-[#F7F8FA] p-3.5 sm:items-center sm:p-4">
                 <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-[#92400E]">
                   <Upload className="h-4 w-4" />
                 </span>
@@ -187,7 +403,7 @@ export default function CustomerAccountPage() {
               <div className="flex flex-col divide-y divide-[#E5E7EB]">
                 {kyc!.documents.map((doc) => (
                   <div key={doc.id} className="flex items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0">
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex min-w-0 items-center gap-3">
                       <span
                         className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                           isKycVerified
@@ -220,7 +436,7 @@ export default function CustomerAccountPage() {
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2.5 shrink-0">
+                    <div className="flex shrink-0 items-center gap-2.5">
                       <span
                         className={`hidden rounded-full px-2.5 py-0.5 text-[12px] font-semibold sm:inline-block ${
                           isKycVerified
@@ -243,101 +459,9 @@ export default function CustomerAccountPage() {
                 ))}
               </div>
             )}
-          </article>
-        </div>
-
-        {/* Right 5 cols */}
-        <div className="flex flex-col gap-4 lg:col-span-5">
-          {/* Personal & Installation Address */}
-          <article className="card-elevation flex flex-col gap-3 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-5">
-            <h2 className="font-outfit text-[16px] font-extrabold text-zinc-900">
-              Personal &amp; Installation Address
-            </h2>
-            <dl className="flex flex-col divide-y divide-[#E5E7EB] text-[13px]">
-              <div className="flex items-center justify-between gap-3 py-2">
-                <dt className="shrink-0 text-zinc-500">Full Name</dt>
-                <dd className="min-w-0 break-words text-right font-semibold text-zinc-900">
-                  {formatDisplayName(profile?.name || user?.name) || "—"}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-3 py-2">
-                <dt className="shrink-0 text-zinc-500">Registered Mobile</dt>
-                <dd className="text-right font-mono font-medium tabular-nums text-zinc-900">
-                  {profile?.phone || user?.phone || "—"}
-                </dd>
-              </div>
-              {profile?.alternatePhone && (
-                <div className="flex items-center justify-between gap-3 py-2">
-                  <dt className="shrink-0 text-zinc-500">Alternate Mobile</dt>
-                  <dd className="text-right font-mono font-medium tabular-nums text-zinc-900">
-                    {profile.alternatePhone}
-                  </dd>
-                </div>
-              )}
-              <div className="flex flex-col items-start gap-0.5 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                <dt className="shrink-0 text-zinc-500">Email</dt>
-                <dd className="w-full break-all text-left font-medium text-zinc-900 sm:w-auto sm:text-right">
-                  {profile?.email || "Not added"}
-                </dd>
-              </div>
-              <div className="flex flex-col items-start gap-0.5 py-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                <dt className="shrink-0 text-zinc-500">Installation Address</dt>
-                <dd className="break-words text-left font-medium leading-snug text-zinc-900 sm:text-right">
-                  {profile?.address || "Not updated"}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-3 pt-2">
-                <dt className="shrink-0 text-zinc-500">Account Status</dt>
-                <dd
-                  className={`inline-flex items-center gap-1.5 font-semibold ${
-                    isAccountHealthy ? "text-[#065F46]" : "text-rose-700"
-                  }`}
-                >
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      isAccountHealthy ? "bg-[#16A34A]" : "bg-rose-600"
-                    }`}
-                  />
-                  <span className="capitalize">
-                    {profile?.accountStatus || "Active"} ({profile?.billingType || "Prepaid"})
-                  </span>
-                </dd>
-              </div>
-            </dl>
-          </article>
-
-          {/* Connection & Support */}
-          <article className="card-elevation flex flex-col gap-3 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-5">
-            <h2 className="font-outfit text-[16px] font-extrabold text-zinc-900">
-              Connection &amp; Support
-            </h2>
-            <dl className="flex flex-col divide-y divide-[#E5E7EB] text-[13px]">
-              <div className="flex flex-col items-start gap-0.5 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                <dt className="shrink-0 text-zinc-500">Area Hub</dt>
-                <dd className="break-words text-left font-semibold text-zinc-900 sm:text-right">
-                  {overview?.snapshot?.nasStatus?.popName || profile?.popArea || "Local Hub"}
-                </dd>
-              </div>
-              {SUPPORT_PHONE_CONFIG.enabled && profile?.resellerPhone && (
-                <div className="flex items-center justify-between gap-3 py-2">
-                  <dt className="shrink-0 text-zinc-500">Support Helpline</dt>
-                  <dd className="font-mono font-semibold text-[#B80056]">
-                    <a href={`tel:${profile.resellerPhone}`} className="hover:underline">
-                      {profile.resellerPhone}
-                    </a>
-                  </dd>
-                </div>
-              )}
-              <div className="flex items-center justify-between gap-3 pt-2">
-                <dt className="shrink-0 text-zinc-500">Billing Cycle</dt>
-                <dd className="font-semibold capitalize text-zinc-900">
-                  {profile?.billingType || "Prepaid"} · {profile?.planValidityDays || 30} days
-                </dd>
-              </div>
-            </dl>
-          </article>
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       {/* Mobile-only Sign Out (desktop uses sidebar Sign Out) */}
       <div className="md:hidden">

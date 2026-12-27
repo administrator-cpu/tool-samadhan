@@ -311,7 +311,7 @@ export default function CustomerReportProblemPage() {
               Report a WiFi Problem
             </h1>
             <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
-              Takes under 1 minute · Your connection details are attached automatically
+              Your connection details are attached automatically.
             </p>
           </div>
         </div>

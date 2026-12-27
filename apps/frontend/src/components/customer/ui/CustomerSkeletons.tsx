@@ -1,6 +1,6 @@
 "use client";
 
-import { BILLING_CONFIG, RESELLER_ADS_CONFIG, SUPPORT_PHONE_CONFIG } from "../data/config";
+import { BILLING_CONFIG, RESELLER_ADS_CONFIG } from "../data/config";
 
 function Sk({ className = "" }: { className?: string }) {
   return <div className={`skeleton-shimmer rounded-lg ${className}`} aria-hidden="true" />;
@@ -127,11 +127,8 @@ export function WifiPageSkeleton() {
       </div>
 
       {/* Row 2: Technical Setup Details */}
-      <div className="card-elevation flex flex-col gap-5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-6 lg:p-7">
-        <div className="space-y-2">
-          <Sk className="h-6 w-52 rounded-lg" />
-          <Sk className="h-4 w-64 max-w-full rounded-md" />
-        </div>
+      <div className="card-elevation flex flex-col gap-5 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-6 lg:p-7">
+        <Sk className="h-6 w-52 rounded-lg" />
         <div className="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <div key={i} className="flex items-center justify-between gap-4 border-b border-[#E5E7EB] py-3 last:border-b-0">
@@ -344,71 +341,37 @@ export function KycDocumentsSkeleton() {
 
 export function AccountPageSkeleton() {
   return (
-    <div className="flex flex-col gap-5" role="status" aria-label="Loading account and KYC">
+    <div className="flex flex-col gap-4 sm:gap-5" role="status" aria-label="Loading account and KYC">
       <div className="space-y-2">
         <Sk className="h-8 w-48 rounded-xl" />
         <Sk className="h-4 w-80 max-w-full rounded-md" />
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
-        {/* Left 7 cols */}
-        <div className="flex flex-col gap-5 lg:col-span-7">
-          {/* KYC Verification Hero */}
-          <div className="card-elevation flex flex-col gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-6">
-            <div className="flex items-start gap-4">
-              <Sk className="h-14 w-14 shrink-0 rounded-2xl" />
-              <div className="space-y-2 flex-1">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <Sk className="h-6 w-40 rounded-lg" />
-                  <Sk className="h-5 w-28 rounded-full" />
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Sk className="h-7 w-36 rounded-lg" />
-                  <Sk className="h-7 w-40 rounded-lg" />
-                </div>
+      {/* 2-Tab Navigation Shimmer */}
+      <div className="flex items-center gap-5 border-b border-[#E5E7EB] pb-3 sm:gap-7">
+        <Sk className="h-4 w-32 rounded" />
+        <Sk className="h-4 w-32 rounded" />
+      </div>
+
+      {/* Single Full-Width Tab Sheet Shimmer */}
+      <div className="card-elevation overflow-hidden rounded-[20px] border border-[#E5E7EB] bg-white sm:rounded-[24px]">
+        <div className="p-4 sm:p-6 lg:p-7">
+          <Sk className="h-5 w-56 rounded-lg" />
+          <div className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2">
+            {[1, 2].map((col) => (
+              <div key={col} className="flex flex-col gap-5">
+                {[1, 2, 3].map((row) => (
+                  <div key={row} className="space-y-1.5">
+                    <Sk className="h-3 w-24 rounded" />
+                    <Sk className="h-4 w-44 max-w-full rounded" />
+                  </div>
+                ))}
               </div>
-            </div>
-            <Sk className="h-4 w-5/6 rounded" />
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Sk className="h-10 w-44 rounded-full" />
-              {SUPPORT_PHONE_CONFIG.enabled && <Sk className="h-10 w-44 rounded-full" />}
-            </div>
+            ))}
           </div>
-
-          {/* Your KYC Documents */}
-          <div className="card-elevation flex flex-col gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-6">
-            <div className="flex items-center justify-between gap-2">
-              <Sk className="h-5 w-40 rounded-lg" />
-              <Sk className="h-4 w-44 rounded" />
-            </div>
-            <KycDocumentsSkeleton />
-          </div>
-        </div>
-
-        {/* Right 5 cols */}
-        <div className="flex flex-col gap-4 lg:col-span-5">
-          <div className="card-elevation flex flex-col gap-3 rounded-[24px] border border-[#E5E7EB] bg-white p-5">
-            <Sk className="h-5 w-52 rounded-lg" />
-            <div className="divide-y divide-[#E5E7EB]">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <div key={i} className="flex items-center justify-between gap-4 py-2.5">
-                  <Sk className="h-3.5 w-28 rounded" />
-                  <Sk className="h-3.5 w-32 rounded" />
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="card-elevation flex flex-col gap-3 rounded-[24px] border border-[#E5E7EB] bg-white p-5">
-            <Sk className="h-5 w-52 rounded-lg" />
-            <div className="divide-y divide-[#E5E7EB]">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="flex items-center justify-between gap-4 py-2.5">
-                  <Sk className="h-3.5 w-24 rounded" />
-                  <Sk className="h-3.5 w-32 rounded" />
-                </div>
-              ))}
-            </div>
+          <div className="mt-6 space-y-1.5 border-t border-[#E5E7EB] pt-5">
+            <Sk className="h-3 w-36 rounded" />
+            <Sk className="h-4 w-3/4 max-w-full rounded" />
           </div>
         </div>
       </div>

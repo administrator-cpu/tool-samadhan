@@ -132,14 +132,9 @@ export default function CustomerWifiPage() {
 
       {/* Row 2: Full-Width Technical Setup Details (1-col until lg so 768px never collides; stacks vertically on < sm) */}
       <section className="card-elevation flex flex-col gap-4 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6 lg:p-7">
-        <div>
-          <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
-            Technical Setup Details
-          </h2>
-          <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
-            Always visible for you or your technician.
-          </p>
-        </div>
+        <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
+          Technical Setup Details
+        </h2>
 
         <div className="grid grid-cols-1 gap-x-10 gap-y-1 lg:grid-cols-2 lg:gap-y-4">
           <div className="flex flex-col items-start gap-2 border-b border-[#E5E7EB] py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">

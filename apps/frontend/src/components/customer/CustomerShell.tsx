@@ -9,7 +9,6 @@ import {
   Headphones,
   Home,
   LogOut,
-  MapPin,
   ReceiptText,
   Router,
   UserRound,
@@ -67,7 +66,6 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
   const profile = overview?.profile;
   const snapshot = overview?.snapshot;
   const isOnline = snapshot?.online === true;
-  const locationSubtitle = profile?.popArea || snapshot?.nasStatus?.popName || "Home Fiber";
   const isLocationLoading = loadingOverview && !overview;
 
   const kycPending = (profile?.kycStatus || "").toLowerCase() === "pending";
@@ -231,20 +229,12 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
             <div
               aria-hidden={collapsed}
               className={`flex flex-col items-center overflow-hidden transition-all duration-300 ${
-                collapsed ? "max-h-0 opacity-0" : "mt-1 max-h-16 opacity-100"
+                collapsed ? "max-h-0 opacity-0" : "mt-1 max-h-10 opacity-100"
               }`}
             >
               <span className="whitespace-nowrap font-outfit text-[18px] font-extrabold leading-tight tracking-tight text-zinc-900">
                 Samadhan
               </span>
-              {isLocationLoading ? (
-                <span className="skeleton-shimmer mt-1.5 inline-block h-[21px] w-24 rounded-full" aria-hidden="true" />
-              ) : (
-                <span className="mt-1 inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-0.5 text-[11px] font-medium text-zinc-500">
-                  <MapPin className="h-3 w-3 shrink-0 text-zinc-400" aria-hidden="true" />
-                  <span className="max-w-[136px] truncate">{locationSubtitle}</span>
-                </span>
-              )}
             </div>
           </Link>
 
@@ -347,15 +337,8 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
           <header className="flex items-center justify-between gap-2 border-b border-[#E5E7EB] bg-white px-3 py-2.5 md:hidden">
             <Link href="/customer" className="flex items-center gap-2 min-w-0">
               <Sticker name="samadhan-logo" size={28} alt="Samadhan" />
-              <div className="min-w-0">
-                <div className="truncate font-outfit text-[15px] font-extrabold leading-tight text-zinc-900">
-                  Samadhan
-                </div>
-                {isLocationLoading ? (
-                  <div className="skeleton-shimmer mt-0.5 h-3 w-20 rounded" aria-hidden="true" />
-                ) : (
-                  <div className="truncate text-[11px] leading-tight text-zinc-500">{locationSubtitle}</div>
-                )}
+              <div className="truncate font-outfit text-[15px] font-extrabold leading-tight text-zinc-900">
+                Samadhan
               </div>
             </Link>
             <div className="shrink-0">

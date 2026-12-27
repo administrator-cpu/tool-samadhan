@@ -171,7 +171,7 @@ export default function CustomerHelpPage() {
               {filter === "active" ? "No live complaints right now" : "No support tickets yet"}
             </h3>
             <p className="mt-1 max-w-sm text-[14px] text-zinc-500">
-              Your WiFi looks healthy. If anything ever slows down, report a problem in under 1 minute.
+              If you face any WiFi issue, raise a request anytime and our team will help you out.
             </p>
             <Link
               href="/customer/help/new"
