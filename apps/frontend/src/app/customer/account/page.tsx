@@ -134,7 +134,7 @@ export default function CustomerAccountPage() {
             <p className="text-[13px] text-zinc-500 sm:text-[14px]">
               {isKycVerified
                 ? "Your telecom KYC verification is complete and compliant with DoT guidelines."
-                : "Upload your signed CAF form or contact your local service partner to complete verification and avoid service interruption."}
+                : "Upload your signed CAF form or contact our support team to complete verification and avoid service interruption."}
             </p>
 
             {!isKycVerified && (
@@ -150,7 +150,7 @@ export default function CustomerAccountPage() {
                     href={`tel:${profile.resellerPhone}`}
                     className="w-full rounded-full border border-[#D4D4D8] bg-white px-4 py-2.5 text-center text-[13px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 sm:w-auto"
                   >
-                    Call Partner ({profile.resellerPhone})
+                    Call Support ({profile.resellerPhone})
                   </a>
                 )}
               </div>
@@ -179,7 +179,7 @@ export default function CustomerAccountPage() {
                 <div className="min-w-0">
                   <p className="text-[14px] font-semibold text-zinc-900">No documents uploaded yet</p>
                   <p className="text-[12px] text-zinc-500">
-                    Your local partner{profile?.resellerName ? ` (${profile.resellerName})` : ""} will upload your CAF &amp; ID proof.
+                    Our team will upload your CAF &amp; ID proof once verified.
                   </p>
                 </div>
               </div>
@@ -306,35 +306,21 @@ export default function CustomerAccountPage() {
             </dl>
           </article>
 
-          {/* Local Service Partner & Area POP */}
+          {/* Connection & Support */}
           <article className="card-elevation flex flex-col gap-3 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-5">
             <h2 className="font-outfit text-[16px] font-extrabold text-zinc-900">
-              Local Service Partner &amp; Area POP
+              Connection &amp; Support
             </h2>
             <dl className="flex flex-col divide-y divide-[#E5E7EB] text-[13px]">
-              <div className="flex flex-col items-start gap-0.5 py-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                <dt className="shrink-0 text-zinc-500">Service Provider</dt>
-                <dd className="break-words text-left font-semibold leading-snug text-zinc-900 sm:text-right">
-                  {profile?.resellerName || "Your Service Provider"}
-                  {profile?.resellerCode ? (
-                    <>
-                      {" "}
-                      <span className="whitespace-nowrap">({profile.resellerCode})</span>
-                    </>
-                  ) : (
-                    ""
-                  )}
-                </dd>
-              </div>
               <div className="flex flex-col items-start gap-0.5 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                <dt className="shrink-0 text-zinc-500">Area POP</dt>
+                <dt className="shrink-0 text-zinc-500">Area Hub</dt>
                 <dd className="break-words text-left font-semibold text-zinc-900 sm:text-right">
                   {overview?.snapshot?.nasStatus?.popName || profile?.popArea || "Local Hub"}
                 </dd>
               </div>
               {SUPPORT_PHONE_CONFIG.enabled && profile?.resellerPhone && (
                 <div className="flex items-center justify-between gap-3 py-2">
-                  <dt className="shrink-0 text-zinc-500">Partner Support</dt>
+                  <dt className="shrink-0 text-zinc-500">Support Helpline</dt>
                   <dd className="font-mono font-semibold text-[#B80056]">
                     <a href={`tel:${profile.resellerPhone}`} className="hover:underline">
                       {profile.resellerPhone}

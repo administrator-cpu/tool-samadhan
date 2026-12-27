@@ -35,7 +35,7 @@ export function CopyValue({ value, label, className = "" }: CopyValueProps) {
     <button
       type="button"
       onClick={handleCopy}
-      className={`copyable-value max-w-full break-all shrink-0 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-left font-mono text-[13px] font-semibold tabular-nums text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBCFE8] sm:px-3.5 ${className}`}
+      className={`copyable-value max-w-full break-all shrink-0  px-3 py-1.5 text-left font-mono text-[13px] font-semibold tabular-nums text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBCFE8] sm:px-3.5 ${className}`}
     >
       {value}
     </button>

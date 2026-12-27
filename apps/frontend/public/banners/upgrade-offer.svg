@@ -1,0 +1,218 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" fill="none">
+  <defs>
+    <linearGradient id="bgGradS" x1="0" y1="0" x2="1200" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF7FA" />
+      <stop offset="52%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#FFF5E6" />
+    </linearGradient>
+
+    <radialGradient id="routerGlowS" cx="896" cy="196" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFB900" stop-opacity="0.13" />
+      <stop offset="55%" stop-color="#FF007A" stop-opacity="0.07" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Ultra-subtle organic paper/crayon edge softness (~15% gentle warmth, 85% crisp clean form) -->
+    <filter id="gentleCrayon" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.6" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+
+    <filter id="cardShadowS" x="-15%" y="-15%" width="130%" height="145%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#18181B" flood-opacity="0.08" />
+    </filter>
+    <filter id="routerLiftS" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="10" stdDeviation="11" flood-color="#18181B" flood-opacity="0.09" />
+    </filter>
+
+    <linearGradient id="routerTopGrad" x1="800" y1="210" x2="1000" y2="245" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#F1F5F9" />
+    </linearGradient>
+    <linearGradient id="routerBodyGrad" x1="790" y1="240" x2="1010" y2="298" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC" />
+      <stop offset="65%" stop-color="#E9EFF6" />
+      <stop offset="100%" stop-color="#DCE4EE" />
+    </linearGradient>
+  </defs>
+
+  <!-- Calm warm canvas -->
+  <rect width="1200" height="360" fill="url(#bgGradS)" />
+  <rect width="1200" height="360" fill="url(#routerGlowS)" />
+
+  <!-- Subtle architectural concentric arcs on right -->
+  <circle cx="896" cy="198" r="144" stroke="#F5D0E0" stroke-width="1" stroke-opacity="0.55" />
+  <circle cx="896" cy="198" r="206" stroke="#FDE2C4" stroke-width="1" stroke-opacity="0.55" />
+  <circle cx="896" cy="198" r="268" stroke="#E5E7EB" stroke-width="1" stroke-opacity="0.45" />
+
+  <!-- LEFT 60%: Clean Editorial Typography Rail (x = 64) -->
+  <rect x="64" y="44" width="176" height="30" rx="15" fill="#FFF0F6" stroke="#FBCFE8" stroke-width="1" />
+  <text x="152" y="64" text-anchor="middle" font-family="system-ui, -apple-system, 'Plus Jakarta Sans', 'Outfit', sans-serif" font-size="11.5" font-weight="800" letter-spacing="1.1" fill="#B80056">LIMITED TIME OFFER</text>
+
+  <text x="64" y="128" font-family="'Outfit', system-ui, -apple-system, sans-serif" font-size="42" font-weight="800" letter-spacing="-0.8" fill="#18181B">Pay for 5 Months,</text>
+  <text x="64" y="178" font-family="'Outfit', system-ui, -apple-system, sans-serif" font-size="42" font-weight="800" letter-spacing="-0.8" fill="#18181B">Get <tspan fill="#D80066">1 Month Free</tspan></text>
+
+  <!-- Subtle warm crayon underline optically matched to "1 Month Free" -->
+  <path d="M 138 190 C 194 185, 260 184, 326 187 C 350 188, 368 187, 384 189" stroke="#FFB900" stroke-width="6" stroke-linecap="round" opacity="0.88" filter="url(#gentleCrayon)" />
+  <path d="M 148 194 C 212 191, 286 190, 372 192" stroke="#FF6B35" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+
+  <text x="64" y="226" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="18" font-weight="500" fill="#52525B">Upgrade to 100 Mbps Unlimited Fiber · Zero installation fee</text>
+
+  <rect x="64" y="256" width="188" height="48" rx="24" fill="#3B4254" />
+  <text x="158" y="285" text-anchor="middle" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">Upgrade Now →</text>
+
+  <text x="272" y="285" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="500" fill="#71717A">Free dual-band router setup included</text>
+
+  <!-- RIGHT 40%: Ultra-Clear WiFi Router with Gentle Spread Crayon Warmth (Center x = 896) -->
+  <g filter="url(#routerLiftS)">
+    <!-- Tiny crisp golden sparkle (top-left open space) -->
+    <g filter="url(#gentleCrayon)">
+      <path d="M 768 88 L 772 99 L 783 103 L 772 107 L 768 118 L 764 107 L 753 103 L 764 99 Z" fill="#FFB900" stroke="#D97706" stroke-width="1.8" stroke-linejoin="round" />
+      <circle cx="768" cy="103" r="2.2" fill="#FFF3C4" />
+    </g>
+
+    <!-- 3 Crisp Concentric WiFi Waves + Round Dot (Zero muddy brown, evenly spread subtle highlight) -->
+    <g filter="url(#gentleCrayon)" stroke-linecap="round" fill="none">
+      <!-- Outer Sunny Gold Wave -->
+      <path d="M 822 126 A 104 104 0 0 1 970 126" stroke="#D97706" stroke-width="16.5" />
+      <path d="M 822 126 A 104 104 0 0 1 970 126" stroke="#FFB900" stroke-width="12.5" />
+      <path d="M 836 116 A 99 99 0 0 1 956 116" stroke="#FFE07D" stroke-width="4" opacity="0.72" />
+
+      <!-- Middle Coral-Orange Wave -->
+      <path d="M 843 150 A 74 74 0 0 1 949 150" stroke="#C22B10" stroke-width="16" />
+      <path d="M 843 150 A 74 74 0 0 1 949 150" stroke="#FF5E3A" stroke-width="12" />
+      <path d="M 855 141 A 69 69 0 0 1 937 141" stroke="#FF9E85" stroke-width="3.8" opacity="0.7" />
+
+      <!-- Inner Magenta Wave -->
+      <path d="M 865 174 A 44 44 0 0 1 927 174" stroke="#A3004D" stroke-width="15.5" />
+      <path d="M 865 174 A 44 44 0 0 1 927 174" stroke="#FA0077" stroke-width="11.5" />
+      <path d="M 874 167 A 39 39 0 0 1 918 167" stroke="#FF85BD" stroke-width="3.5" opacity="0.68" />
+    </g>
+
+    <!-- WiFi Center Dot -->
+    <g filter="url(#gentleCrayon)">
+      <circle cx="896" cy="192" r="10" fill="#FA0077" stroke="#A3004D" stroke-width="2.2" />
+      <circle cx="893" cy="189" r="3.2" fill="#FF99C8" opacity="0.85" />
+    </g>
+
+    <!-- Dual Clean Antennas (seamlessly joined behind router deck) -->
+    <g filter="url(#gentleCrayon)">
+      <!-- Left Antenna -->
+      <path d="M 818 242 L 806 168" stroke="#64748B" stroke-width="13.5" stroke-linecap="round" />
+      <path d="M 818 242 L 806 168" stroke="#E2E8F0" stroke-width="9" stroke-linecap="round" />
+      <path d="M 815 234 L 805 172" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.85" />
+      <!-- Right Antenna -->
+      <path d="M 974 242 L 986 168" stroke="#64748B" stroke-width="13.5" stroke-linecap="round" />
+      <path d="M 974 242 L 986 168" stroke="#E2E8F0" stroke-width="9" stroke-linecap="round" />
+      <path d="M 972 234 L 983 172" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.85" />
+    </g>
+
+    <!-- Sleek Router Chassis (75% crisp smooth form + subtle distributed painterly highlights) -->
+    <g filter="url(#gentleCrayon)">
+      <!-- Top Angled Deck -->
+      <path d="M 792 246 L 814 222 C 818 218 823 216 829 216 L 963 216 C 969 216 974 218 978 222 L 1000 246 Z" fill="url(#routerTopGrad)" stroke="#64748B" stroke-width="2.4" stroke-linejoin="round" />
+      <!-- Subtle painterly gleam along top deck -->
+      <path d="M 832 224 L 958 224" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.9" />
+
+      <!-- Main Front Panel -->
+      <rect x="786" y="242" width="220" height="52" rx="16" fill="url(#routerBodyGrad)" stroke="#64748B" stroke-width="2.6" />
+
+      <!-- Subtle evenly spread crayon shading (top edge gleam + soft bottom bevel — zero blotches) -->
+      <path d="M 804 247 L 988 247" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.9" />
+      <path d="M 806 288 C 858 290, 934 290, 986 288" stroke="#CBD5E1" stroke-width="4.5" stroke-linecap="round" opacity="0.7" />
+      <ellipse cx="834" cy="256" rx="22" ry="4" fill="#FFFFFF" opacity="0.55" />
+      <ellipse cx="942" cy="256" rx="24" ry="4" fill="#FFFFFF" opacity="0.45" />
+
+      <!-- 3 Crisp Jewel LEDs -->
+      <circle cx="822" cy="268" r="8.5" fill="#10B981" stroke="#047857" stroke-width="2" />
+      <circle cx="819.5" cy="265.5" r="2.6" fill="#A7F3D0" opacity="0.9" />
+
+      <circle cx="848" cy="268" r="6.5" fill="#FA0077" stroke="#A3004D" stroke-width="1.8" />
+      <circle cx="846" cy="266" r="2" fill="#FF99C8" opacity="0.9" />
+
+      <circle cx="870" cy="268" r="6.5" fill="#FFB900" stroke="#D97706" stroke-width="1.8" />
+      <circle cx="868" cy="266" r="2" fill="#FEF08A" opacity="0.9" />
+
+      <!-- Crisp Vent Slot -->
+      <rect x="932" y="264" width="48" height="8" rx="4" fill="#94A3B8" opacity="0.75" />
+    </g>
+  </g>
+
+  <!-- Top-Right Speed Badge (Cleanly separated with generous breathing room!) -->
+  <g filter="url(#cardShadowS)">
+    <rect x="982" y="28" width="196" height="68" rx="16" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.2" />
+    <g transform="translate(994, 38) scale(0.185)">
+      <path d="M100 76l2 -1 6 2 4 3 3 6 1 3 -2 8 -5 5 -18 6 -9 5 -9 6 -9 9 -11 15 -7 17 -4 18 0 18 -2 6 -3 4 -5 2 -6 1 -5 -2 -3 -2 -2 -4 -2 -5 0 -25 2 -8 4 -14 6 -14 5 -10 12 -16 8 -8 11 -8 8 -6 11 -5Z" fill="#cbd5e1" fill-rule="evenodd"/>
+  <path d="M101 76l4 0 4 2 5 4 1 4 1 4 -2 7 -4 4 -21 8 -8 5 -9 7 -1 0 -1 -4 1 -6 5 -3 3 2 7 -4 5 -4 1 -4 -1 -1 -5 3 -2 0 2 -8 -2 -2 -14 0 -1 -1 2 -1 7 1 4 -2 3 -1 5 1 2 3 2 -1 1 0 -2 -4 1 -2 -1 -3 2 -1 0 -2ZM62 118l3 1 3 5 -9 9 -2 1 1 -4 -3 -3 4 -3 -2 -5 4 1ZM42 127l1 0 2 2 -3 5 -5 2 -3 0 -1 -1 2 -2 2 0 1 -1ZM48 129l1 0 1 2 -4 1ZM54 138l1 0 0 1 -6 12 -4 2 -3 4 -1 0 -1 -2 0 -6 3 -2 3 -6ZM30 152l1 0 1 1 -1 2 -2 7 -6 7 1 2 14 -6 1 -1 -1 -3 4 -3 3 0 1 0 -2 6 -1 1 -1 -1 -1 0 3 2 -3 23 1 3 -1 8 -4 6 -5 2 -2 0 -4 -3 -2 -3 0 -1 7 -3 0 -3 1 -1 0 -6 3 -1 4 1 1 -1 -2 -7 -4 -3 1 -2 -2 -2 1 -3 -4 0 -5 2 -2 -1 -2 -2 0 -2 3 -5 2 -7 -2 -2Z" fill="#c2ccdc" fill-rule="evenodd"/>
+  <path d="M101 76l4 0 4 2 5 4 1 4 1 4 -2 7 -5 4 -3 2 -9 2 -4 3 -4 0 -7 5 -2 0 -1 -1 1 -2 8 -3 5 -6 1 -10 3 -2 -3 -3 2 -3 -2 -2 3 -2 0 -2ZM89 91l1 2 -1 2 -1 -2ZM76 112l1 0 2 1 0 2 -7 5 -1 -3 1 -4 1 -1 2 2ZM64 122l1 0 2 2 -7 2 1 -3 2 0ZM49 141l3 0 1 1 -2 5 -5 -1ZM41 150l2 0 1 1 -3 3 -1 -2ZM27 158l1 1 0 2 -4 5ZM43 159l2 0 0 3 -1 1 -2 -1 0 -2ZM39 166l4 1 0 5 -1 2 -5 -1 -2 -1 3 -3 -3 -1ZM36 191l2 0 3 3 0 3 -1 4 -2 3 -2 2 -6 1 -3 -5 5 -3 1 -3 2 -1 -1 -2Z" fill="#b3c0d3" fill-rule="evenodd"/>
+  <path d="M109 78l2 1 3 3 -1 2 -4 -2 -7 0 0 -2ZM108 84l7 2 -2 4 2 3 -1 3 -5 5 -7 3 -3 0 -1 -2 1 -6 -1 -3 4 1 1 -2 -2 -2 -3 -2 0 -2 4 -1 4 2 2 -1Z" fill="#a8b7cc" fill-rule="evenodd"/>
+  <path d="M102 76l7 2 3 2 2 3 2 7 -2 6 -5 6 -18 6 -6 3 5 -4 18 -8 6 -7 0 -5 -3 -7 -6 -4ZM83 112l1 0 -11 7 -9 9 -9 12 -6 12 -3 8 -4 14 0 5 0 17 -2 6 -3 4 -5 2 -6 1 -6 -2 -4 -6 -2 -6 0 -24 4 -17 -2 22 1 4 1 3 0 10 4 8 5 2 4 0 5 -3 1 -3 0 -15 -1 -3 1 -5 2 -5 1 -4 3 -5 1 -4 3 -5 0 -3 7 -11 3 -4 2 -1 6 -8 12 -10ZM23 141l0 2 -2 3Z" fill="#64748b" fill-rule="evenodd"/>
+  <path d="M113 98l-1 1 -3 3 -14 4 7 -2 7 -4ZM53 142l1 0 -3 5 1 -3ZM49 151l-3 9 -4 14 0 5 0 17 -2 6 -3 4 -4 2 -6 1 -5 -1 -4 -3 -3 -4 -1 -6 0 -7 1 8 5 6 8 4 6 -2 5 -7 0 -16 2 -9 3 -14 2 -4ZM14 172l2 4 -1 2 0 7 -1 1Z" fill="#475569" fill-rule="evenodd"/>
+  <path d="M128 72l15 1 13 3 17 5 13 7 13 9 11 9 2 4 1 3 -1 6 -2 4 -2 3 -5 3 -7 0 -8 -4 -10 -9 -7 -5 -16 -7 -13 -3 -11 -1 -22 2 -8 -4 -3 -5 -2 -6 3 -7 3 -3 3 -2 4 -1Z" fill="#ffb900" fill-rule="evenodd"/>
+  <path d="M167 80l1 0 0 5 2 2 4 0 5 -3 15 9 -3 2 -1 3 -4 1 -2 3 -1 1 2 4 3 -2 2 0 4 -1 1 -5 2 -3 13 11 2 5 0 7 -2 4 -3 3 -6 3 -6 0 -7 -4 -10 -10 -4 -3 -1 -2 4 2 2 -2 -1 -5 5 -6 2 -6 -2 -2 -3 1 -1 2 -3 0 -7 -3 -2 -4 -2 3 -1 -2 1 -1 0 -3 0 -2ZM145 87l1 -1 0 2 -2 3 0 -3ZM148 90l4 1 0 3 -4 0 -1 -2ZM143 91l1 0 2 2 1 3 -2 0 -4 -2 0 -1ZM116 92l2 0 2 4 3 2 2 1 1 1 -15 1 -1 -2 1 -3 2 -2 1 1 1 -1ZM141 96l2 1 0 4 -3 -2ZM133 97l2 0 -1 2 -5 0ZM168 101l2 0 1 1 -1 2 -3 0 -1 2 -4 -2 1 -1 2 0Z" fill="#f19f00" fill-rule="evenodd"/>
+  <path d="M180 86l6 2 6 4 -1 1 -4 0 -2 -2 -2 -3 -1 1 -2 0 -2 2 -2 0 0 -1 3 -1ZM117 97l2 0 2 2 -6 1 0 -2ZM199 98l11 9 2 5 0 7 -2 4 -3 3 -5 3 -4 0 -6 -2 -6 -5 -2 -2 1 -2 5 1 0 -5 4 0 0 -1 -2 -4 4 -1 5 -5 -3 0 -1 0 0 -2ZM181 105l1 0 1 3 2 2 0 6 -4 -7Z" fill="#d98f00" fill-rule="evenodd"/>
+  <path d="M200 106l2 0 -3 3 4 2 3 10 1 -3 0 -6 -1 -3 1 -1 2 1 1 2 2 4 0 3 -3 6 -1 0 -2 -2 -3 1 -1 1 3 3 -1 1 -6 1 -5 -1 -2 -2 5 -4 2 -5 3 0 -1 -5 -3 -2Z" fill="#c28105" fill-rule="evenodd"/>
+  <path d="M158 76l15 5 13 7 22 16 4 5 1 4 -1 6 -2 5 -2 2 -5 3 -8 0 -7 -4 -11 -9 -14 -8 -14 -5 -16 -3 9 -1 3 1 5 0 11 3 7 2 7 4 8 3 7 6 3 4 3 1 4 0 5 -2 1 -4 -1 -7 -6 -4 -11 -13 -2 0 -7 -7 -5 -1 -8 -5 -5 -1Z" fill="#d97706" fill-rule="evenodd"/>
+  <path d="M178 84l8 4 12 8 10 8 4 5 1 4 -1 6 -2 4 -4 5 -4 1 -7 0 -7 -4 -10 -9 -8 -5 -11 -5 -12 -4 3 0 10 3 15 6 3 1 18 13 7 0 3 -1 2 -2 1 -6 0 -5 -2 -4 -4 -4 -2 0 -10 -7 -5 -7Z" fill="#b45309" fill-rule="evenodd"/>
+  <path d="M199 106l6 0 3 1 6 4 15 21 5 10 4 13 4 18 0 22 -1 5 -3 5 -7 4 -4 0 -5 -1 -3 -2 -3 -4 -2 -5 0 -16 -1 -10 -5 -16 -6 -14 -8 -10 -5 -8 0 -5 2 -7 3 -3Z" fill="#ff007a" fill-rule="evenodd"/>
+  <path d="M200 106l5 0 5 2 -1 0 -1 1 1 6 -1 3 -3 1 -2 3 -2 0 0 3 3 1 2 2 -1 1 -1 0 -1 2 5 9 -3 -1 -3 1 1 3 -3 -4 -6 -8 0 -1 2 1 3 -3 -2 -3 -7 1 0 -1 1 -2 -2 -1 0 -1 0 -6 1 1 1 0 2 -4 -1 -1 4 -4ZM229 139l4 2 2 5 1 7 2 2 0 2 0 3 -3 1 -1 3 -1 -2 2 -4 0 -2 -4 0 -1 -3 -4 -1 0 -10 -2 -2ZM217 157l8 1 1 1 -9 4 -3 2 -1 -2ZM229 160l2 0 2 2 -2 1 -2 0 -1 -2ZM239 165l1 0 0 1 2 11 0 18 -1 5 -4 5 -3 3 -3 0 -3 -2 -1 0 0 2 -5 0 -2 -3 -3 -2 -1 -4 3 -1 4 2 6 -9 8 -2 1 -3 -2 1 1 -6 -1 -4 1 -1 2 1 -4 -2 -1 -2ZM226 177l3 0 3 1 1 5 -3 -1ZM216 182l4 1 1 3 -1 1 -5 -3 0 -1Z" fill="#f10083" fill-rule="evenodd"/>
+  <path d="M200 106l5 0 4 1 -2 3 1 6 -4 2 -2 3 -3 0 0 3 -5 0 0 -2 -4 -1 0 -2 4 -2 -1 -3 1 -2 0 -1 4 0 -1 -4ZM197 132l5 -1 3 6 -4 1 -1 1 -5 -7ZM233 145l1 2 1 3 -1 4 -1 0 -1 -3ZM237 155l1 1 0 3 -2 1 0 -1ZM222 158l2 0 1 1 -1 0 -7 2 -2 2 3 -4ZM238 168l2 0 1 3 -1 5 -5 -3 1 -2ZM241 187l0 1 0 5 -1 2 1 4 -4 6 -5 2 -3 -3 3 -3 -1 -2 -1 -1 -3 -1 0 -1 3 -4 5 -2 3 1ZM218 200l7 1 1 3 -5 0 -3 -2 -1 -1Z" fill="#d90076" fill-rule="evenodd"/>
+  <path d="M202 109l2 1 0 6 -1 1 -4 0 1 2 -5 0 2 -2 -1 -3 2 -1 2 -1ZM235 192l3 1 1 1 -1 2 -1 0 1 2 -1 6 -4 -6 -3 -2 2 -2Z" fill="#c2056c" fill-rule="evenodd"/>
+  <path d="M231 139l5 9 4 18 2 12 0 17 -1 5 -4 5 -6 4 -4 0 -5 -1 -3 -2 -3 -4 -1 -3 -1 -3 -1 -22 -4 -16 5 8 3 10 2 2 0 3 0 4 0 4 1 10 4 4 3 1 3 -1 2 -1 3 -3 1 -5 1 -14 0 -9 -2 -2 -1 -13 -2 -5 0 -4 -1 -5Z" fill="#be185d" fill-rule="evenodd"/>
+  <path d="M235 146l4 13 3 14 0 22 -1 5 -4 5 -6 4 -5 0 -4 -1 -3 -2 -3 -4 -1 -3 -1 -3 0 -17 -3 -16 1 1 2 4 0 5 3 7 -1 8 0 7 1 2 3 5 6 3 3 1 5 -2 3 -4 2 -14 -1 -11 1 -8Z" fill="#9d174d" fill-rule="evenodd"/>
+  <path d="M192 130l1 1 -7 9 -33 40 0 12 -1 5 -3 6 -5 5 -7 5 -10 2 -10 -3 -5 -3 -4 -4 -4 -9 -1 -4 -1 -7 3 -7 5 -8 8 -5 8 -2 7 1 6 1Z" fill="#334155" fill-rule="evenodd"/>
+  <path d="M180 145l0 1 -3 4 0 -3ZM171 146l3 2 -1 3 -1 1 -3 -3ZM171 154l2 2 -3 2 0 -2ZM167 160l1 0 0 1 -10 13 -2 0 -4 -3 0 -1 4 0 0 -3 5 -2ZM125 163l2 0 3 6 -1 2 -4 -2 -1 -4ZM118 165l4 0 1 2 -2 3 -3 -1 -1 -3ZM132 166l3 2 1 -1 0 -1 3 0 -1 2 1 0 4 -1 0 6 -1 0 -2 -1 -7 -2ZM148 173l1 0 5 5 -1 1 -4 -3ZM145 175l1 0 3 2 2 5 0 2 -6 3 1 -3 1 -3 -2 -5ZM119 181l4 0 -1 4 -3 0 -3 3 -3 -1 4 -5ZM138 183l1 1 0 6 1 1 5 -3 1 0 4 -1 3 1 0 5 -1 4 -3 5 -1 0 -5 -5 -1 0 2 3 2 4 1 0 0 1 -3 2 -2 3 -7 2 -2 2 -2 0 -2 -1 -1 -2 -5 0 -3 -5 -3 3 -5 0 -1 -2 0 -1 5 1 3 -2 1 -6 -1 -3 2 -3 1 5 2 3 3 1 1 5 2 0 3 -5 2 0 1 0 1 -3 -1 -4 -3 1 -2 -5 1 -2 4 -3ZM121 186l2 0 0 4 -2 3 0 -3 -1 -2ZM104 194l1 0 2 1 6 0 0 2 -3 2 -1 2 4 2 1 1 -3 0 -1 1 -2 0 -2 -5 0 -1 2 -1 -3 0 -2 -3Z" fill="#2d394d" fill-rule="evenodd"/>
+  <path d="M167 161l-3 5 -4 4 -2 1 -1 -3 4 -2ZM126 163l1 1 2 5 0 1 -2 -1 -2 -2 0 -3ZM119 166l2 0 1 1 -3 1 -1 -1ZM133 168l6 2 3 -1 0 1 0 1 -2 0 -6 -1ZM154 171l4 0 0 1 -3 1 -2 -1ZM150 188l2 1 -1 10 -2 2 -6 -5 -3 1 0 1 4 3 0 2 -5 7 -3 0 -3 -2 -6 2 -3 0 -4 -6 1 -4 4 3 3 5 2 0 3 -4 1 2 4 -5 0 -3 -1 -1 0 -2 2 -3 1 0 4 -2ZM105 195l1 1 4 0 2 1 -1 0 -5 0Z" fill="#252d3d" fill-rule="evenodd"/>
+  <path d="M165 163l1 -1 -1 2 -5 5 -2 0 0 -1 4 -2ZM126 164l1 1 1 4 -2 -2ZM143 190l5 0 0 3 3 3 0 2 -3 2 -3 -5 -2 -1 -4 2 -2 0 1 -2 3 -1ZM121 202l3 1 3 5 1 1 -4 0 -4 -5Z" fill="#1e2531" fill-rule="evenodd"/>
+  <path d="M191 133l-5 7 -29 35 0 -2 3 -3 3 -6 5 -5 14 -16 4 -5ZM185 135l1 0 -3 3 -8 5 -2 0ZM166 147l-1 1 -4 4 -5 2 -14 10 -3 1ZM154 177l1 0 -2 4 1 5 -1 6 -1 5 -4 8 -4 4 -7 4 -8 2 -10 -2 -8 -5 -3 -3 -4 -7 -1 -6 0 -7 0 7 2 4 2 6 4 3 10 5 8 0 10 -3 8 -8 2 -6 2 -6 0 -6Z" fill="#0f172a" fill-rule="evenodd"/>
+  <path d="M191 132l1 0 -3 5ZM174 153l1 0 -1 1 -11 13 3 -5ZM162 168l-8 11 0 -3ZM153 182l1 4 -2 11 -3 6 -5 6 -7 4 -8 2 -8 -2 -6 -2 10 2 4 0 6 -2 8 -5 5 -6 3 -6 2 -6Z" fill="#0f172a" fill-rule="evenodd"/>
+  <path d="M213 44l1 0 0 3 -2 22 16 0 4 2 -32 36 -5 4 0 -3 9 -22 0 -3 -2 -2 -13 0 -3 0 -1 -1Z" fill="#ffb900" fill-rule="evenodd"/>
+  <path d="M211 56l1 1 1 2 -1 9 -2 1 -2 -2 0 -1 1 -2 2 -2 -2 0 -1 -4ZM222 70l1 0 1 2 3 0 1 3 -3 4 -7 6 -2 -2 0 -1 1 -2 2 -1 1 -3 2 -1 0 -2 -1 -1ZM196 75l1 0 1 1 -1 5 -6 0 2 -3 1 -2ZM207 76l2 0 2 1 2 -1 2 2 -1 5 -1 1 -2 0 -1 1 0 3 3 1 0 1 -2 0 -2 -2 -4 -6 1 -3ZM208 91l1 0 1 1 -1 2 -1 4 -8 9 -2 1 0 -2 4 -4 -1 -4 -1 -1 1 -4 2 -1Z" fill="#f19f00" fill-rule="evenodd"/>
+  <path d="M211 57l1 0 0 4 -1 -1 -2 1 0 -3ZM209 64l2 0 1 4 -2 0 -2 -1ZM225 72l2 1 0 2 -2 4 -4 2 -1 3 -2 1 -1 -2 0 -2 2 -1 1 -3 2 -1 1 -3ZM208 77l1 0 1 1 -1 9 -3 -5ZM212 77l2 1 -1 4 -1 1 -1 -4ZM197 78l0 1 -1 2 -4 -1 3 -2ZM208 92l1 0 -1 5 -5 6 -1 -6 3 -3 0 -2Z" fill="#d98f00" fill-rule="evenodd"/>
+  <path d="M209 65l2 0 0 3 -2 -1ZM225 72l2 1 0 3 -4 4 -1 0 -2 3 -2 1 -1 -2 3 -1 0 -4 2 0 1 -3ZM207 92l1 1 0 4 -5 5 -1 -4 4 -4Z" fill="#c28105" fill-rule="evenodd"/>
+  <path d="M212 62l0 6 1 1 15 0 4 2 -32 36 -5 4 0 -3 9 -25 -2 -2 -12 0 12 0 3 1 1 5 -2 6 -1 3 1 1 9 -9 6 -8 8 -7 -7 -2 -4 0 -4 -1 -1 -2Z" fill="#d97706" fill-rule="evenodd"/>
+  <path d="M226 70l3 -1 3 1 0 1 -32 36 -5 4 2 -9 7 -17 -1 -3 2 0 0 1 -3 9 -1 7 1 1 8 -6 10 -13 4 -3 5 -6Z" fill="#b45309" fill-rule="evenodd"/>
+  <path d="M125 180l4 -1 5 3 2 2 1 3 0 5 -2 3 -6 3 -6 -2 -3 -2 -1 -3 1 -7 2 -3Z" fill="#ffffff" fill-rule="evenodd"/>
+    </g>
+    <text x="1050" y="53" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="11" font-weight="800" letter-spacing="0.4" fill="#065F46">UNLIMITED</text>
+    <text x="1050" y="80" font-family="'Outfit', system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" fill="#18181B">100 Mbps</text>
+  </g>
+
+  <!-- Bottom-Left Bonus Badge with Ultra-Clear Smooth+Subtle-Crayon Gift Box -->
+  <g filter="url(#cardShadowS)">
+    <rect x="574" y="232" width="198" height="66" rx="16" fill="#FFFFFF" stroke="#FBCFE8" stroke-width="1.2" />
+
+    <!-- Crisp 44x44 Gift Icon (Zero white gaps, hollow open-loop bow, subtle crayon edge warmth) -->
+    <g transform="translate(588, 241)" filter="url(#gentleCrayon)">
+      <!-- Hollow Open-Loop Golden Bow -->
+      <ellipse cx="14.5" cy="9.5" rx="6.2" ry="4" transform="rotate(-20 14.5 9.5)" fill="none" stroke="#D97706" stroke-width="4.4" />
+      <ellipse cx="14.5" cy="9.5" rx="6.2" ry="4" transform="rotate(-20 14.5 9.5)" fill="none" stroke="#FFB900" stroke-width="2.6" />
+      <ellipse cx="27.5" cy="9.5" rx="6.2" ry="4" transform="rotate(20 27.5 9.5)" fill="none" stroke="#D97706" stroke-width="4.4" />
+      <ellipse cx="27.5" cy="9.5" rx="6.2" ry="4" transform="rotate(20 27.5 9.5)" fill="none" stroke="#FFB900" stroke-width="2.6" />
+
+      <!-- Square Pink Gift Box Body -->
+      <rect x="6" y="20" width="30" height="23" rx="4" fill="#FF4D8D" stroke="#BE185D" stroke-width="1.8" />
+      <!-- Subtle spread painterly sheen on box -->
+      <rect x="8.5" y="24" width="6" height="15" rx="3" fill="#FF85B3" opacity="0.55" />
+      <rect x="27.5" y="24" width="5" height="15" rx="2.5" fill="#FF75A8" opacity="0.35" />
+      <!-- Subtle shadow directly under lid -->
+      <rect x="6.9" y="20.6" width="28.2" height="3" fill="#BE185D" opacity="0.35" />
+
+      <!-- Overhanging Rectangular Lid -->
+      <rect x="3.5" y="13.5" width="35" height="8" rx="3" fill="#FF669E" stroke="#BE185D" stroke-width="1.8" />
+      <line x1="7" y1="16" x2="35" y2="16" stroke="#FFA8C8" stroke-width="1.6" stroke-linecap="round" opacity="0.7" />
+
+      <!-- Flush Horizontal & Vertical Golden Ribbon -->
+      <rect x="6.8" y="29" width="28.4" height="5.2" fill="#FFB900" stroke="#D97706" stroke-width="1" />
+      <rect x="17.8" y="14.2" width="6.4" height="28.2" fill="#FFB900" stroke="#D97706" stroke-width="1.1" />
+      <line x1="20.2" y1="16" x2="20.2" y2="40" stroke="#FFE58F" stroke-width="1.5" stroke-linecap="round" opacity="0.8" />
+
+      <!-- Crisp Center Bow Knot -->
+      <circle cx="21" cy="12.5" r="3.4" fill="#FFB900" stroke="#D97706" stroke-width="1.4" />
+      <circle cx="20.2" cy="11.8" r="1.1" fill="#FFF3C4" />
+    </g>
+
+    <text x="640" y="257" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="800" letter-spacing="0.5" fill="#B80056">BONUS</text>
+    <text x="640" y="281" font-family="'Outfit', system-ui, -apple-system, sans-serif" font-size="18.5" font-weight="800" fill="#18181B">1 Month Free</text>
+  </g>
+</svg>

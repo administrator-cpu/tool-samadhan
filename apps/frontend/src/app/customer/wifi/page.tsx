@@ -97,7 +97,7 @@ export default function CustomerWifiPage() {
             <p className="text-[12px] font-medium text-zinc-500">
               {snapshot?.cpe?.wifi?.clients != null ? "Connected Devices" : "Plan Speed"}
             </p>
-            <p className="mt-1 font-outfit text-[16px] font-extrabold tabular-nums text-zinc-900 sm:text-[17px]">
+            <p className="mt-1 font-outfit text-[16px] font-semibold tabular-nums text-zinc-900 sm:text-[17px]">
               {snapshot?.cpe?.wifi?.clients != null
                 ? `${snapshot.cpe.wifi.clients} devices active`
                 : profile?.planDownloadMbps
@@ -108,7 +108,7 @@ export default function CustomerWifiPage() {
 
           <div className="min-w-0">
             <p className="text-[12px] font-medium text-zinc-500">Online Since</p>
-            <p className="mt-1 break-words font-outfit text-[15px] font-extrabold leading-snug tabular-nums text-zinc-900 sm:text-[16px]">
+            <p className="mt-1 break-words font-outfit text-[15px] font-semibold leading-snug tabular-nums text-zinc-900 sm:text-[16px]">
               {snapshot?.lastSession?.startedAt
                 ? `${formatRelativeDate(snapshot.lastSession.startedAt)} (${uptime})`
                 : uptime}
@@ -119,7 +119,7 @@ export default function CustomerWifiPage() {
             <p className="text-[12px] font-medium text-zinc-500">
               {snapshot?.cpe?.wifi?.ssid ? "WiFi Name (SSID)" : "Area Hub"}
             </p>
-            <p className="mt-1 break-words font-outfit text-[15px] font-extrabold leading-snug text-zinc-900 sm:text-[16px]">
+            <p className="mt-1 break-words font-outfit text-[15px] font-semibold leading-snug text-zinc-900 sm:text-[16px]">
               {snapshot?.cpe?.wifi?.ssid ||
                 snapshot?.nasStatus?.nasName ||
                 snapshot?.nasStatus?.popName ||
@@ -174,31 +174,13 @@ export default function CustomerWifiPage() {
             <CopyValue value={profile?.customerNumber} label="Customer ID" />
           </div>
 
-          <div className="flex flex-col items-start gap-1.5 border-b border-[#E5E7EB] py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 lg:border-b-0 lg:py-2">
+          <div className="flex flex-col items-start gap-1.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 lg:col-span-2 lg:py-2">
             <div className="min-w-0">
               <p className="text-[14px] font-semibold text-zinc-900">Connection Type</p>
               <p className="text-[12px] text-zinc-500 sm:text-[13px]">Home Fiber broadband</p>
             </div>
             <span className="font-mono text-[13px] font-medium text-zinc-900 sm:text-right">
               FTTH · {(profile?.connectionType || "PPPoE").toUpperCase()} · {hasStaticIp ? "Static IP" : "Dynamic IP"}
-            </span>
-          </div>
-
-          <div className="flex flex-col items-start gap-1.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 lg:py-2">
-            <div className="min-w-0 shrink-0">
-              <p className="text-[14px] font-semibold text-zinc-900">Local Service Partner</p>
-              <p className="text-[12px] text-zinc-500 sm:text-[13px]">Your local area fiber team</p>
-            </div>
-            <span className="break-words text-left text-[13px] font-semibold text-zinc-900 sm:text-right sm:text-[14px]">
-              {profile?.resellerName || "Your Service Provider"}
-              {profile?.resellerCode ? (
-                <>
-                  {" "}
-                  <span className="whitespace-nowrap">({profile.resellerCode})</span>
-                </>
-              ) : (
-                ""
-              )}
             </span>
           </div>
         </div>

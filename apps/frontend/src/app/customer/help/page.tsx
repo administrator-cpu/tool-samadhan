@@ -33,7 +33,7 @@ function formatActiveStatusLabel(status: string): string {
 }
 
 export default function CustomerHelpPage() {
-  const { fetched, overview, loadingOverview, tickets, loadingTickets, loadTickets, submitTicketRating } =
+  const { fetched, overview, tickets, loadingTickets, loadTickets, submitTicketRating } =
     useCustomerData();
   const [filter, setFilter] = useState<FilterTab>("all");
   const [editRatingTarget, setEditRatingTarget] = useState<CustomerTicketListItem | null>(null);
@@ -45,9 +45,7 @@ export default function CustomerHelpPage() {
     loadTickets();
   }, [loadTickets]);
 
-  const snapshot = overview?.snapshot;
   const providerName = overview?.profile?.resellerName;
-  const isOnline = snapshot?.online === true;
   const helplinePhone = SUPPORT_PHONE_CONFIG.businessNumber;
 
   const activeList = tickets.filter((t) =>
@@ -81,23 +79,9 @@ export default function CustomerHelpPage() {
       {/* Top Header */}
       <header className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-            <h1 className="font-outfit text-[22px] font-extrabold leading-tight text-zinc-900 sm:text-[28px] lg:text-[30px]">
-              Help &amp; Support
-            </h1>
-            {(!fetched.overview || loadingOverview) && !overview ? (
-              <span className="skeleton-shimmer hidden h-7 w-36 rounded-full md:inline-block" aria-hidden="true" />
-            ) : (
-              <span
-                className={`hidden md:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[12px] font-semibold ${
-                  isOnline ? "bg-[#ECFDF5] text-[#065F46]" : "bg-rose-50 text-rose-700"
-                }`}
-              >
-                <span className={`h-2 w-2 rounded-full ${isOnline ? "bg-[#16A34A]" : "bg-rose-600"}`} />
-                <span>{isOnline ? "Your WiFi is Working" : "WiFi Offline"}</span>
-              </span>
-            )}
-          </div>
+          <h1 className="font-outfit text-[22px] font-extrabold leading-tight text-zinc-900 sm:text-[28px] lg:text-[30px]">
+            Help &amp; Support
+          </h1>
           <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
             Track your live and past requests. Click any ticket to open chat and details.
           </p>

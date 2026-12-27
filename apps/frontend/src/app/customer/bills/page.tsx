@@ -177,9 +177,8 @@ export default function CustomerBillsPage() {
             Bills &amp; Recharge is Currently Disabled
           </h2>
           <p className="mt-2 max-w-md text-[14px] leading-relaxed text-zinc-500 sm:text-[15px]">
-            Online billing, plan renewals, and invoices are currently turned off for your account.
-            Please contact {profile?.resellerName || "your service provider"} to enable this
-            section.
+            Online billing, plan renewals, and invoices are currently paused for your connection.
+            Contact our support team to enable online renewals.
           </p>
           <Link
             href="/customer/help/new?topic=bill-recharge"
@@ -274,7 +273,7 @@ export default function CustomerBillsPage() {
             <BillsPlanListSkeleton />
           ) : sortedPlans.length === 0 ? (
             <div className="rounded-xl bg-[#F7F8FA] p-6 text-center text-sm text-zinc-500">
-              No plans available online yet. Contact your local service partner to renew.
+              No plans available online yet. Contact our support team to renew.
             </div>
           ) : (
             <div className="flex flex-col gap-3">
