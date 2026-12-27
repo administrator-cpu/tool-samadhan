@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, FileCheck2, Lock, Upload } from "lucide-react";
+import { FileCheck2, Lock, LogOut, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useCustomerData } from "@/components/customer/CustomerDataContext";
+import { SUPPORT_PHONE_CONFIG } from "@/components/customer/data/config";
 import { formatDateShort } from "@/components/customer/data/formatters";
 import { Sticker } from "@/components/customer/ui/Sticker";
 import { AccountPageSkeleton, KycDocumentsSkeleton } from "@/components/customer/ui/CustomerSkeletons";
@@ -78,12 +79,12 @@ export default function CustomerAccountPage() {
             Account &amp; KYC
           </h1>
           <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[14px]">
-            Manage your telecom ID documents, installation address, and privacy consent.
+            Manage your telecom ID documents and installation address.
           </p>
         </div>
       </header>
 
-      {/* 12-col Split: Left 7 cols (KYC Hero + Documents + Security/Relocation) + Right 5 cols (Personal + Partner + DPDP) */}
+      {/* 12-col Split: Left 7 cols (KYC Hero + Documents) + Right 5 cols (Personal + Partner) */}
       <section className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12 items-start">
         {/* Left 7 cols */}
         <div className="flex flex-col gap-4 sm:gap-5 lg:col-span-7">
@@ -111,7 +112,7 @@ export default function CustomerAccountPage() {
                     CAF No: {kyc?.cafNo || profile?.kycCafNo || "Pending"}
                   </span>
                   <span className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 font-mono text-[12px] tabular-nums text-zinc-900">
-                    Aadhaar: {kyc?.aadhaar || profile?.maskedAadhaar || "Not linked"}
+                    Aadhar: {kyc?.aadhaar || profile?.maskedAadhaar || "Not linked"}
                   </span>
                 </div>
               </div>
@@ -123,7 +124,7 @@ export default function CustomerAccountPage() {
                 CAF No: {kyc?.cafNo || profile?.kycCafNo || "Pending"}
               </span>
               <span className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 font-mono text-[12px] tabular-nums text-zinc-900">
-                Aadhaar: {kyc?.aadhaar || profile?.maskedAadhaar || "Not linked"}
+                Aadhar: {kyc?.aadhaar || profile?.maskedAadhaar || "Not linked"}
               </span>
             </div>
 
@@ -141,7 +142,7 @@ export default function CustomerAccountPage() {
                 >
                   Submit KYC via Support
                 </Link>
-                {profile?.resellerPhone && (
+                {SUPPORT_PHONE_CONFIG.enabled && profile?.resellerPhone && (
                   <a
                     href={`tel:${profile.resellerPhone}`}
                     className="w-full rounded-full border border-[#D4D4D8] bg-white px-4 py-2.5 text-center text-[13px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 sm:w-auto"
@@ -175,7 +176,7 @@ export default function CustomerAccountPage() {
                 <div className="min-w-0">
                   <p className="text-[14px] font-semibold text-zinc-900">No documents uploaded yet</p>
                   <p className="text-[12px] text-zinc-500">
-                    Your local partner ({profile?.resellerName || "FAB5 Fiber"}) will upload your CAF &amp; ID proof.
+                    Your local partner{profile?.resellerName ? ` (${profile.resellerName})` : ""} will upload your CAF &amp; ID proof.
                   </p>
                 </div>
               </div>
@@ -189,7 +190,7 @@ export default function CustomerAccountPage() {
                       </span>
                       <div className="min-w-0">
                         <p className="truncate text-[14px] font-semibold capitalize text-zinc-900">
-                          {doc.kind.replace(/_/g, " ")}
+                          {doc.kind.replace(/_/g, " ").replace(/aadhaar/gi, "aadhar")}
                         </p>
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="truncate font-mono text-[12px] text-zinc-500">
@@ -218,65 +219,6 @@ export default function CustomerAccountPage() {
                 ))}
               </div>
             )}
-          </article>
-
-          {/* Account Security & Relocation Card (Concentric: 24px - 14px = 10px mobile; 28px - 16px = 12px desktop) */}
-          <article className="card-elevation flex flex-col gap-3.5 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:gap-4 sm:rounded-[28px] sm:p-4">
-            <div className="flex items-center justify-between gap-2 px-1.5 pt-1 sm:px-2 sm:pt-1.5">
-              <div className="min-w-0">
-                <h2 className="font-outfit text-[16px] font-extrabold text-zinc-900 sm:text-[17px]">
-                  Account Security &amp; Relocation
-                </h2>
-                <p className="text-[12px] text-zinc-500">
-                  Mobile login protection and home address shifting
-                </p>
-              </div>
-              <span className="shrink-0 rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-semibold text-[#065F46]">
-                Protected
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5">
-              <div className="flex flex-col justify-between gap-3 rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:rounded-[12px]">
-                <div>
-                  <p className="text-[12px] font-semibold text-zinc-900">Portal Login</p>
-                  <p className="mt-0.5 text-[12px] text-zinc-500">
-                    Signed in via{" "}
-                    <span className="font-mono text-zinc-900">{profile?.phone || user?.phone || "—"}</span>
-                  </p>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#065F46]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
-                    <span>Verified mobile</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="text-[12px] font-semibold text-zinc-600 hover:text-zinc-900 hover:underline cursor-pointer"
-                  >
-                    Sign Out
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex flex-col justify-between gap-3 rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:rounded-[12px]">
-                <div>
-                  <p className="text-[12px] font-semibold text-zinc-900">Shifting Homes?</p>
-                  <p className="mt-0.5 text-[12px] text-zinc-500">
-                    Move your FAB5 Fiber line to a new address easily.
-                  </p>
-                </div>
-                <div>
-                  <Link
-                    href="/customer/help/new"
-                    className="inline-block rounded-full border border-[#D4D4D8] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50"
-                  >
-                    Request Address Shift
-                  </Link>
-                </div>
-              </div>
-            </div>
           </article>
         </div>
 
@@ -338,14 +280,10 @@ export default function CustomerAccountPage() {
               Local Service Partner &amp; Area POP
             </h2>
             <dl className="flex flex-col divide-y divide-[#E5E7EB] text-[13px]">
-              <div className="flex items-center justify-between gap-3 py-2">
-                <dt className="shrink-0 text-zinc-500">ISP Brand</dt>
-                <dd className="font-semibold text-zinc-900">FAB5 Fiber</dd>
-              </div>
               <div className="flex flex-col items-start gap-0.5 py-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                <dt className="shrink-0 text-zinc-500">Local Partner</dt>
+                <dt className="shrink-0 text-zinc-500">Service Provider</dt>
                 <dd className="break-words text-left font-semibold leading-snug text-zinc-900 sm:text-right">
-                  {profile?.resellerName || "FAB5 Local Team"}
+                  {profile?.resellerName || "Your Service Provider"}
                   {profile?.resellerCode ? (
                     <>
                       {" "}
@@ -362,7 +300,7 @@ export default function CustomerAccountPage() {
                   {overview?.snapshot?.nasStatus?.popName || profile?.popArea || "Local Hub"}
                 </dd>
               </div>
-              {profile?.resellerPhone && (
+              {SUPPORT_PHONE_CONFIG.enabled && profile?.resellerPhone && (
                 <div className="flex items-center justify-between gap-3 py-2">
                   <dt className="shrink-0 text-zinc-500">Partner Support</dt>
                   <dd className="font-mono font-semibold text-[#B80056]">
@@ -380,24 +318,20 @@ export default function CustomerAccountPage() {
               </div>
             </dl>
           </article>
-
-          {/* DPDP Privacy Consent Card */}
-          <article className="card-elevation flex flex-col gap-2.5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-5">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] px-2.5 py-1 text-[12px] font-semibold text-[#065F46]">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                <span>DPDP Privacy Consent Active</span>
-              </span>
-            </div>
-            <p className="text-[13px] text-zinc-500">
-              {profile?.subscriberCreatedAt
-                ? `Active since ${formatDateShort(profile.subscriberCreatedAt)} · `
-                : ""}
-              Used strictly for DoT telecom KYC compliance and connection support.
-            </p>
-          </article>
         </div>
       </section>
+
+      {/* Mobile-only Sign Out (desktop uses sidebar Sign Out) */}
+      <div className="md:hidden">
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="card-elevation flex w-full items-center justify-center gap-2 rounded-[18px] border border-[#E5E7EB] bg-white px-4 py-3 text-[14px] font-semibold text-zinc-700 transition-colors hover:bg-red-50 hover:text-red-600 cursor-pointer"
+        >
+          <LogOut className="h-4 w-4" />
+          <span>Sign Out</span>
+        </button>
+      </div>
     </div>
   );
 }

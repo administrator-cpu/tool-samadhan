@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, Download, RefreshCw } from "lucide-react";
+import { AlertTriangle, Download } from "lucide-react";
 import { toast } from "sonner";
 import { useCustomerData } from "@/components/customer/CustomerDataContext";
 import {
@@ -27,12 +27,10 @@ export default function CustomerHomePage() {
     plans,
     loadPlans,
     tickets,
-    refreshLine,
     createPaymentLink,
   } = useCustomerData();
 
   const [paying, setPaying] = useState(false);
-  const [refreshingLine, setRefreshingLine] = useState(false);
 
   useEffect(() => {
     loadBills();
@@ -68,12 +66,6 @@ export default function CustomerHomePage() {
     setPaying(true);
     await createPaymentLink({ planId: profile?.planId ?? currentPlan?.id });
     setPaying(false);
-  };
-
-  const handleRefreshLine = async () => {
-    setRefreshingLine(true);
-    await refreshLine();
-    setRefreshingLine(false);
   };
 
   const handleDownloadLatestPdf = async () => {
@@ -117,8 +109,13 @@ export default function CustomerHomePage() {
             {getGreeting()}, {getFirstName(profile?.name)}
           </h1>
           <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
-            FAB5 Fiber · {profile?.popArea || snapshot?.nasStatus?.popName || "Home Fiber"} ·{" "}
-            {profile?.billingType === "postpaid" ? "Postpaid" : "Prepaid"}
+            {[
+              profile?.resellerName,
+              profile?.popArea || snapshot?.nasStatus?.popName || "Home Fiber",
+              profile?.billingType === "postpaid" ? "Postpaid" : "Prepaid",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </p>
         </div>
 
@@ -429,19 +426,6 @@ export default function CustomerHomePage() {
                 {optical ? optical.label.split(" ")[0] : isOnline ? "Strong" : "Offline"}
               </p>
             </div>
-          </div>
-
-          <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-1 sm:gap-3">
-            <button
-              type="button"
-              disabled={refreshingLine}
-              onClick={handleRefreshLine}
-              className="inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 disabled:opacity-60 cursor-pointer sm:w-auto"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${refreshingLine ? "animate-spin" : ""}`} />
-              <span>{refreshingLine ? "Refreshing..." : "Refresh Connection"}</span>
-            </button>
-            <span className="text-[13px] text-zinc-500 sm:text-[14px]">Fixes slow WiFi in 10 seconds</span>
           </div>
         </article>
       </section>

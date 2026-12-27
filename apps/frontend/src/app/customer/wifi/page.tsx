@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { useCustomerData } from "@/components/customer/CustomerDataContext";
 import {
   formatDateShort,
@@ -15,9 +15,8 @@ import { Sticker } from "@/components/customer/ui/Sticker";
 import { WifiPageSkeleton } from "@/components/customer/ui/CustomerSkeletons";
 
 export default function CustomerWifiPage() {
-  const { fetched, overview, loadingOverview, wifi, loadingWifi, loadWifi, refreshLine, resetMac } =
+  const { fetched, overview, loadingOverview, wifi, loadingWifi, loadWifi, resetMac } =
     useCustomerData();
-  const [refreshingLine, setRefreshingLine] = useState(false);
   const [confirmMacOpen, setConfirmMacOpen] = useState(false);
   const [resettingMac, setResettingMac] = useState(false);
 
@@ -36,12 +35,6 @@ export default function CustomerWifiPage() {
   const routerMac = snapshot?.lastSession?.mac || device?.mac || profile?.macBinding || null;
   const hasStaticIp = Boolean(profile?.staticIp);
   const macLocked = Boolean(profile?.macBinding);
-
-  const handleRefreshLine = async () => {
-    setRefreshingLine(true);
-    await refreshLine();
-    setRefreshingLine(false);
-  };
 
   const handleResetMac = async () => {
     setResettingMac(true);
@@ -79,7 +72,7 @@ export default function CustomerWifiPage() {
             My WiFi
           </h1>
           <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
-            Check your live WiFi health, refresh your connection, or view your router setup details.
+            Check your live WiFi health or view your router setup details.
           </p>
         </div>
         <span
@@ -173,21 +166,6 @@ export default function CustomerWifiPage() {
                 </p>
               </div>
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 pt-1 sm:gap-4">
-            <button
-              type="button"
-              disabled={refreshingLine}
-              onClick={handleRefreshLine}
-              className="btn-fab5-primary inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-3 text-[14px] font-extrabold shadow-sm transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer sm:w-auto"
-            >
-              <RefreshCw className={`h-4 w-4 ${refreshingLine ? "animate-spin" : ""}`} />
-              <span>{refreshingLine ? "Refreshing..." : "Refresh Connection"}</span>
-            </button>
-            <span className="text-[13px] text-zinc-500 sm:text-[14px]">
-              Takes ~10 seconds · Does not change your WiFi password
-            </span>
           </div>
         </article>
 
@@ -311,7 +289,7 @@ export default function CustomerWifiPage() {
               <p className="text-[12px] text-zinc-500 sm:text-[13px]">Your local area fiber team</p>
             </div>
             <span className="break-words text-left text-[13px] font-semibold text-zinc-900 sm:text-right sm:text-[14px]">
-              {profile?.resellerName || "FAB5 Fiber"}
+              {profile?.resellerName || "Your Service Provider"}
               {profile?.resellerCode ? (
                 <>
                   {" "}

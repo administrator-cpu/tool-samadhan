@@ -1,5 +1,7 @@
 "use client";
 
+import { SUPPORT_PHONE_CONFIG } from "../data/config";
+
 function Sk({ className = "" }: { className?: string }) {
   return <div className={`skeleton-shimmer rounded-lg ${className}`} aria-hidden="true" />;
 }
@@ -98,10 +100,6 @@ export function HomePageSkeleton() {
               </div>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Sk className="h-10 w-40 rounded-full" />
-            <Sk className="h-4 w-40 rounded-md" />
-          </div>
         </div>
       </div>
     </div>
@@ -137,10 +135,6 @@ export function WifiPageSkeleton() {
                 <Sk className="h-5 w-36 rounded-md" />
               </div>
             ))}
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <Sk className="h-11 w-44 rounded-full" />
-            <Sk className="h-4 w-56 rounded-md" />
           </div>
         </div>
 
@@ -415,7 +409,7 @@ export function AccountPageSkeleton() {
             <Sk className="h-4 w-5/6 rounded" />
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Sk className="h-10 w-44 rounded-full" />
-              <Sk className="h-10 w-44 rounded-full" />
+              {SUPPORT_PHONE_CONFIG.enabled && <Sk className="h-10 w-44 rounded-full" />}
             </div>
           </div>
 
@@ -426,21 +420,6 @@ export function AccountPageSkeleton() {
               <Sk className="h-4 w-44 rounded" />
             </div>
             <KycDocumentsSkeleton />
-          </div>
-
-          {/* Account Security & Relocation */}
-          <div className="card-elevation flex flex-col gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-6">
-            <div className="flex items-center justify-between">
-              <div className="space-y-1.5">
-                <Sk className="h-5 w-52 rounded-lg" />
-                <Sk className="h-3.5 w-60 rounded" />
-              </div>
-              <Sk className="h-5 w-20 rounded-full" />
-            </div>
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <Sk className="h-24 w-full rounded-xl" />
-              <Sk className="h-24 w-full rounded-xl" />
-            </div>
           </div>
         </div>
 
@@ -468,12 +447,6 @@ export function AccountPageSkeleton() {
                 </div>
               ))}
             </div>
-          </div>
-
-          <div className="card-elevation flex flex-col gap-2.5 rounded-[24px] border border-[#E5E7EB] bg-white p-5">
-            <Sk className="h-6 w-48 rounded-full" />
-            <Sk className="h-3.5 w-full rounded" />
-            <Sk className="h-3.5 w-4/5 rounded" />
           </div>
         </div>
       </div>

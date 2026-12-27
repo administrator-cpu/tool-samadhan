@@ -22,7 +22,7 @@ export const DEMO_OVERVIEW: CustomerOverview = {
     address: "Flat 402, Tower B, Maple Heights, Sector 18, Gurugram 122015",
     popArea: "Sector 18, Gurugram",
     planId: "665f1c2a9b3e4d0012ab34cf",
-    planName: "FAB5-100",
+    planName: "MetroNet-100",
     planDownloadMbps: 100,
     planUploadMbps: 100,
     planValidityDays: 30,
@@ -72,7 +72,19 @@ export const DEMO_OVERVIEW: CustomerOverview = {
       popName: "Sector 18, Gurugram",
       openSessions: 412,
     },
-    openIncident: null,
+    openIncident: {
+      id: "inc-demo-01",
+      kind: "maintenance",
+      title: "Area Fiber Maintenance in Progress",
+      status: "investigating",
+      startedAt: hoursAgo(1.2),
+      detectedAt: hoursAgo(1.2),
+      resolvedAt: null,
+      affectedCount: 38,
+      eta: new Date(Date.now() + 2 * 3600 * 1000).toISOString(),
+      message:
+        "Scheduled fiber splicing near Sector 18 Hub-02 may cause brief drops. Our local team is working to restore full speed.",
+    },
     cpe: {
       online: true,
       lastInformAt: new Date().toISOString(),
@@ -176,7 +188,7 @@ export const DEMO_USAGE: CustomerUsageData = {
 export const DEMO_PLANS: CustomerPlanItem[] = [
   {
     id: "665f1c2a9b3e4d0012ab34ce",
-    name: "FAB5-40",
+    name: "MetroNet-40",
     description: null,
     downloadKbps: 40000,
     uploadKbps: 40000,
@@ -191,7 +203,7 @@ export const DEMO_PLANS: CustomerPlanItem[] = [
   },
   {
     id: "665f1c2a9b3e4d0012ab34cf",
-    name: "FAB5-100",
+    name: "MetroNet-100",
     description: null,
     downloadKbps: 100000,
     uploadKbps: 100000,
@@ -206,7 +218,7 @@ export const DEMO_PLANS: CustomerPlanItem[] = [
   },
   {
     id: "665f1c2a9b3e4d0012ab34d0",
-    name: "FAB5-200",
+    name: "MetroNet-200",
     description: "Best for 4K & WFH",
     downloadKbps: 200000,
     uploadKbps: 200000,
@@ -317,7 +329,7 @@ export const DEMO_BILLS: CustomerBillsData = {
   recharges: [
     {
       id: "rch-1",
-      planName: "FAB5-100",
+      planName: "MetroNet-100",
       channel: "online",
       status: "SUCCESS",
       amountPaise: 59900,

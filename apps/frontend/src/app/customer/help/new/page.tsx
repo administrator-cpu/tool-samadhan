@@ -9,13 +9,17 @@ import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useCategoryStore } from "@/store/useCategoryStore";
 import { useCustomerData } from "@/components/customer/CustomerDataContext";
+import { SUPPORT_PHONE_CONFIG } from "@/components/customer/data/config";
 import { Sticker, StickerName } from "@/components/customer/ui/Sticker";
 
-const QUICK_CHIPS = [
+const DEFAULT_QUICK_CHIPS = [
   "Slow since morning",
   "Red light blinking",
   "Already restarted router",
 ];
+
+const DEFAULT_PLACEHOLDER =
+  "Select an issue above or tell us what's happening...";
 
 type CustomerIssueKey = "no-internet" | "slow-browsing" | "bill-recharge" | "other-issue";
 
@@ -25,6 +29,8 @@ interface CustomerIssueOption {
   subtitle: string;
   sticker: StickerName;
   matchKeywords: string[];
+  quickChips: string[];
+  placeholder: string;
 }
 
 const CUSTOMER_ISSUE_OPTIONS: CustomerIssueOption[] = [
@@ -34,6 +40,13 @@ const CUSTOMER_ISSUE_OPTIONS: CustomerIssueOption[] = [
     subtitle: "Red light or offline",
     sticker: "no-internet",
     matchKeywords: ["no internet", "link down", "disconnect", "down", "los"],
+    quickChips: [
+      "Red light blinking",
+      "No internet since morning",
+      "Already restarted router",
+    ],
+    placeholder:
+      "Example: Red light is blinking on the router since 9 AM even after restarting.",
   },
   {
     key: "slow-browsing",
@@ -41,6 +54,13 @@ const CUSTOMER_ISSUE_OPTIONS: CustomerIssueOption[] = [
     subtitle: "Buffering or lag",
     sticker: "slow-wifi",
     matchKeywords: ["slow browsing", "slow wifi", "slow", "latency", "fluctuat"],
+    quickChips: [
+      "Slow since morning",
+      "Buffering on video calls / YouTube",
+      "Frequent WiFi disconnects",
+    ],
+    placeholder:
+      "Example: YouTube and video calls are buffering since morning even near the router.",
   },
   {
     key: "bill-recharge",
@@ -48,13 +68,27 @@ const CUSTOMER_ISSUE_OPTIONS: CustomerIssueOption[] = [
     subtitle: "Payment or GST PDF",
     sticker: "bill-receipt",
     matchKeywords: ["bill", "recharge", "payment", "invoice"],
+    quickChips: [
+      "Paid but plan not activated",
+      "Wrong bill amount",
+      "Plan change request",
+    ],
+    placeholder:
+      "Example: Paid via UPI today morning, but my plan still shows expired.",
   },
   {
     key: "other-issue",
     label: "Other Issue",
-    subtitle: "Password or router",
+    subtitle: "Shifting homes",
     sticker: "help-chat",
     matchKeywords: ["other"],
+    quickChips: [
+      "Shifting to a new address",
+      "Change WiFi name or password",
+      "New router setup",
+    ],
+    placeholder:
+      "Example: Shifting to a new flat next week — please help relocate my fiber line.",
   },
 ];
 
@@ -96,7 +130,7 @@ export default function CustomerReportProblemPage() {
   const profile = overview?.profile;
   const snapshot = overview?.snapshot;
   const isOnline = snapshot?.online === true;
-  const helplinePhone = profile?.resellerPhone || "1800-120-5544";
+  const helplinePhone = SUPPORT_PHONE_CONFIG.businessNumber;
   const autoConnectionId =
     profile?.pppoeUsername ||
     user?.endUserProfile?.pppoe_username ||
@@ -106,15 +140,34 @@ export default function CustomerReportProblemPage() {
     user?.phone ||
     "SUBSCRIBER";
 
+  const activeIssueOption = CUSTOMER_ISSUE_OPTIONS.find((opt) => opt.key === selectedIssue) ?? null;
+  const activeQuickChips = activeIssueOption?.quickChips ?? DEFAULT_QUICK_CHIPS;
+  const activePlaceholder = activeIssueOption?.placeholder ?? DEFAULT_PLACEHOLDER;
+
+  const handleSelectIssue = (nextKey: CustomerIssueKey) => {
+    if (nextKey === selectedIssue) return;
+    if (selectedChips.length > 0 && description.trim() === selectedChips.join(". ")) {
+      setDescription("");
+    }
+    setSelectedChips([]);
+    setSelectedIssue(nextKey);
+  };
+
   const toggleChip = (chip: string) => {
-    setSelectedChips((prev) => {
-      const exists = prev.includes(chip);
-      const next = exists ? prev.filter((c) => c !== chip) : [...prev, chip];
-      if (!exists && !description.toLowerCase().includes(chip.toLowerCase())) {
-        setDescription((cur) => (cur.trim() ? `${cur.trim()}. ${chip}` : chip));
+    const exists = selectedChips.includes(chip);
+    const next = exists ? selectedChips.filter((c) => c !== chip) : [...selectedChips, chip];
+    setSelectedChips(next);
+
+    if (exists) {
+      if (description.trim() === selectedChips.join(". ")) {
+        setDescription(next.join(". "));
       }
-      return next;
-    });
+      return;
+    }
+
+    if (!description.toLowerCase().includes(chip.toLowerCase())) {
+      setDescription((cur) => (cur.trim() ? `${cur.trim()}. ${chip}` : chip));
+    }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -225,14 +278,14 @@ export default function CustomerReportProblemPage() {
           </div>
         </div>
 
-        <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3 py-1.5 font-mono text-[11px] font-medium text-zinc-900 sm:px-3.5 sm:py-2 sm:text-[12px]">
+        {/* <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3 py-1.5 font-mono text-[11px] font-medium text-zinc-900 sm:px-3.5 sm:py-2 sm:text-[12px]">
           <span className={`h-2 w-2 shrink-0 rounded-full ${isOnline ? "bg-[#16A34A]" : "bg-zinc-400"}`} />
           <span className="truncate">
             {[profile?.planName || "Fiber", autoConnectionId, profile?.popArea || snapshot?.nasStatus?.popName]
               .filter(Boolean)
               .join(" · ")}
           </span>
-        </span>
+        </span> */}
       </header>
 
       {/* Calm 2-Column Layout (Left 7 cols Form + Right 5 cols Helpful Guide) */}
@@ -255,7 +308,7 @@ export default function CustomerReportProblemPage() {
                     key={opt.key}
                     type="button"
                     aria-pressed={selected}
-                    onClick={() => setSelectedIssue(opt.key)}
+                    onClick={() => handleSelectIssue(opt.key)}
                     className={`relative flex items-center gap-3 rounded-[12px] p-3.5 text-left transition-colors cursor-pointer sm:gap-3.5 sm:p-4 ${
                       selected
                         ? "border-2 border-[#FF007A] bg-[#FFF0F6]"
@@ -290,7 +343,7 @@ export default function CustomerReportProblemPage() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {QUICK_CHIPS.map((chip) => {
+              {activeQuickChips.map((chip) => {
                 const active = selectedChips.includes(chip);
                 return (
                   <button
@@ -314,7 +367,7 @@ export default function CustomerReportProblemPage() {
               rows={4}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Example: YouTube and video calls are buffering since morning even near the router."
+              placeholder={activePlaceholder}
               className="w-full rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-3 text-[14px] text-zinc-900 placeholder:text-zinc-400 focus:border-[#E1006A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FBCFE8] sm:px-4"
             />
           </div>
@@ -391,8 +444,8 @@ export default function CustomerReportProblemPage() {
         </form>
 
         {/* Right 5 cols: Calm Self-Help & What Happens Next (1:1 Stitch!) */}
-        <aside className="flex flex-col gap-4 sm:gap-5 lg:col-span-5">
-          <article className="card-elevation flex flex-col gap-3.5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-4 sm:rounded-[24px] sm:p-6">
+        {/* <aside className="flex flex-col gap-4 sm:gap-5 lg:col-span-5">
+           <article className="card-elevation flex flex-col gap-3.5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-4 sm:rounded-[24px] sm:p-6">
             <div className="flex items-center gap-3 sm:gap-3.5">
               <Sticker name="router-restart" size={36} alt="Quick refresh" className="sm:h-11 sm:w-11" />
               <div className="min-w-0">
@@ -417,8 +470,8 @@ export default function CustomerReportProblemPage() {
                 <RefreshCw className={`h-3.5 w-3.5 ${refreshingLine ? "animate-spin" : ""}`} />
                 <span>{refreshingLine ? "Refreshing..." : "Refresh Connection Now"}</span>
               </button>
-            </div>
-          </article>
+            </div> 
+          </article> 
 
           <article className="card-elevation flex flex-col gap-3.5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-4 sm:rounded-[24px] sm:p-6">
             <h2 className="font-outfit text-[16px] font-extrabold text-zinc-900 sm:text-[17px]">
@@ -459,21 +512,25 @@ export default function CustomerReportProblemPage() {
                 </div>
               </li>
             </ol>
-          </article>
+          </article> 
 
-          <article className="card-elevation flex flex-col items-start gap-3 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:rounded-[24px] sm:p-5">
-            <div>
-              <p className="text-[13px] font-semibold text-zinc-900">Need urgent phone help?</p>
-              <p className="text-[12px] text-zinc-500">FAB5 Helpline · 8 AM – 10 PM daily</p>
-            </div>
-            <a
-              href={`tel:${helplinePhone}`}
-              className="w-full whitespace-nowrap rounded-full border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2 text-center font-mono text-[13px] font-semibold tabular-nums text-zinc-900 hover:bg-zinc-100 sm:w-auto"
-            >
-              {helplinePhone}
-            </a>
-          </article>
-        </aside>
+          {SUPPORT_PHONE_CONFIG.enabled && (
+            <article className="card-elevation flex flex-col items-start gap-3 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:rounded-[24px] sm:p-5">
+              <div>
+                <p className="text-[13px] font-semibold text-zinc-900">Need urgent phone help?</p>
+                <p className="text-[12px] text-zinc-500">
+                  {profile?.resellerName ? `${profile.resellerName} Helpline` : "Support Helpline"} · {SUPPORT_PHONE_CONFIG.hours}
+                </p>
+              </div>
+              <a
+                href={`tel:${helplinePhone}`}
+                className="w-full whitespace-nowrap rounded-full border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2 text-center font-mono text-[13px] font-semibold tabular-nums text-zinc-900 hover:bg-zinc-100 sm:w-auto"
+              >
+                {helplinePhone}
+              </a>
+            </article>
+          )}
+        </aside> */}
       </section>
     </div>
   );
