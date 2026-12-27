@@ -26,18 +26,22 @@ export interface ResellerAd {
 }
 
 export const RESELLER_ADS_CONFIG = {
-  /** Flip to `false` to hide the promotional offer banner on Home. */
+  /** Flip to `false` to hide the brand/promotional banner slot on Home. */
   enabled: true,
-  /** Demo offer shown until the backend serves live promotional banners in `overview`. */
-  demoAds: [
-    {
-      id: "demo-reseller-offer-1",
-      title: "Pay for 5 Months, Get 1 Month Free — Upgrade to 100 Mbps Unlimited Fiber",
-      subtitle: "Upgrade to 100 Mbps Unlimited Fiber with zero extra installation charges.",
-      imageUrl: "/banners/upgrade-offer.svg",
-      mobileImageUrl: "/banners/upgrade-offer-mobile.svg",
-      ctaLabel: "Upgrade Now →",
-      ctaHref: "/customer/help/new?topic=bill-recharge",
-    },
-  ] as ResellerAd[],
+  /**
+   * Optional partner-uploaded promotional banners.
+   * When empty, Home automatically renders `<PartnerBrandBanner />` dynamically branded
+   * with the subscriber's live partner company name (`profile.resellerName`).
+   */
+  demoAds: [] as ResellerAd[],
+  /** Sample promotional ad used by the dev/demo `Branding | Ads` preview switch on Home. */
+  previewAd: {
+    id: "demo-reseller-offer-1",
+    title: "Pay for 5 Months, Get 1 Month Free — Upgrade to 100 Mbps Unlimited Fiber",
+    subtitle: "Upgrade to 100 Mbps Unlimited Fiber with zero extra installation charges.",
+    imageUrl: "/banners/upgrade-offer.svg",
+    mobileImageUrl: "/banners/upgrade-offer-mobile.svg",
+    ctaLabel: "Upgrade Now →",
+    ctaHref: "/customer/help/new?topic=bill-recharge",
+  } as ResellerAd,
 } as const;

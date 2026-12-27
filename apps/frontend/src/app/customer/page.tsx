@@ -15,6 +15,7 @@ import {
 } from "@/components/customer/data/formatters";
 import { Sticker } from "@/components/customer/ui/Sticker";
 import { HomePageSkeleton } from "@/components/customer/ui/CustomerSkeletons";
+import { PartnerBrandBanner } from "@/components/customer/ui/PartnerBrandBanner";
 
 function formatTicketStatusLabel(status: string): string {
   switch (status) {
@@ -47,6 +48,7 @@ export default function CustomerHomePage() {
 
   const [paying, setPaying] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [bannerView, setBannerView] = useState<"branding" | "ads">("branding");
 
   useEffect(() => {
     if (!BILLING_CONFIG.enabled) return;
@@ -80,13 +82,19 @@ export default function CustomerHomePage() {
   const downloadMbps = profile?.planDownloadMbps ?? currentPlan?.downloadMbps ?? null;
   const latestInvoiceStatus = (latestInvoice?.status || "paid").toLowerCase();
   const latestInvoicePaid = latestInvoiceStatus === "paid" || latestInvoiceStatus === "settled";
+  const showDevSwitch = process.env.NODE_ENV !== "production" || mode === "demo";
   const activeResellerAd = RESELLER_ADS_CONFIG.enabled
     ? RESELLER_ADS_CONFIG.demoAds.find(
         (ad) => !ad.expiresAt || new Date(ad.expiresAt).getTime() > Date.now()
       ) ?? null
     : null;
+  const displayedAd = showDevSwitch
+    ? bannerView === "ads"
+      ? activeResellerAd || RESELLER_ADS_CONFIG.previewAd
+      : null
+    : activeResellerAd;
   const isExternalAdLink = Boolean(
-    activeResellerAd && /^(https?:|tel:|mailto:)/i.test(activeResellerAd.ctaHref)
+    displayedAd && /^(https?:|tel:|mailto:)/i.test(displayedAd.ctaHref)
   );
 
   const handleQuickRecharge = async () => {
@@ -371,88 +379,130 @@ export default function CustomerHomePage() {
         )}
       </article>
 
-      {/* 5. Promotional Offer Banner (Responsive <picture>: 1200×360 desktop >=1024px, 800×450 mobile/tablet <1024px) */}
-      {activeResellerAd && (
-        <section aria-label="Featured offer">
-          {activeResellerAd.imageUrl || activeResellerAd.mobileImageUrl ? (
-            isExternalAdLink ? (
-              <a
-                href={activeResellerAd.ctaHref}
-                target={activeResellerAd.ctaHref.startsWith("http") ? "_blank" : undefined}
-                rel={activeResellerAd.ctaHref.startsWith("http") ? "noopener noreferrer" : undefined}
-                className="group block overflow-hidden rounded-[20px] border border-[#E5E7EB] bg-white sm:rounded-[24px]"
+      {/* 5. Auto-Branded Partner Banner / Partner Ads (with dev/demo Branding | Ads switch) */}
+      {RESELLER_ADS_CONFIG.enabled && (
+        <section
+          aria-label={displayedAd ? "Featured offer" : "Your WiFi network"}
+          className="flex flex-col gap-2"
+        >
+          {showDevSwitch && (
+            <div className="flex justify-end">
+              <div
+                role="group"
+                aria-label="Banner preview mode"
+                className="inline-flex items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-0.5 text-[11px] font-semibold"
               >
-                <picture>
-                  {activeResellerAd.imageUrl && (
-                    <source media="(min-width: 1024px)" srcSet={activeResellerAd.imageUrl} />
-                  )}
-                  <img
-                    src={activeResellerAd.mobileImageUrl || activeResellerAd.imageUrl}
-                    alt={activeResellerAd.title}
-                    className="block h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.01]"
-                  />
-                </picture>
-              </a>
+                <button
+                  type="button"
+                  aria-pressed={bannerView === "branding"}
+                  onClick={() => setBannerView("branding")}
+                  className={`whitespace-nowrap rounded-md px-3 py-1 transition-colors cursor-pointer ${
+                    bannerView === "branding"
+                      ? "bg-white text-zinc-900 shadow-2xs"
+                      : "text-zinc-500 hover:text-zinc-800"
+                  }`}
+                >
+                  Branding
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={bannerView === "ads"}
+                  onClick={() => setBannerView("ads")}
+                  className={`whitespace-nowrap rounded-md px-3 py-1 transition-colors cursor-pointer ${
+                    bannerView === "ads"
+                      ? "bg-white text-[#B80056] shadow-2xs"
+                      : "text-zinc-500 hover:text-zinc-800"
+                  }`}
+                >
+                  Ads
+                </button>
+              </div>
+            </div>
+          )}
+
+          {displayedAd ? (
+            displayedAd.imageUrl || displayedAd.mobileImageUrl ? (
+              isExternalAdLink ? (
+                <a
+                  href={displayedAd.ctaHref}
+                  target={displayedAd.ctaHref.startsWith("http") ? "_blank" : undefined}
+                  rel={displayedAd.ctaHref.startsWith("http") ? "noopener noreferrer" : undefined}
+                  className="group block overflow-hidden rounded-[20px] border border-[#E5E7EB] bg-white sm:rounded-[24px]"
+                >
+                  <picture>
+                    {displayedAd.imageUrl && (
+                      <source media="(min-width: 1024px)" srcSet={displayedAd.imageUrl} />
+                    )}
+                    <img
+                      src={displayedAd.mobileImageUrl || displayedAd.imageUrl}
+                      alt={displayedAd.title}
+                      className="block h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.01]"
+                    />
+                  </picture>
+                </a>
+              ) : (
+                <Link
+                  href={displayedAd.ctaHref}
+                  className="group block overflow-hidden rounded-[20px] border border-[#E5E7EB] bg-white sm:rounded-[24px]"
+                >
+                  <picture>
+                    {displayedAd.imageUrl && (
+                      <source media="(min-width: 1024px)" srcSet={displayedAd.imageUrl} />
+                    )}
+                    <img
+                      src={displayedAd.mobileImageUrl || displayedAd.imageUrl}
+                      alt={displayedAd.title}
+                      className="block h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.01]"
+                    />
+                  </picture>
+                </Link>
+              )
             ) : (
-              <Link
-                href={activeResellerAd.ctaHref}
-                className="group block overflow-hidden rounded-[20px] border border-[#E5E7EB] bg-white sm:rounded-[24px]"
-              >
-                <picture>
-                  {activeResellerAd.imageUrl && (
-                    <source media="(min-width: 1024px)" srcSet={activeResellerAd.imageUrl} />
+              <article className="card-elevation flex flex-col gap-4 rounded-[20px] border border-[#F5D0E0] bg-gradient-to-r from-[#FFF7FA] via-white to-[#FFFBF2] p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:rounded-[24px] sm:p-6 lg:p-7">
+                <div className="flex min-w-0 items-start gap-3.5 sm:items-center sm:gap-4">
+                  <div className="hidden shrink-0 sm:block">
+                    <Sticker name="speed-bolt" size={44} alt="" />
+                  </div>
+                  <div className="min-w-0">
+                    {displayedAd.badge && (
+                      <span className="inline-block rounded-full bg-[#FFF0F6] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] text-[#B80056]">
+                        {displayedAd.badge}
+                      </span>
+                    )}
+                    <h2 className="mt-1 font-outfit text-[18px] font-extrabold leading-snug text-zinc-900 sm:text-[20px]">
+                      {displayedAd.title}
+                    </h2>
+                    {displayedAd.subtitle && (
+                      <p className="mt-0.5 text-[13px] text-zinc-600 sm:text-[14px]">
+                        {displayedAd.subtitle}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="shrink-0">
+                  {isExternalAdLink ? (
+                    <a
+                      href={displayedAd.ctaHref}
+                      target={displayedAd.ctaHref.startsWith("http") ? "_blank" : undefined}
+                      rel={displayedAd.ctaHref.startsWith("http") ? "noopener noreferrer" : undefined}
+                      className="btn-fab5-slate inline-flex w-full items-center justify-center whitespace-nowrap rounded-full px-5 py-2.5 text-[13px] font-semibold transition-opacity hover:opacity-95 sm:w-auto"
+                    >
+                      {displayedAd.ctaLabel}
+                    </a>
+                  ) : (
+                    <Link
+                      href={displayedAd.ctaHref}
+                      className="btn-fab5-slate inline-flex w-full items-center justify-center whitespace-nowrap rounded-full px-5 py-2.5 text-[13px] font-semibold transition-opacity hover:opacity-95 sm:w-auto"
+                    >
+                      {displayedAd.ctaLabel}
+                    </Link>
                   )}
-                  <img
-                    src={activeResellerAd.mobileImageUrl || activeResellerAd.imageUrl}
-                    alt={activeResellerAd.title}
-                    className="block h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.01]"
-                  />
-                </picture>
-              </Link>
+                </div>
+              </article>
             )
           ) : (
-            <article className="card-elevation flex flex-col gap-4 rounded-[20px] border border-[#F5D0E0] bg-gradient-to-r from-[#FFF7FA] via-white to-[#FFFBF2] p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:rounded-[24px] sm:p-6 lg:p-7">
-              <div className="flex items-start gap-3.5 min-w-0 sm:items-center sm:gap-4">
-                <div className="hidden shrink-0 sm:block">
-                  <Sticker name="speed-bolt" size={44} alt="" />
-                </div>
-                <div className="min-w-0">
-                  {activeResellerAd.badge && (
-                    <span className="inline-block rounded-full bg-[#FFF0F6] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] text-[#B80056]">
-                      {activeResellerAd.badge}
-                    </span>
-                  )}
-                  <h2 className="mt-1 font-outfit text-[18px] font-extrabold leading-snug text-zinc-900 sm:text-[20px]">
-                    {activeResellerAd.title}
-                  </h2>
-                  {activeResellerAd.subtitle && (
-                    <p className="mt-0.5 text-[13px] text-zinc-600 sm:text-[14px]">
-                      {activeResellerAd.subtitle}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="shrink-0">
-                {isExternalAdLink ? (
-                  <a
-                    href={activeResellerAd.ctaHref}
-                    target={activeResellerAd.ctaHref.startsWith("http") ? "_blank" : undefined}
-                    rel={activeResellerAd.ctaHref.startsWith("http") ? "noopener noreferrer" : undefined}
-                    className="btn-fab5-slate inline-flex w-full items-center justify-center whitespace-nowrap rounded-full px-5 py-2.5 text-[13px] font-semibold transition-opacity hover:opacity-95 sm:w-auto"
-                  >
-                    {activeResellerAd.ctaLabel}
-                  </a>
-                ) : (
-                  <Link
-                    href={activeResellerAd.ctaHref}
-                    className="btn-fab5-slate inline-flex w-full items-center justify-center whitespace-nowrap rounded-full px-5 py-2.5 text-[13px] font-semibold transition-opacity hover:opacity-95 sm:w-auto"
-                  >
-                    {activeResellerAd.ctaLabel}
-                  </Link>
-                )}
-              </div>
-            </article>
+            <PartnerBrandBanner companyName={profile?.resellerName} />
           )}
         </section>
       )}

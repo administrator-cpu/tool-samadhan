@@ -66,6 +66,90 @@ export function getInitials(name?: string | null): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+const CORPORATE_STOP_WORDS = new Set([
+  "private",
+  "pvt",
+  "limited",
+  "ltd",
+  "llp",
+  "inc",
+  "opc",
+  "co",
+  "corp",
+  "corporation",
+  "e-platform",
+  "platform",
+  "enterprises",
+  "enterprise",
+  "solutions",
+  "services",
+  "technologies",
+  "technology",
+  "systems",
+  "partners",
+  "partner",
+  "communications",
+  "communication",
+  "telecom",
+  "telecommunications",
+  "infra",
+  "infrastructure",
+  "india",
+  "ventures",
+  "group",
+  "holdings",
+]);
+
+/**
+ * Formats any ISP partner company name into a short, fixed-size display brand name
+ * so large banner typography never shrinks or overflows:
+ * - "Sai Net" -> "Sai Net"
+ * - "Xtreme fiber YYL" -> "Xtreme Fiber"
+ * - "SARTH E-PLATFORM PRIVATE LIMITED" -> "Sarth"
+ * - "MetroNet Partners" -> "MetroNet"
+ */
+export function formatShortBrandName(rawName?: string | null): string {
+  if (!rawName) return "Fiber WiFi";
+  const cleaned = rawName.trim().replace(/\s+/g, " ");
+  if (!cleaned) return "Fiber WiFi";
+
+  const rawWords = cleaned.split(" ");
+  const coreWords: string[] = [];
+  for (const word of rawWords) {
+    const normalized = word.toLowerCase().replace(/[^a-z0-9-]/g, "");
+    if (!normalized) continue;
+    if (coreWords.length > 0 && CORPORATE_STOP_WORDS.has(normalized)) {
+      break;
+    }
+    coreWords.push(word);
+  }
+
+  // Drop trailing 2-3 char uppercase branch codes (e.g. "YYL") when 2+ words precede it
+  if (coreWords.length >= 3 && /^[A-Z0-9]{2,3}$/.test(coreWords[coreWords.length - 1])) {
+    coreWords.pop();
+  }
+
+  const isAllUpperInput = cleaned === cleaned.toUpperCase();
+  const formatToken = (word: string) => {
+    if (word !== word.toUpperCase() && word !== word.toLowerCase()) return word;
+    if (!isAllUpperInput && word.length <= 3 && word === word.toUpperCase() && /^[A-Z]+$/.test(word)) {
+      return word;
+    }
+    return titleCaseWord(word);
+  };
+
+  const formatted = coreWords.map(formatToken);
+  const fullCore = formatted.join(" ");
+  if (fullCore.length <= 14) return fullCore;
+
+  if (formatted.length >= 2) {
+    const twoWords = `${formatted[0]} ${formatted[1]}`;
+    if (twoWords.length <= 14) return twoWords;
+  }
+
+  return formatted[0] || "Fiber WiFi";
+}
+
 export function formatInr(amount: number | null | undefined): string {
   const safe = typeof amount === "number" && Number.isFinite(amount) ? amount : 0;
   return new Intl.NumberFormat("en-IN", {
