@@ -9,7 +9,7 @@ import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useCustomerData } from "@/components/customer/CustomerDataContext";
 import { SUPPORT_PHONE_CONFIG } from "@/components/customer/data/config";
-import { formatDateShort } from "@/components/customer/data/formatters";
+import { formatDateShort, formatDisplayName } from "@/components/customer/data/formatters";
 import { Sticker } from "@/components/customer/ui/Sticker";
 import { AccountPageSkeleton, KycDocumentsSkeleton } from "@/components/customer/ui/CustomerSkeletons";
 
@@ -257,7 +257,7 @@ export default function CustomerAccountPage() {
               <div className="flex items-center justify-between gap-3 py-2">
                 <dt className="shrink-0 text-zinc-500">Full Name</dt>
                 <dd className="min-w-0 break-words text-right font-semibold text-zinc-900">
-                  {profile?.name || user?.name || "—"}
+                  {formatDisplayName(profile?.name || user?.name) || "—"}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-3 py-2">

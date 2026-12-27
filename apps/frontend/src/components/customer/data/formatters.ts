@@ -5,11 +5,39 @@ export function getGreeting(): string {
   return "Good evening";
 }
 
+const HONORIFIC_RE = /^(mr|mrs|ms|miss|smt|shri|shree|kumari|dr|er|prof)\.?$/i;
+const INITIAL_RE = /^[a-z]\.?$/i;
+
+function titleCaseWord(word: string): string {
+  return word
+    .toLowerCase()
+    .replace(/(^|[-'.])([a-z])/g, (_, sep: string, ch: string) => `${sep}${ch.toUpperCase()}`);
+}
+
+export function formatDisplayName(name?: string | null): string {
+  if (!name) return "";
+  const cleaned = name.trim().replace(/\s+/g, " ");
+  if (!cleaned) return "";
+  const isUniformCase =
+    cleaned === cleaned.toUpperCase() || cleaned === cleaned.toLowerCase();
+  if (!isUniformCase) return cleaned;
+  return cleaned
+    .split(" ")
+    .map((part) => (INITIAL_RE.test(part) ? part.toUpperCase() : titleCaseWord(part)))
+    .join(" ");
+}
+
 export function getFirstName(name?: string | null): string {
-  if (!name) return "there";
-  const cleaned = name.trim();
-  if (!cleaned) return "there";
-  return cleaned.split(/\s+/)[0];
+  const formatted = formatDisplayName(name);
+  if (!formatted) return "there";
+  const parts = formatted.split(" ").filter(Boolean);
+  let idx = 0;
+  while (idx < parts.length - 1 && HONORIFIC_RE.test(parts[idx])) {
+    idx += 1;
+  }
+  const rest = parts.slice(idx);
+  const firstFullWord = rest.find((part) => !INITIAL_RE.test(part));
+  return firstFullWord || rest[0] || "there";
 }
 
 export function getInitials(name?: string | null): string {

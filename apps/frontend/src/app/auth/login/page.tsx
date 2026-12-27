@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
+import { getFirstName } from "@/components/customer/data/formatters";
 import {
   ArrowRight,
   Building2,
@@ -204,7 +205,8 @@ export default function LoginPage() {
       }
 
       setAuth(loggedInUser, accessToken);
-      toast.success(`Welcome back, ${loggedInUser.name || "User"}!`, { duration: 2200 });
+      const firstName = getFirstName(loggedInUser.name);
+      toast.success(`Welcome back, ${firstName !== "there" ? firstName : "User"}!`, { duration: 2200 });
       const dashboardPath = useAuthStore.getState().getDashboardPath();
       router.replace(dashboardPath);
     } catch (error: any) {
