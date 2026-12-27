@@ -12,6 +12,8 @@ import {
 } from "@/components/customer/data/formatters";
 import { Sticker } from "@/components/customer/ui/Sticker";
 import { UsageChartBarsSkeleton, UsagePageSkeleton } from "@/components/customer/ui/CustomerSkeletons";
+import { LiveTrafficCard } from "@/components/customer/usage/LiveTrafficCard";
+import type { TrafficViewMode } from "@/components/customer/usage/liveTrafficUtils";
 
 function formatFullWeekdayDate(yyyyMmDd: string): string {
   const d = new Date(`${yyyyMmDd}T00:00:00`);
@@ -24,13 +26,24 @@ function formatFullWeekdayDate(yyyyMmDd: string): string {
 }
 
 export default function CustomerUsagePage() {
-  const { fetched, overview, usage, loadingUsage, loadUsage } = useCustomerData();
+  const { fetched, overview, plans, usage, loadingUsage, loadUsage } = useCustomerData();
+  const [trafficView, setTrafficView] = useState<TrafficViewMode>("live");
   const [range, setRange] = useState<7 | 30>(7);
   const [expandedDay, setExpandedDay] = useState<string | null>(null);
+
+  const handleTrafficViewChange = (next: TrafficViewMode) => {
+    setTrafficView(next);
+    if (next === 7 || next === 30) {
+      setRange(next);
+    }
+  };
 
   useEffect(() => {
     loadUsage(range);
   }, [range, loadUsage]);
+
+  const currentPlan = plans.find((p) => p.current) ?? null;
+  const isOnline = overview?.snapshot?.online !== false;
 
   const days = usage?.days ?? [];
   const reversedDays = [...days].reverse();
@@ -81,38 +94,27 @@ export default function CustomerUsagePage() {
       </div>
 
       {/* Header */}
-      <header className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-        <div className="min-w-0">
-          <h1 className="font-outfit text-[22px] font-extrabold leading-tight text-zinc-900 sm:text-[28px] lg:text-[30px]">
-            Data Usage
-          </h1>
-          <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
-            Simple view of how much internet your home used this week and month.
-          </p>
-        </div>
-
-        <div
-          role="group"
-          aria-label="Usage timeframe"
-          className="inline-flex rounded-full border border-[#E5E7EB] bg-white p-1"
-        >
-          {([7, 30] as const).map((r) => (
-            <button
-              key={r}
-              type="button"
-              aria-pressed={range === r}
-              onClick={() => setRange(r)}
-              className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer sm:px-4 sm:text-[13px] ${
-                range === r ? "btn-fab5-slate" : "text-zinc-500 hover:text-zinc-900"
-              }`}
-            >
-              {r} Days
-            </button>
-          ))}
-        </div>
+      <header className="min-w-0">
+        <h1 className="font-outfit text-[22px] font-extrabold leading-tight text-zinc-900 sm:text-[28px] lg:text-[30px]">
+          Data Usage &amp; Live Traffic
+        </h1>
+        <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
+          Real-time download and upload speed on your fiber line, plus weekly and monthly usage.
+        </p>
       </header>
 
-      {/* Row 1: 2 Spacious Cards (7 cols + 5 cols) */}
+      {/* Row 1: Full-Width Hero Card: Live Network Traffic */}
+      <LiveTrafficCard
+        view={trafficView}
+        onViewChange={handleTrafficViewChange}
+        planDownloadMbps={overview?.profile?.planDownloadMbps ?? currentPlan?.downloadMbps}
+        planUploadMbps={overview?.profile?.planUploadMbps ?? currentPlan?.uploadMbps}
+        planName={overview?.profile?.planName ?? currentPlan?.name}
+        isOnline={isOnline}
+        days={days}
+      />
+
+      {/* Row 2: 2 Spacious Cards (7 cols + 5 cols) */}
       <section className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12 items-stretch">
         {/* Left 7 cols: Weekly Internet Usage */}
         <article className="card-elevation flex flex-col justify-between gap-4 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6 lg:col-span-7 lg:p-7">

@@ -228,12 +228,63 @@ export function UsageChartBarsSkeleton() {
 export function UsagePageSkeleton() {
   return (
     <div className="flex flex-col gap-6" role="status" aria-label="Loading data usage">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-2">
-          <Sk className="h-8 w-40 rounded-xl" />
-          <Sk className="h-4 w-72 max-w-full rounded-md" />
+      <div className="space-y-2">
+        <Sk className="h-8 w-64 max-w-full rounded-xl" />
+        <Sk className="h-4 w-96 max-w-full rounded-md" />
+      </div>
+
+      {/* Row 1: Live Network Traffic Hero Skeleton */}
+      <div className="card-elevation rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-6 lg:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-3 sm:gap-4">
+            <Sk className="h-10 w-10 shrink-0 rounded-2xl sm:h-11 sm:w-11" />
+            <div className="space-y-2">
+              <Sk className="h-6 w-48 rounded-lg" />
+              <Sk className="h-4 w-64 max-w-full rounded" />
+            </div>
+          </div>
+          <Sk className="h-10 w-52 rounded-full" />
         </div>
-        <Sk className="h-10 w-44 rounded-full" />
+
+        <div className="mt-5 grid grid-cols-1 gap-6 border-t border-[#E5E7EB] pt-6 lg:grid-cols-12 lg:gap-0">
+          <div className="space-y-4 lg:col-span-8 lg:border-r lg:border-[#E5E7EB] lg:pr-6">
+            <div className="flex items-center justify-between gap-2">
+              <Sk className="h-4 w-52 rounded" />
+              <Sk className="h-4 w-44 rounded" />
+            </div>
+            <Sk className="h-[185px] w-full rounded-xl sm:h-[220px]" />
+          </div>
+          <div className="flex flex-col justify-between divide-y divide-[#E5E7EB] lg:col-span-4 lg:pl-6">
+            <div className="space-y-3 pb-4">
+              <Sk className="h-4 w-28 rounded" />
+              <Sk className="h-9 w-36 rounded-xl" />
+              <Sk className="h-2 w-full rounded-full" />
+              <div className="flex justify-between">
+                <Sk className="h-3.5 w-24 rounded" />
+                <Sk className="h-3.5 w-24 rounded" />
+              </div>
+            </div>
+            <div className="space-y-3 py-4">
+              <Sk className="h-4 w-24 rounded" />
+              <Sk className="h-9 w-32 rounded-xl" />
+              <Sk className="h-2 w-full rounded-full" />
+              <div className="flex justify-between">
+                <Sk className="h-3.5 w-24 rounded" />
+                <Sk className="h-3.5 w-24 rounded" />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4 pt-4">
+              <div className="space-y-1.5">
+                <Sk className="h-3.5 w-20 rounded" />
+                <Sk className="h-5 w-14 rounded" />
+              </div>
+              <div className="space-y-1.5">
+                <Sk className="h-3.5 w-20 rounded" />
+                <Sk className="h-5 w-12 rounded" />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
