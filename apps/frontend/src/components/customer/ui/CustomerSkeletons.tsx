@@ -319,9 +319,9 @@ export function HelpTicketListSkeleton() {
 
 export function KycDocumentsSkeleton() {
   return (
-    <div className="flex flex-col divide-y divide-[#E5E7EB]" role="status" aria-label="Loading KYC documents">
-      {[1, 2].map((n) => (
-        <div key={n} className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0">
+    <div className="flex flex-col gap-2" role="status" aria-label="Loading KYC documents">
+      {[1, 2, 3].map((n) => (
+        <div key={n} className="flex items-center justify-between gap-4 py-2">
           <div className="flex items-center gap-3">
             <Sk className="h-9 w-9 shrink-0 rounded-xl" />
             <div className="space-y-1.5">
@@ -329,10 +329,7 @@ export function KycDocumentsSkeleton() {
               <Sk className="h-3 w-28 rounded" />
             </div>
           </div>
-          <div className="flex items-center gap-2.5">
-            <Sk className="h-6 w-16 rounded-full" />
-            <Sk className="h-8 w-16 rounded-full" />
-          </div>
+          <Sk className="h-8 w-16 shrink-0 rounded-full" />
         </div>
       ))}
     </div>

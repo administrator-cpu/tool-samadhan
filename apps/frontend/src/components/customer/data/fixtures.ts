@@ -48,7 +48,7 @@ export const DEMO_OVERVIEW: CustomerOverview = {
     pppoeUsername: "rajesh_sec18",
     staticIp: null,
     macBinding: "A4:2B:8C:11:9E:04",
-    kycStatus: "pending",
+    kycStatus: "verified",
     kycCafNo: "CAF-100245",
     maskedAadhaar: "XXXX-XXXX-4821",
     maskedPan: null,
@@ -351,7 +351,7 @@ export const DEMO_BILLS: CustomerBillsData = {
 };
 
 export const DEMO_KYC: CustomerKycData = {
-  status: "pending",
+  status: "verified",
   cafNo: "CAF-100245",
   aadhaar: "XXXX-XXXX-4821",
   documents: [
@@ -370,6 +370,14 @@ export const DEMO_KYC: CustomerKycData = {
       sizeBytes: 184320,
       maskedNumber: null,
       createdAt: "2025-03-14T09:06:00.000Z",
+    },
+    {
+      id: "doc-3",
+      kind: "signed_caf",
+      mimeType: "application/pdf",
+      sizeBytes: 512040,
+      maskedNumber: "CAF-100245",
+      createdAt: "2025-03-14T09:08:00.000Z",
     },
   ],
 };

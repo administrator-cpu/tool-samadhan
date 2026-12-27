@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FileCheck2, Lock, LogOut, Upload } from "lucide-react";
+import { Lock, LogOut, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -26,7 +26,12 @@ export default function CustomerAccountPage() {
 
   const profile = overview?.profile;
   const kycStatus = (kyc?.status || profile?.kycStatus || "pending").toLowerCase();
-  const isKycVerified = kycStatus === "verified" || kycStatus === "approved";
+  const isKycVerified =
+    kycStatus === "verified" ||
+    kycStatus === "approved" ||
+    kycStatus === "completed" ||
+    kycStatus === "complete" ||
+    kycStatus === "done";
   const docCount = kyc?.documents?.length ?? 0;
   const accountStatusRaw = (profile?.accountStatus || "active").toLowerCase();
   const isAccountHealthy =
@@ -350,7 +355,7 @@ export default function CustomerAccountPage() {
         );
       })()}
 
-      {/* Tab 2: Focused KYC Verification & Uploaded Documents */}
+      {/* Tab 2: Focused KYC Verification & Uploaded Documents (Option 2: Quiet Borderless List) */}
       {activeTab === "kyc" && (
         <section
           id="panel-kyc"
@@ -360,49 +365,47 @@ export default function CustomerAccountPage() {
         >
           {/* Top Section: KYC Verification Status */}
           <div className="flex flex-col gap-3.5 sm:gap-4">
-            <div className="flex items-center gap-3 sm:items-start sm:gap-4">
-              <Sticker name="kyc-id" size={40} alt="KYC ID verification" className="sm:h-14 sm:w-14" />
-              <div className="flex min-w-0 flex-col gap-1.5">
-                <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-start gap-3 sm:gap-4">
+              <Sticker name="kyc-id" size={40} alt="KYC ID verification" className="shrink-0 sm:h-12 sm:w-12" />
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
                     KYC Verification
                   </h2>
-                  {isKycVerified ? (
-                    <span className="whitespace-nowrap rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-extrabold text-[#065F46] sm:text-[12px]">
-                      KYC Verified
-                    </span>
-                  ) : (
+                  {!isKycVerified && (
                     <span className="whitespace-nowrap rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-semibold text-[#92400E] sm:text-[12px]">
                       {docCount > 0 ? `${docCount} Uploaded · 1 Action Needed` : "KYC Pending"}
                     </span>
                   )}
                 </div>
-                <div className="hidden flex-wrap items-center gap-2 sm:flex">
-                  <span className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 font-mono text-[12px] tabular-nums text-zinc-900">
-                    CAF No: {kyc?.cafNo || profile?.kycCafNo || "Pending"}
-                  </span>
-                  <span className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 font-mono text-[12px] tabular-nums text-zinc-900">
-                    Aadhaar: {kyc?.aadhaar || profile?.maskedAadhaar || "Not linked"}
-                  </span>
-                </div>
+
+                <p className="max-w-[68ch] text-[13px] text-zinc-500 sm:text-[14px]">
+                  {isKycVerified
+                    ? "Your telecom KYC verification is complete."
+                    : "Upload your signed CAF form or contact our support team to complete verification and avoid service interruption."}
+                </p>
+
+                {/* Clean typographic metadata (no bordered chip clutter) */}
+                <dl className="flex flex-wrap items-start gap-x-8 gap-y-3 pt-1.5">
+                  <div className="flex flex-col gap-0.5">
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                      CAF No
+                    </dt>
+                    <dd className="font-mono text-[14px] font-medium tabular-nums text-zinc-900">
+                      {kyc?.cafNo || profile?.kycCafNo || "Pending"}
+                    </dd>
+                  </div>
+                  <div className="flex flex-col gap-0.5">
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                      Aadhaar
+                    </dt>
+                    <dd className="font-mono text-[14px] font-medium tabular-nums text-zinc-900">
+                      {kyc?.aadhaar || profile?.maskedAadhaar || "Not linked"}
+                    </dd>
+                  </div>
+                </dl>
               </div>
             </div>
-
-            {/* Full-width chips on mobile so zero dead whitespace sits below the icon */}
-            <div className="flex flex-wrap items-center gap-2 sm:hidden">
-              <span className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 font-mono text-[12px] tabular-nums text-zinc-900">
-                CAF No: {kyc?.cafNo || profile?.kycCafNo || "Pending"}
-              </span>
-              <span className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 font-mono text-[12px] tabular-nums text-zinc-900">
-                Aadhaar: {kyc?.aadhaar || profile?.maskedAadhaar || "Not linked"}
-              </span>
-            </div>
-
-            <p className="max-w-[68ch] text-[13px] text-zinc-500 sm:text-[14px]">
-              {isKycVerified
-                ? "Your telecom KYC verification is complete and compliant with DoT guidelines."
-                : "Upload your signed CAF form or contact our support team to complete verification and avoid service interruption."}
-            </p>
 
             {!isKycVerified && (
               <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
@@ -424,7 +427,7 @@ export default function CustomerAccountPage() {
             )}
           </div>
 
-          {/* Bottom Section: Uploaded Documents */}
+          {/* Single intentional section divider -> Quiet borderless document list */}
           <div className="flex flex-col gap-3.5 border-t border-[#E5E7EB] pt-5 sm:pt-6">
             <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
               <h3 className="font-outfit text-[15px] font-extrabold text-zinc-900 sm:text-[16px]">
@@ -453,63 +456,43 @@ export default function CustomerAccountPage() {
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col divide-y divide-[#E5E7EB]">
-                {kyc!.documents.map((doc) => (
-                  <div key={doc.id} className="flex items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span
-                        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                          isKycVerified
-                            ? "bg-[#ECFDF5] text-[#065F46]"
-                            : "bg-amber-50 text-amber-700"
-                        }`}
-                      >
-                        <FileCheck2 className="h-4 w-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-[14px] font-semibold capitalize text-zinc-900">
-                          {doc.kind.replace(/_/g, " ")}
-                        </p>
-                        <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-col gap-1">
+                {kyc!.documents.map((doc) => {
+                  const docTitle =
+                    doc.kind.toLowerCase() === "signed_caf"
+                      ? "Signed CAF Form"
+                      : doc.kind.replace(/_/g, " ");
+
+                  return (
+                    <div
+                      key={doc.id}
+                      className="-mx-2.5 flex items-center justify-between gap-3 rounded-xl px-2.5 py-2.5 transition-colors hover:bg-[#F7F8FA]"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <Sticker name="kyc-doc" size={36} alt="" />
+                        <div className="min-w-0">
+                          <p className="truncate text-[14px] font-semibold capitalize text-zinc-900">
+                            {docTitle}
+                          </p>
                           <p className="truncate font-mono text-[12px] text-zinc-500">
                             {doc.maskedNumber ||
                               (doc.createdAt
-                                ? `${isKycVerified ? "Verified" : "Uploaded"} ${formatDateShort(doc.createdAt)}`
+                                ? `Uploaded ${formatDateShort(doc.createdAt)}`
                                 : "On file")}
                           </p>
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold sm:hidden ${
-                              isKycVerified
-                                ? "bg-[#ECFDF5] text-[#065F46]"
-                                : "bg-amber-50 text-amber-800"
-                            }`}
-                          >
-                            {isKycVerified ? "Verified" : "Uploaded"}
-                          </span>
                         </div>
                       </div>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2.5">
-                      <span
-                        className={`hidden rounded-full px-2.5 py-0.5 text-[12px] font-semibold sm:inline-block ${
-                          isKycVerified
-                            ? "bg-[#ECFDF5] text-[#065F46]"
-                            : "bg-amber-50 text-amber-800"
-                        }`}
-                      >
-                        {isKycVerified ? "Verified" : "Uploaded"}
-                      </span>
                       <button
                         type="button"
                         disabled={openingDocId === doc.id}
                         onClick={() => handleOpenKycDoc(doc.id, doc.kind)}
-                        className="rounded-full border border-[#D4D4D8] bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 cursor-pointer"
+                        className="shrink-0 rounded-full border border-[#D4D4D8] bg-white px-4 py-1.5 text-[12px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 cursor-pointer"
                       >
                         {openingDocId === doc.id ? "Opening..." : "View"}
                       </button>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
