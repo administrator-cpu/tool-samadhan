@@ -5,11 +5,11 @@ import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import type { CustomerUsageDay } from "../data/types";
 import { Sticker } from "../ui/Sticker";
 import {
-  CHART_BOUNDS,
   buildAreaPath,
   buildHistoricalThroughput,
   buildSplinePath,
   buildYTicks,
+  computeChartBounds,
   computeYAxisCeiling,
   createInitialLiveSimulation,
   resolvePlanCeilings,
@@ -28,15 +28,6 @@ interface LiveTrafficCardProps {
   planName?: string | null;
   isOnline: boolean;
   days: CustomerUsageDay[];
-}
-
-interface PlotMetrics {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-  wrapperWidth: number;
-  wrapperHeight: number;
 }
 
 const VIEW_OPTIONS: Array<{ value: TrafficViewMode; label: string }> = [
@@ -70,7 +61,22 @@ export function LiveTrafficCard({
     createInitialLiveSimulation(planDown, planUp, isOnline)
   );
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [plotMetrics, setPlotMetrics] = useState<PlotMetrics | null>(null);
+  const [containerWidth, setContainerWidth] = useState<number>(720);
+
+  // Measure live chart container width so SVG viewBox matches 1:1 CSS pixels with zero letterboxing
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+    const sync = () => {
+      const w = Math.round(el.getBoundingClientRect().width);
+      if (w > 0) setContainerWidth((prev) => (prev === w ? prev : w));
+    };
+    sync();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // Re-seed cleanly if subscriber plan speed or online state changes
   useEffect(() => {
@@ -117,27 +123,31 @@ export function LiveTrafficCard({
     [planDown, summary.peakDown, summary.peakUp, planName]
   );
   const yTicks = useMemo(() => buildYTicks(yMax), [yMax]);
+  const chartBounds = useMemo(
+    () => computeChartBounds(containerWidth, yMax),
+    [containerWidth, yMax]
+  );
 
-  const baselineY = CHART_BOUNDS.height - CHART_BOUNDS.padBottom;
-  const plotW = CHART_BOUNDS.width - CHART_BOUNDS.padLeft - CHART_BOUNDS.padRight;
-  const plotH = baselineY - CHART_BOUNDS.padTop;
+  const baselineY = chartBounds.height - chartBounds.padBottom;
+  const plotW = chartBounds.width - chartBounds.padLeft - chartBounds.padRight;
+  const plotH = baselineY - chartBounds.padTop;
 
   const downCoords = useMemo(
-    () => toChartCoords(activePoints.map((p) => p.downloadMbps), yMax, CHART_BOUNDS),
-    [activePoints, yMax]
+    () => toChartCoords(activePoints.map((p) => p.downloadMbps), yMax, chartBounds),
+    [activePoints, yMax, chartBounds]
   );
   const upCoords = useMemo(
-    () => toChartCoords(activePoints.map((p) => p.uploadMbps), yMax, CHART_BOUNDS),
-    [activePoints, yMax]
+    () => toChartCoords(activePoints.map((p) => p.uploadMbps), yMax, chartBounds),
+    [activePoints, yMax, chartBounds]
   );
 
   const downLinePath = useMemo(
-    () => buildSplinePath(downCoords, CHART_BOUNDS.padTop, baselineY),
-    [downCoords, baselineY]
+    () => buildSplinePath(downCoords, chartBounds.padTop, baselineY),
+    [downCoords, chartBounds.padTop, baselineY]
   );
   const upLinePath = useMemo(
-    () => buildSplinePath(upCoords, CHART_BOUNDS.padTop, baselineY),
-    [upCoords, baselineY]
+    () => buildSplinePath(upCoords, chartBounds.padTop, baselineY),
+    [upCoords, chartBounds.padTop, baselineY]
   );
   const downAreaPath = useMemo(
     () => buildAreaPath(downLinePath, downCoords, baselineY),
@@ -165,11 +175,11 @@ export function LiveTrafficCard({
   const badgeHeight = 22;
   const badgeX = peakCoord
     ? Math.max(
-        CHART_BOUNDS.padLeft,
-        Math.min(CHART_BOUNDS.width - CHART_BOUNDS.padRight - badgeWidth, peakCoord.x - badgeWidth / 2)
+        chartBounds.padLeft,
+        Math.min(chartBounds.width - chartBounds.padRight - badgeWidth, peakCoord.x - badgeWidth / 2)
       )
-    : CHART_BOUNDS.padLeft;
-  const badgeY = peakCoord ? Math.max(4, peakCoord.y - badgeHeight - 9) : 4;
+    : chartBounds.padLeft;
+  const badgeY = peakCoord ? Math.max(2, peakCoord.y - badgeHeight - 8) : 2;
 
   // Choose evenly spaced X labels so 30-day mode never overlaps
   const xTickIndices = useMemo(() => {
@@ -194,45 +204,31 @@ export function LiveTrafficCard({
 
   const handleChartPointer = (e: React.PointerEvent<SVGRectElement>) => {
     const plotEl = plotRef.current;
-    const wrapEl = wrapperRef.current;
-    if (!plotEl || !wrapEl || activePoints.length === 0) return;
+    if (!plotEl || activePoints.length === 0) return;
 
     const plotRect = plotEl.getBoundingClientRect();
-    const wrapRect = wrapEl.getBoundingClientRect();
     if (plotRect.width <= 0) return;
 
     const ratio = Math.max(0, Math.min(1, (e.clientX - plotRect.left) / plotRect.width));
     const idx = Math.round(ratio * (activePoints.length - 1));
     setHoveredIndex(idx);
-    setPlotMetrics({
-      left: plotRect.left - wrapRect.left,
-      top: plotRect.top - wrapRect.top,
-      width: plotRect.width,
-      height: plotRect.height,
-      wrapperWidth: wrapRect.width,
-      wrapperHeight: wrapRect.height,
-    });
   };
 
-  // Compute non-occluding floating tooltip coordinates in wrapper pixel space
+  // Since chartBounds maps 1:1 to wrapperRef CSS pixels, coordinates stay pixel-exact across resizes
   const tooltipPos = useMemo(() => {
-    if (safeHoverIndex === null || !hoveredDownCoord || !hoveredUpCoord || !plotMetrics) {
+    if (safeHoverIndex === null || !hoveredDownCoord || !hoveredUpCoord) {
       return null;
     }
-    const xFraction = (hoveredDownCoord.x - CHART_BOUNDS.padLeft) / plotW;
-    const yMinSvg = Math.min(hoveredDownCoord.y, hoveredUpCoord.y);
-    const yFraction = (yMinSvg - CHART_BOUNDS.padTop) / plotH;
+    const dotXPx = hoveredDownCoord.x;
+    const dotYPx = Math.min(hoveredDownCoord.y, hoveredUpCoord.y);
 
-    const dotXPx = plotMetrics.left + xFraction * plotMetrics.width;
-    const dotYPx = plotMetrics.top + yFraction * plotMetrics.height;
-
-    const placeRight = dotXPx < plotMetrics.wrapperWidth * 0.56;
+    const placeRight = dotXPx < chartBounds.width * 0.56;
     const rawLeft = placeRight ? dotXPx + 14 : dotXPx - TOOLTIP_WIDTH - 14;
-    const left = Math.max(4, Math.min(plotMetrics.wrapperWidth - TOOLTIP_WIDTH - 4, rawLeft));
-    const top = Math.max(4, Math.min(plotMetrics.wrapperHeight - TOOLTIP_HEIGHT - 4, dotYPx - 16));
+    const left = Math.max(4, Math.min(chartBounds.width - TOOLTIP_WIDTH - 4, rawLeft));
+    const top = Math.max(4, Math.min(chartBounds.height - TOOLTIP_HEIGHT - 4, dotYPx - 16));
 
     return { left, top };
-  }, [safeHoverIndex, hoveredDownCoord, hoveredUpCoord, plotMetrics, plotW, plotH]);
+  }, [safeHoverIndex, hoveredDownCoord, hoveredUpCoord, chartBounds.width, chartBounds.height]);
 
   const heroDown = view === "live" ? summary.currentDown : summary.avgDown;
   const heroUp = view === "live" ? summary.currentUp : summary.avgUp;
@@ -288,7 +284,7 @@ export function LiveTrafficCard({
       {/* Main Content Split: 8 cols Chart + 4 cols Readouts */}
       <div className="mt-4 grid grid-cols-1 gap-6 border-t border-[#E5E7EB] pt-4 sm:mt-5 sm:pt-6 lg:grid-cols-12 lg:gap-0">
         {/* Left 8 cols: Dual-Area Spline SVG + Interactive Moving Tooltip */}
-        <div className="flex flex-col justify-between gap-3 lg:col-span-8 lg:border-r lg:border-[#E5E7EB] lg:pr-6">
+        <div className="flex flex-col gap-2 lg:col-span-8 lg:border-r lg:border-[#E5E7EB] lg:pr-6">
           <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] sm:text-[13px]">
             <span className="font-medium text-zinc-600">{subheaderLeft}</span>
             {showOfflineBanner ? (
@@ -307,11 +303,11 @@ export function LiveTrafficCard({
 
           <div ref={wrapperRef} className="relative w-full overflow-hidden">
             <svg
-              viewBox={`0 0 ${CHART_BOUNDS.width} ${CHART_BOUNDS.height}`}
+              viewBox={`0 0 ${chartBounds.width} ${chartBounds.height}`}
               role="img"
               aria-label={`Network throughput chart showing peak download ${summary.peakDown.toFixed(1)} Mbps and peak upload ${summary.peakUp.toFixed(1)} Mbps`}
-              className="h-[185px] w-full select-none sm:h-[225px]"
-              preserveAspectRatio="xMidYMid meet"
+              className="block w-full select-none"
+              style={{ height: `${chartBounds.height}px` }}
             >
               <defs>
                 <linearGradient id={`dl-grad-${uid}`} x1="0" y1="0" x2="0" y2="1">
@@ -326,21 +322,21 @@ export function LiveTrafficCard({
 
               {/* Horizontal dashed gridlines + Y ticks */}
               {yTicks.map((tickVal, idx) => {
-                const y = CHART_BOUNDS.padTop + (idx / (yTicks.length - 1)) * plotH;
+                const y = chartBounds.padTop + (idx / (yTicks.length - 1)) * plotH;
                 const isBaseline = idx === yTicks.length - 1;
                 return (
                   <g key={tickVal}>
                     <line
-                      x1={CHART_BOUNDS.padLeft}
+                      x1={chartBounds.padLeft}
                       y1={y}
-                      x2={CHART_BOUNDS.width - CHART_BOUNDS.padRight}
+                      x2={chartBounds.width - chartBounds.padRight}
                       y2={y}
                       stroke="#E2E8F0"
                       strokeWidth="1"
                       strokeDasharray={isBaseline ? undefined : "3 3"}
                     />
                     <text
-                      x={CHART_BOUNDS.padLeft - 8}
+                      x={chartBounds.padLeft - 6}
                       y={y + 3.5}
                       textAnchor="end"
                       fill="#64748B"
@@ -361,7 +357,7 @@ export function LiveTrafficCard({
               {hoveredDownCoord ? (
                 <line
                   x1={hoveredDownCoord.x}
-                  y1={CHART_BOUNDS.padTop}
+                  y1={chartBounds.padTop}
                   x2={hoveredDownCoord.x}
                   y2={baselineY}
                   stroke="#94A3B8"
@@ -494,7 +490,7 @@ export function LiveTrafficCard({
                   <text
                     key={`${idx}-${pt.label}`}
                     x={coord.x}
-                    y={CHART_BOUNDS.height - 6}
+                    y={chartBounds.height - 4}
                     textAnchor={isFirst ? "start" : isLast ? "end" : "middle"}
                     fill={isNow ? "#0F172A" : "#64748B"}
                     fontSize="10.5"
@@ -509,8 +505,8 @@ export function LiveTrafficCard({
               {/* Full-plot interactive pointer hit area */}
               <rect
                 ref={plotRef}
-                x={CHART_BOUNDS.padLeft}
-                y={CHART_BOUNDS.padTop}
+                x={chartBounds.padLeft}
+                y={chartBounds.padTop}
                 width={plotW}
                 height={plotH}
                 fill="transparent"

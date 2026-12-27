@@ -45,14 +45,35 @@ export interface ChartBounds {
   padBottom: number;
 }
 
+export const MAX_CHART_HEIGHT = 285;
+export const MIN_CHART_HEIGHT = 210;
+
 export const CHART_BOUNDS: ChartBounds = {
-  width: 640,
-  height: 220,
-  padLeft: 38,
-  padRight: 16,
-  padTop: 34,
-  padBottom: 28,
+  width: 720,
+  height: MAX_CHART_HEIGHT,
+  padLeft: 28,
+  padRight: 8,
+  padTop: 28,
+  padBottom: 20,
 };
+
+/**
+ * Computes 1:1 CSS-pixel SVG bounds matching the live container width so the chart
+ * fills edge-to-edge with zero horizontal letterboxing and caps cleanly at MAX_CHART_HEIGHT.
+ */
+export function computeChartBounds(containerWidth: number, yMax: number): ChartBounds {
+  const width = Math.max(260, Math.round(containerWidth));
+  const height = Math.max(MIN_CHART_HEIGHT, Math.min(MAX_CHART_HEIGHT, Math.round(width * 0.4)));
+  const padLeft = yMax >= 1000 ? 34 : yMax >= 100 ? 28 : 22;
+  return {
+    width,
+    height,
+    padLeft,
+    padRight: 8,
+    padTop: 28,
+    padBottom: 20,
+  };
+}
 
 const Y_CEILING_TIERS = [40, 50, 100, 150, 200, 300, 500, 1000] as const;
 

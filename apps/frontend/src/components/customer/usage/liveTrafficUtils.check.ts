@@ -2,10 +2,13 @@ import assert from "node:assert/strict";
 import {
   CHART_BOUNDS,
   LIVE_SAMPLE_COUNT,
+  MAX_CHART_HEIGHT,
+  MIN_CHART_HEIGHT,
   buildAreaPath,
   buildHistoricalThroughput,
   buildSplinePath,
   buildYTicks,
+  computeChartBounds,
   computeYAxisCeiling,
   createInitialLiveSimulation,
   parseMbpsFromPlanName,
@@ -104,4 +107,18 @@ assert.ok(hist[0].downloadMbps > 0 && hist[0].downloadMbps <= 40);
 assert.equal(hist[1].downloadMbps, 0);
 assert.equal(buildHistoricalThroughput([], 7, 40, 40).length, 7);
 
-console.log("liveTrafficUtils self-check passed (5/5 groups)");
+// 6. Responsive chart bounds cap cleanly at MAX_CHART_HEIGHT and adapt padLeft by Y-axis digits
+const desktopBounds = computeChartBounds(860, 40);
+assert.equal(desktopBounds.width, 860);
+assert.equal(desktopBounds.height, MAX_CHART_HEIGHT);
+assert.equal(desktopBounds.padLeft, 22);
+
+const tabletBounds = computeChartBounds(600, 100);
+assert.equal(tabletBounds.height, 240);
+assert.equal(tabletBounds.padLeft, 28);
+
+const mobileBounds = computeChartBounds(310, 1000);
+assert.equal(mobileBounds.height, MIN_CHART_HEIGHT);
+assert.equal(mobileBounds.padLeft, 34);
+
+console.log("liveTrafficUtils self-check passed (6/6 groups)");

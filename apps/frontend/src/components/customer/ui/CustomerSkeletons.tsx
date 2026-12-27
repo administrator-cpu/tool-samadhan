@@ -252,7 +252,7 @@ export function UsagePageSkeleton() {
               <Sk className="h-4 w-52 rounded" />
               <Sk className="h-4 w-44 rounded" />
             </div>
-            <Sk className="h-[185px] w-full rounded-xl sm:h-[220px]" />
+            <Sk className="h-[210px] w-full rounded-xl sm:h-[285px]" />
           </div>
           <div className="flex flex-col justify-between divide-y divide-[#E5E7EB] lg:col-span-4 lg:pl-6">
             <div className="space-y-3 pb-4">
