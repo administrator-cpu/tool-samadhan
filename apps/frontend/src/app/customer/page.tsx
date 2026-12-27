@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, Download } from "lucide-react";
 import { toast } from "sonner";
 import { useCustomerData } from "@/components/customer/CustomerDataContext";
+import { BILLING_CONFIG } from "@/components/customer/data/config";
 import {
   daysUntil,
   formatDateShort,
@@ -33,6 +34,7 @@ export default function CustomerHomePage() {
   const [paying, setPaying] = useState(false);
 
   useEffect(() => {
+    if (!BILLING_CONFIG.enabled) return;
     loadBills();
     loadPlans();
   }, [loadBills, loadPlans]);
@@ -228,8 +230,8 @@ export default function CustomerHomePage() {
         aria-label="Your current WiFi plan"
         className="card-elevation flex flex-col gap-5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-6 sm:rounded-[24px] sm:p-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:p-7"
       >
-        {/* Left 60% */}
-        <div className="flex flex-col gap-4 lg:w-[60%]">
+        {/* Left 60% (expands to full width when billing is disabled) */}
+        <div className={`flex flex-col gap-4 ${BILLING_CONFIG.enabled ? "lg:w-[60%]" : "w-full"}`}>
           <div className="flex items-center gap-3 sm:gap-3.5">
             <Sticker name="speed-bolt" size={36} alt="High speed plan" className="sm:h-11 sm:w-11" />
             <div className="min-w-0">
@@ -272,117 +274,125 @@ export default function CustomerHomePage() {
         </div>
 
         {/* Right 40% */}
-        <div className="flex flex-col gap-4 border-t border-[#E5E7EB] pt-4 sm:gap-5 sm:pt-5 lg:w-[40%] lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-          <div className="grid grid-cols-2 gap-3 sm:gap-4">
-            <div>
-              <p className="text-[12px] font-semibold text-zinc-500">Amount due</p>
-              <p
-                className={`mt-0.5 font-outfit text-[18px] font-extrabold tabular-nums ${
-                  amountDue === 0 ? "text-[#065F46]" : "text-rose-600"
-                }`}
-              >
-                {amountDue === 0 ? "₹0.00" : formatInr(amountDue)}
-              </p>
-              <p className={`text-[12px] sm:text-[13px] ${amountDue === 0 ? "text-[#065F46]" : "text-rose-600"}`}>
-                {amountDue === 0 ? "Nothing to pay" : "Due now"}
-              </p>
-            </div>
-            <div>
-              <p className="text-[12px] font-semibold text-zinc-500">Next recharge</p>
-              <p className="mt-0.5 font-outfit text-[18px] font-extrabold tabular-nums text-zinc-900">
-                {currentPlan ? formatInr(currentPlan.priceInr) : "—"}
-              </p>
-              <p className="text-[12px] text-zinc-500 sm:text-[13px]">incl. GST</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
-            <button
-              type="button"
-              disabled={paying}
-              onClick={handleQuickRecharge}
-              className="btn-fab5-primary w-full whitespace-nowrap rounded-full px-6 py-3 text-[14px] font-extrabold shadow-sm transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer sm:w-auto"
-            >
-              {paying ? "Opening..." : "Recharge Now →"}
-            </button>
-            <Link
-              href="/customer/bills"
-              className="w-full whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-5 py-3 text-center text-[14px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 sm:w-auto"
-            >
-              Change Plan
-            </Link>
-          </div>
-        </div>
-      </article>
-
-      {/* 5. Bottom Row — ONLY 2 Spacious Single-Purpose 50/50 Cards */}
-      <section className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2 items-stretch">
-        {/* Left Card: Latest Bill */}
-        <article className="card-elevation flex flex-col gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:rounded-[28px] sm:p-5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0 sm:gap-3">
-              <Sticker name="bill-receipt" size={34} alt="Bill receipt" className="sm:h-10 sm:w-10" />
-              <h2 className="truncate font-outfit text-[17px] font-extrabold text-zinc-900 sm:text-[20px]">
-                Latest Bill
-              </h2>
-            </div>
-            <Link
-              href="/customer/bills"
-              className="shrink-0 whitespace-nowrap text-[13px] font-semibold text-[#B80056] hover:underline sm:text-[14px]"
-            >
-              All bills →
-            </Link>
-          </div>
-
-          {latestInvoice ? (
-            <>
-              <div className="flex flex-col gap-1">
-                <div className="flex items-center gap-3">
-                  <span className="font-outfit text-[28px] font-extrabold leading-none tabular-nums text-zinc-900 sm:text-[32px]">
-                    {formatInr(latestInvoice.totalInr)}
-                  </span>
-                  <span className="rounded-full bg-[#ECFDF5] px-3 py-1 text-[12px] font-semibold capitalize text-[#065F46] sm:text-[13px]">
-                    {latestInvoice.status || "Paid"}
-                  </span>
-                </div>
-                <p className="mt-1 text-[14px] text-zinc-500 sm:text-[15px]">
-                  {formatDateShort(latestInvoice.issueDate)} · {latestInvoice.number}
+        {BILLING_CONFIG.enabled && (
+          <div className="flex flex-col gap-4 border-t border-[#E5E7EB] pt-4 sm:gap-5 sm:pt-5 lg:w-[40%] lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              <div>
+                <p className="text-[12px] font-semibold text-zinc-500">Amount due</p>
+                <p
+                  className={`mt-0.5 font-outfit text-[18px] font-extrabold tabular-nums ${
+                    amountDue === 0 ? "text-[#065F46]" : "text-rose-600"
+                  }`}
+                >
+                  {amountDue === 0 ? "₹0.00" : formatInr(amountDue)}
+                </p>
+                <p className={`text-[12px] sm:text-[13px] ${amountDue === 0 ? "text-[#065F46]" : "text-rose-600"}`}>
+                  {amountDue === 0 ? "Nothing to pay" : "Due now"}
                 </p>
               </div>
-
-              <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-1 sm:gap-3">
-                <button
-                  type="button"
-                  onClick={handleDownloadLatestPdf}
-                  className="btn-fab5-slate inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2.5 text-[13px] font-semibold transition-opacity hover:opacity-95 cursor-pointer sm:px-5"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>Download PDF</span>
-                </button>
-                <Link
-                  href="/customer/bills"
-                  className="whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 sm:px-5"
-                >
-                  GST Invoice
-                </Link>
-              </div>
-            </>
-          ) : (
-            <div className="flex flex-1 flex-col gap-3">
-              <p className="text-[14px] text-zinc-500 sm:text-[15px]">
-                No GST bills have been issued yet for this connection.
-              </p>
-              <div className="mt-auto pt-1">
-                <Link
-                  href="/customer/bills"
-                  className="btn-fab5-slate inline-flex w-full items-center justify-center rounded-full px-5 py-2.5 text-[13px] font-semibold sm:w-fit"
-                >
-                  View Plans &amp; Recharge →
-                </Link>
+              <div>
+                <p className="text-[12px] font-semibold text-zinc-500">Next recharge</p>
+                <p className="mt-0.5 font-outfit text-[18px] font-extrabold tabular-nums text-zinc-900">
+                  {currentPlan ? formatInr(currentPlan.priceInr) : "—"}
+                </p>
+                <p className="text-[12px] text-zinc-500 sm:text-[13px]">incl. GST</p>
               </div>
             </div>
-          )}
-        </article>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+              <button
+                type="button"
+                disabled={paying}
+                onClick={handleQuickRecharge}
+                className="btn-fab5-primary w-full whitespace-nowrap rounded-full px-6 py-3 text-[14px] font-extrabold shadow-sm transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer sm:w-auto"
+              >
+                {paying ? "Opening..." : "Recharge Now →"}
+              </button>
+              <Link
+                href="/customer/bills"
+                className="w-full whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-5 py-3 text-center text-[14px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 sm:w-auto"
+              >
+                Change Plan
+              </Link>
+            </div>
+          </div>
+        )}
+      </article>
+
+      {/* 5. Bottom Row — Latest Bill (when billing enabled) + Your WiFi at a Glance */}
+      <section
+        className={`grid grid-cols-1 gap-4 sm:gap-6 items-stretch ${
+          BILLING_CONFIG.enabled ? "lg:grid-cols-2" : ""
+        }`}
+      >
+        {/* Left Card: Latest Bill */}
+        {BILLING_CONFIG.enabled && (
+          <article className="card-elevation flex flex-col gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:rounded-[28px] sm:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 min-w-0 sm:gap-3">
+                <Sticker name="bill-receipt" size={34} alt="Bill receipt" className="sm:h-10 sm:w-10" />
+                <h2 className="truncate font-outfit text-[17px] font-extrabold text-zinc-900 sm:text-[20px]">
+                  Latest Bill
+                </h2>
+              </div>
+              <Link
+                href="/customer/bills"
+                className="shrink-0 whitespace-nowrap text-[13px] font-semibold text-[#B80056] hover:underline sm:text-[14px]"
+              >
+                All bills →
+              </Link>
+            </div>
+
+            {latestInvoice ? (
+              <>
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-3">
+                    <span className="font-outfit text-[28px] font-extrabold leading-none tabular-nums text-zinc-900 sm:text-[32px]">
+                      {formatInr(latestInvoice.totalInr)}
+                    </span>
+                    <span className="rounded-full bg-[#ECFDF5] px-3 py-1 text-[12px] font-semibold capitalize text-[#065F46] sm:text-[13px]">
+                      {latestInvoice.status || "Paid"}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[14px] text-zinc-500 sm:text-[15px]">
+                    {formatDateShort(latestInvoice.issueDate)} · {latestInvoice.number}
+                  </p>
+                </div>
+
+                <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-1 sm:gap-3">
+                  <button
+                    type="button"
+                    onClick={handleDownloadLatestPdf}
+                    className="btn-fab5-slate inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2.5 text-[13px] font-semibold transition-opacity hover:opacity-95 cursor-pointer sm:px-5"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Download PDF</span>
+                  </button>
+                  <Link
+                    href="/customer/bills"
+                    className="whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 sm:px-5"
+                  >
+                    GST Invoice
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-1 flex-col gap-3">
+                <p className="text-[14px] text-zinc-500 sm:text-[15px]">
+                  No GST bills have been issued yet for this connection.
+                </p>
+                <div className="mt-auto pt-1">
+                  <Link
+                    href="/customer/bills"
+                    className="btn-fab5-slate inline-flex w-full items-center justify-center rounded-full px-5 py-2.5 text-[13px] font-semibold sm:w-fit"
+                  >
+                    View Plans &amp; Recharge →
+                  </Link>
+                </div>
+              </div>
+            )}
+          </article>
+        )}
 
         {/* Right Card: Your WiFi at a Glance (Concentric: 24px - 14px = 10px mobile; 28px - 16px = 12px desktop) */}
         <article className="card-elevation flex flex-col gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:rounded-[28px] sm:p-4">

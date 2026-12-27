@@ -1,6 +1,6 @@
 "use client";
 
-import { SUPPORT_PHONE_CONFIG } from "../data/config";
+import { BILLING_CONFIG, SUPPORT_PHONE_CONFIG } from "../data/config";
 
 function Sk({ className = "" }: { className?: string }) {
   return <div className={`skeleton-shimmer rounded-lg ${className}`} aria-hidden="true" />;
@@ -18,9 +18,9 @@ export function HomePageSkeleton() {
         <Sk className="h-9 w-44 rounded-full" />
       </div>
 
-      {/* Hero Current Plan Card (60% / 40% split) */}
+      {/* Hero Current Plan Card (60% / 40% split when billing enabled) */}
       <div className="card-elevation flex flex-col gap-5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-6 sm:rounded-[24px] sm:p-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:p-7">
-        <div className="flex flex-col gap-5 lg:w-[60%]">
+        <div className={`flex flex-col gap-5 ${BILLING_CONFIG.enabled ? "lg:w-[60%]" : "w-full"}`}>
           <div className="flex items-center gap-3.5">
             <Sk className="h-11 w-11 shrink-0 rounded-2xl" />
             <div className="space-y-2">
@@ -40,45 +40,49 @@ export function HomePageSkeleton() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-5 border-t border-[#E5E7EB] pt-5 lg:w-[40%] lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Sk className="h-3.5 w-20 rounded" />
-              <Sk className="h-6 w-20 rounded-md" />
-              <Sk className="h-3.5 w-24 rounded" />
+        {BILLING_CONFIG.enabled && (
+          <div className="flex flex-col gap-5 border-t border-[#E5E7EB] pt-5 lg:w-[40%] lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Sk className="h-3.5 w-20 rounded" />
+                <Sk className="h-6 w-20 rounded-md" />
+                <Sk className="h-3.5 w-24 rounded" />
+              </div>
+              <div className="space-y-1.5">
+                <Sk className="h-3.5 w-24 rounded" />
+                <Sk className="h-6 w-20 rounded-md" />
+                <Sk className="h-3.5 w-16 rounded" />
+              </div>
             </div>
-            <div className="space-y-1.5">
-              <Sk className="h-3.5 w-24 rounded" />
-              <Sk className="h-6 w-20 rounded-md" />
-              <Sk className="h-3.5 w-16 rounded" />
+            <div className="flex flex-wrap items-center gap-3">
+              <Sk className="h-11 w-40 rounded-full" />
+              <Sk className="h-11 w-32 rounded-full" />
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Sk className="h-11 w-40 rounded-full" />
-            <Sk className="h-11 w-32 rounded-full" />
-          </div>
-        </div>
+        )}
       </div>
 
-      {/* Bottom 2 Cards (Latest Bill + WiFi at a Glance) */}
-      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
-        <div className="card-elevation flex flex-col justify-between gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Sk className="h-9 w-9 rounded-xl sm:h-10 sm:w-10" />
-              <Sk className="h-6 w-28 rounded-lg" />
+      {/* Bottom Cards (Latest Bill when enabled + WiFi at a Glance) */}
+      <div className={`grid grid-cols-1 gap-4 sm:gap-6 ${BILLING_CONFIG.enabled ? "lg:grid-cols-2" : ""}`}>
+        {BILLING_CONFIG.enabled && (
+          <div className="card-elevation flex flex-col justify-between gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Sk className="h-9 w-9 rounded-xl sm:h-10 sm:w-10" />
+                <Sk className="h-6 w-28 rounded-lg" />
+              </div>
+              <Sk className="h-4 w-16 rounded-md" />
             </div>
-            <Sk className="h-4 w-16 rounded-md" />
+            <div className="space-y-2">
+              <Sk className="h-8 w-36 rounded-lg" />
+              <Sk className="h-4 w-48 max-w-full rounded-md" />
+            </div>
+            <div className="flex items-center gap-3">
+              <Sk className="h-10 w-36 rounded-full" />
+              <Sk className="h-10 w-28 rounded-full" />
+            </div>
           </div>
-          <div className="space-y-2">
-            <Sk className="h-8 w-36 rounded-lg" />
-            <Sk className="h-4 w-48 max-w-full rounded-md" />
-          </div>
-          <div className="flex items-center gap-3">
-            <Sk className="h-10 w-36 rounded-full" />
-            <Sk className="h-10 w-28 rounded-full" />
-          </div>
-        </div>
+        )}
 
         <div className="card-elevation flex flex-col justify-between gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6">
           <div className="flex items-center justify-between">

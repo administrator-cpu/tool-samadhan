@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Download, ReceiptText } from "lucide-react";
+import Link from "next/link";
+import { Download, Lock, ReceiptText } from "lucide-react";
 import { toast } from "sonner";
 import { useCustomerData } from "@/components/customer/CustomerDataContext";
+import { BILLING_CONFIG } from "@/components/customer/data/config";
 import { CustomerPlanItem } from "@/components/customer/data/types";
 import { daysUntil, formatDateShort, formatInr } from "@/components/customer/data/formatters";
 import { Sticker } from "@/components/customer/ui/Sticker";
@@ -77,6 +79,7 @@ export default function CustomerBillsPage() {
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!BILLING_CONFIG.enabled) return;
     loadPlans();
     loadBills();
   }, [loadPlans, loadBills]);
@@ -140,6 +143,43 @@ export default function CustomerBillsPage() {
       setDownloadingId(null);
     }
   };
+
+  if (!BILLING_CONFIG.enabled) {
+    return (
+      <div className="flex flex-col gap-4 sm:gap-6">
+        <header>
+          <h1 className="font-outfit text-[22px] font-extrabold leading-tight text-zinc-900 sm:text-[28px] lg:text-[30px]">
+            Bills &amp; Recharge
+          </h1>
+          <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
+            Online billing and renewals for your fiber connection.
+          </p>
+        </header>
+
+        <section className="card-elevation flex flex-col items-center justify-center rounded-[24px] border border-[#E5E7EB] bg-white px-6 py-12 text-center sm:px-10 sm:py-16">
+          <Sticker name="bill-receipt" size={56} alt="Bills and recharge disabled" />
+          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1 text-[12px] font-semibold text-zinc-600">
+            <Lock className="h-3.5 w-3.5" />
+            <span>Currently Disabled</span>
+          </span>
+          <h2 className="mt-3 font-outfit text-[20px] font-extrabold text-zinc-900 sm:text-[22px]">
+            Bills &amp; Recharge is Currently Disabled
+          </h2>
+          <p className="mt-2 max-w-md text-[14px] leading-relaxed text-zinc-500 sm:text-[15px]">
+            Online billing, plan renewals, and invoices are currently turned off for your account.
+            Please contact {profile?.resellerName || "service provider"} to enable this
+            section.
+          </p>
+          <Link
+            href="/customer/help/new"
+            className="btn-fab5-primary mt-6 inline-flex items-center justify-center rounded-full px-6 py-2.5 text-[14px] font-extrabold shadow-sm transition-opacity hover:opacity-95"
+          >
+            Contact Support →
+          </Link>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4 sm:gap-6">
