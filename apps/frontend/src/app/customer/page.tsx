@@ -110,7 +110,7 @@ export default function CustomerHomePage() {
           <h1 className="font-outfit text-[22px] font-extrabold leading-tight text-zinc-900 sm:text-[28px] lg:text-[30px]">
             {getGreeting()}, {getFirstName(profile?.name)}
           </h1>
-          <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
+          {/* <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
             {[
               profile?.resellerName,
               profile?.popArea || snapshot?.nasStatus?.popName || "Home Fiber",
@@ -118,7 +118,7 @@ export default function CustomerHomePage() {
             ]
               .filter(Boolean)
               .join(" · ")}
-          </p>
+          </p> */}
         </div>
 
         <span
