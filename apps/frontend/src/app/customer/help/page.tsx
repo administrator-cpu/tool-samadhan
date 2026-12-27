@@ -17,6 +17,21 @@ import { formatTicketPreviewText } from "@/components/customer/help/formatCustom
 
 type FilterTab = "all" | "active" | "past";
 
+function formatActiveStatusLabel(status: string): string {
+  switch (status) {
+    case "IN_PROGRESS":
+      return "In Progress";
+    case "OPEN":
+      return "Open";
+    case "REOPENED":
+      return "Reopened";
+    case "ESCALATED":
+      return "Escalated";
+    default:
+      return status.replace(/_/g, " ");
+  }
+}
+
 export default function CustomerHelpPage() {
   const { fetched, overview, loadingOverview, tickets, loadingTickets, loadTickets, submitTicketRating } =
     useCustomerData();
@@ -75,16 +90,16 @@ export default function CustomerHelpPage() {
             ) : (
               <span
                 className={`hidden md:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[12px] font-semibold ${
-                  isOnline ? "bg-[#ECFDF5] text-[#065F46]" : "bg-zinc-100 text-zinc-600"
+                  isOnline ? "bg-[#ECFDF5] text-[#065F46]" : "bg-rose-50 text-rose-700"
                 }`}
               >
-                <span className={`h-2 w-2 rounded-full ${isOnline ? "bg-[#16A34A]" : "bg-zinc-400"}`} />
+                <span className={`h-2 w-2 rounded-full ${isOnline ? "bg-[#16A34A]" : "bg-rose-600"}`} />
                 <span>{isOnline ? "Your WiFi is Working" : "WiFi Offline"}</span>
               </span>
             )}
           </div>
           <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
-            Track your live and past requests — click any ticket to open chat and details.
+            Track your live and past requests. Click any ticket to open chat and details.
           </p>
         </div>
 
@@ -193,7 +208,7 @@ export default function CustomerHelpPage() {
               return (
                 <article
                   key={ticket.id}
-                  className="card-elevation flex flex-col gap-3.5 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 transition-colors hover:border-[#F9A8D4] sm:rounded-[28px] sm:p-4"
+                  className="card-elevation flex flex-col gap-3.5 rounded-[20px] border border-[#E5E7EB] bg-white p-4 transition-colors hover:border-[#F9A8D4] sm:rounded-[24px] sm:p-5"
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                     <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-3.5">
@@ -223,9 +238,7 @@ export default function CustomerHelpPage() {
                               ? `Resolved · ${formatRelativeDate(ticket.resolved_at || ticket.updated_at)}`
                               : ticket.status === "CLOSED"
                                 ? `Closed · ${formatRelativeDate(ticket.resolved_at || ticket.updated_at)}`
-                                : ticket.status === "IN_PROGRESS"
-                                  ? "In Progress"
-                                  : ticket.status.replace(/_/g, " ")}
+                                : formatActiveStatusLabel(ticket.status)}
                           </span>
                           {isResolved && !hasRating && (
                             <span className="whitespace-nowrap rounded-full bg-[#FFF0F6] px-2.5 py-0.5 text-[11px] font-semibold text-[#B80056]">
@@ -270,7 +283,7 @@ export default function CustomerHelpPage() {
                     <div className="flex flex-wrap shrink-0 items-center gap-2">
                       {isResolved && canReopen && (
                         <Link
-                          href={`/customer/help/${ticket.id}`}
+                          href={`/customer/help/${ticket.id}?reopen=1`}
                           className="whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#3B4254] hover:bg-zinc-50"
                         >
                           Reopen (24h)

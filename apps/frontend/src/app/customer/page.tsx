@@ -17,6 +17,21 @@ import {
 import { Sticker } from "@/components/customer/ui/Sticker";
 import { HomePageSkeleton } from "@/components/customer/ui/CustomerSkeletons";
 
+function formatTicketStatusLabel(status: string): string {
+  switch (status) {
+    case "IN_PROGRESS":
+      return "In Progress";
+    case "OPEN":
+      return "Open";
+    case "REOPENED":
+      return "Reopened";
+    case "ESCALATED":
+      return "Escalated";
+    default:
+      return status.replace(/_/g, " ");
+  }
+}
+
 export default function CustomerHomePage() {
   const {
     mode,
@@ -32,6 +47,7 @@ export default function CustomerHomePage() {
   } = useCustomerData();
 
   const [paying, setPaying] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   useEffect(() => {
     if (!BILLING_CONFIG.enabled) return;
@@ -45,7 +61,9 @@ export default function CustomerHomePage() {
   const daysLeft = daysUntil(profile?.planExpiry ?? snapshot?.expiresAt);
   const validityTotal = profile?.planValidityDays || currentPlan?.validityDays || 30;
   const progressPct =
-    daysLeft !== null ? Math.max(4, Math.min(100, Math.round((daysLeft / validityTotal) * 100))) : 53;
+    daysLeft !== null ? Math.max(4, Math.min(100, Math.round((daysLeft / validityTotal) * 100))) : null;
+  const progressBarTone =
+    daysLeft === 0 ? "bg-rose-600" : daysLeft !== null && daysLeft <= 5 ? "bg-amber-500" : "bg-[#16A34A]";
 
   const isOnline = snapshot?.online === true;
   const openIncident =
@@ -63,6 +81,14 @@ export default function CustomerHomePage() {
   const optical = formatOpticalQuality(snapshot?.cpe?.opticalRxDbm);
   const downloadMbps = profile?.planDownloadMbps ?? currentPlan?.downloadMbps ?? null;
   const liveIp = snapshot?.lastSession?.framedIp || profile?.staticIp || null;
+  const signalTextClass =
+    !isOnline || optical?.tone === "bad"
+      ? "text-rose-600"
+      : optical?.tone === "warn"
+        ? "text-amber-700"
+        : "text-[#065F46]";
+  const latestInvoiceStatus = (latestInvoice?.status || "paid").toLowerCase();
+  const latestInvoicePaid = latestInvoiceStatus === "paid" || latestInvoiceStatus === "settled";
 
   const handleQuickRecharge = async () => {
     setPaying(true);
@@ -76,6 +102,7 @@ export default function CustomerHomePage() {
       toast.success(`Demo Mode: Downloaded ${latestInvoice.number}.pdf`);
       return;
     }
+    setDownloadingPdf(true);
     try {
       const token = typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
       const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api").replace(/\/$/, "");
@@ -95,6 +122,8 @@ export default function CustomerHomePage() {
       URL.revokeObjectURL(url);
     } catch (err: any) {
       toast.error(err?.message || "Could not download invoice PDF.");
+    } finally {
+      setDownloadingPdf(false);
     }
   };
 
@@ -110,28 +139,53 @@ export default function CustomerHomePage() {
           <h1 className="font-outfit text-[22px] font-extrabold leading-tight text-zinc-900 sm:text-[28px] lg:text-[30px]">
             {getGreeting()}, {getFirstName(profile?.name)}
           </h1>
-          {/* <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
-            {[
-              profile?.resellerName,
-              profile?.popArea || snapshot?.nasStatus?.popName || "Home Fiber",
-              profile?.billingType === "postpaid" ? "Postpaid" : "Prepaid",
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </p> */}
         </div>
 
         <span
           className={`hidden md:inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-[14px] font-semibold ${
-            isOnline ? "bg-[#ECFDF5] text-[#065F46]" : "bg-zinc-100 text-zinc-600"
+            isOnline
+              ? "bg-[#ECFDF5] text-[#065F46]"
+              : snapshot === null
+                ? "bg-zinc-100 text-zinc-600"
+                : "bg-rose-50 text-rose-700"
           }`}
         >
-          <span className={`h-2.5 w-2.5 rounded-full ${isOnline ? "bg-[#16A34A]" : "bg-zinc-400"}`} />
+          <span
+            className={`h-2.5 w-2.5 rounded-full ${
+              isOnline ? "bg-[#16A34A]" : snapshot === null ? "bg-zinc-400" : "bg-rose-600"
+            }`}
+          />
           <span>
             {isOnline ? "Your WiFi is Working" : snapshot === null ? "Checking WiFi..." : "WiFi Offline"}
           </span>
         </span>
       </header>
+
+      {/* Conditional Offline Quick-Report Strip (when WiFi is down and no ticket is open yet) */}
+      {!isOnline && snapshot !== null && !activeTicket && !openIncident && (
+        <section
+          aria-label="WiFi offline alert"
+          className="flex flex-col gap-3 rounded-[20px] border border-rose-200 bg-rose-50/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-4"
+        >
+          <div className="flex items-start gap-3 min-w-0 sm:items-center sm:gap-3.5">
+            <Sticker name="no-internet" size={32} alt="WiFi offline" className="sm:h-9 sm:w-9" />
+            <div className="min-w-0">
+              <p className="font-outfit text-[15px] font-extrabold text-zinc-900">
+                Your WiFi router appears offline
+              </p>
+              <p className="mt-0.5 text-[13px] text-zinc-600 sm:text-[14px]">
+                Check router power cables or report the issue so a local engineer can help right away.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/customer/help/new?topic=no-internet"
+            className="btn-fab5-primary w-full shrink-0 whitespace-nowrap rounded-full px-5 py-2.5 text-center text-[13px] font-extrabold transition-opacity hover:opacity-95 sm:w-fit"
+          >
+            Report a Problem →
+          </Link>
+        </section>
+      )}
 
       {/* Conditional Area Outage Strip (ONLY when an open outage exists) */}
       {openIncident && (
@@ -202,7 +256,7 @@ export default function CustomerHomePage() {
                   Active Help Request · #{activeTicket.ticket_no}
                 </p>
                 <span className="whitespace-nowrap rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[12px] font-semibold text-[#92400E]">
-                  {activeTicket.status === "IN_PROGRESS" ? "In Progress" : activeTicket.status.replace(/_/g, " ")}
+                  {formatTicketStatusLabel(activeTicket.status)}
                 </span>
               </div>
               <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[14px]">
@@ -228,7 +282,7 @@ export default function CustomerHomePage() {
       {/* 4. Full-Width Hero Card — Your Current Plan (60% / 40% Horizontal Split matching Stitch) */}
       <article
         aria-label="Your current WiFi plan"
-        className="card-elevation flex flex-col gap-5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-6 sm:rounded-[24px] sm:p-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:p-7"
+        className="card-elevation flex flex-col gap-5 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:gap-6 sm:rounded-[24px] sm:p-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:p-7"
       >
         {/* Left 60% (expands to full width when billing is disabled) */}
         <div className={`flex flex-col gap-4 ${BILLING_CONFIG.enabled ? "lg:w-[60%]" : "w-full"}`}>
@@ -258,18 +312,20 @@ export default function CustomerHomePage() {
                 {profile?.planExpiry ? `Valid till ${formatDateShort(profile.planExpiry)}` : ""}
               </span>
             </div>
-            <div
-              className="h-2.5 w-full overflow-hidden rounded-full bg-[#F1F5F9] sm:h-3"
-              role="progressbar"
-              aria-valuenow={progressPct}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
+            {progressPct !== null && (
               <div
-                className="h-full rounded-full bg-[#16A34A] transition-all duration-500"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
+                className="h-2.5 w-full overflow-hidden rounded-full bg-[#F1F5F9] sm:h-3"
+                role="progressbar"
+                aria-valuenow={progressPct}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${progressBarTone}`}
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+            )}
           </div>
         </div>
 
@@ -327,7 +383,7 @@ export default function CustomerHomePage() {
       >
         {/* Left Card: Latest Bill */}
         {BILLING_CONFIG.enabled && (
-          <article className="card-elevation flex flex-col gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:rounded-[28px] sm:p-5">
+          <article className="card-elevation flex flex-col gap-4 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-6">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0 sm:gap-3">
                 <Sticker name="bill-receipt" size={34} alt="Bill receipt" className="sm:h-10 sm:w-10" />
@@ -350,7 +406,13 @@ export default function CustomerHomePage() {
                     <span className="font-outfit text-[28px] font-extrabold leading-none tabular-nums text-zinc-900 sm:text-[32px]">
                       {formatInr(latestInvoice.totalInr)}
                     </span>
-                    <span className="rounded-full bg-[#ECFDF5] px-3 py-1 text-[12px] font-semibold capitalize text-[#065F46] sm:text-[13px]">
+                    <span
+                      className={`rounded-full px-3 py-1 text-[12px] font-semibold capitalize sm:text-[13px] ${
+                        latestInvoicePaid
+                          ? "bg-[#ECFDF5] text-[#065F46]"
+                          : "bg-amber-50 text-amber-800"
+                      }`}
+                    >
                       {latestInvoice.status || "Paid"}
                     </span>
                   </div>
@@ -362,18 +424,13 @@ export default function CustomerHomePage() {
                 <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-1 sm:gap-3">
                   <button
                     type="button"
+                    disabled={downloadingPdf}
                     onClick={handleDownloadLatestPdf}
-                    className="btn-fab5-slate inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2.5 text-[13px] font-semibold transition-opacity hover:opacity-95 cursor-pointer sm:px-5"
+                    className="btn-fab5-slate inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2.5 text-[13px] font-semibold transition-opacity hover:opacity-95 disabled:opacity-60 cursor-pointer sm:px-5"
                   >
                     <Download className="h-3.5 w-3.5" />
-                    <span>Download PDF</span>
+                    <span>{downloadingPdf ? "Saving..." : "Download GST PDF"}</span>
                   </button>
-                  <Link
-                    href="/customer/bills"
-                    className="whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 sm:px-5"
-                  >
-                    GST Invoice
-                  </Link>
                 </div>
               </>
             ) : (
@@ -394,9 +451,9 @@ export default function CustomerHomePage() {
           </article>
         )}
 
-        {/* Right Card: Your WiFi at a Glance (Concentric: 24px - 14px = 10px mobile; 28px - 16px = 12px desktop) */}
-        <article className="card-elevation flex flex-col gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:rounded-[28px] sm:p-4">
-          <div className="flex items-center justify-between gap-2 px-1.5 pt-1 sm:px-2 sm:pt-1.5">
+        {/* Right Card: Your WiFi at a Glance (De-boxed hairline stat strip + direct support shortcut) */}
+        <article className="card-elevation flex flex-col gap-4 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-6">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0 sm:gap-3">
               <Sticker name="fiber-signal" size={30} alt="Fiber signal" className="sm:h-10 sm:w-10" />
               <h2 className="truncate font-outfit text-[15px] font-extrabold text-zinc-900 min-[360px]:text-[17px] sm:text-[20px]">
@@ -411,9 +468,9 @@ export default function CustomerHomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-3 sm:grid-cols-3 sm:rounded-[12px] sm:p-4">
+          <div className="grid grid-cols-2 gap-4 border-t border-[#E5E7EB] pt-4 sm:grid-cols-3">
             <div className="col-span-2 min-w-0 sm:col-span-1">
-              <p className="text-[12px] text-zinc-500">
+              <p className="text-[12px] font-medium text-zinc-500">
                 {snapshot?.cpe?.wifi?.ssid ? "WiFi Name" : "Live IP"}
               </p>
               <p className="mt-0.5 break-all font-outfit text-[15px] font-extrabold tabular-nums text-zinc-900 sm:text-[16px]">
@@ -421,7 +478,7 @@ export default function CustomerHomePage() {
               </p>
             </div>
             <div className="min-w-0">
-              <p className="text-[12px] text-zinc-500">
+              <p className="text-[12px] font-medium text-zinc-500">
                 {snapshot?.cpe?.wifi?.clients != null ? "Connected" : "Area Hub"}
               </p>
               <p className="mt-0.5 break-words font-outfit text-[15px] font-extrabold tabular-nums text-zinc-900 sm:text-[16px]">
@@ -431,12 +488,26 @@ export default function CustomerHomePage() {
               </p>
             </div>
             <div className="min-w-0">
-              <p className="text-[12px] text-zinc-500">Signal</p>
-              <p className="mt-0.5 font-outfit text-[15px] font-extrabold text-[#065F46] sm:text-[16px]">
+              <p className="text-[12px] font-medium text-zinc-500">Signal</p>
+              <p className={`mt-0.5 font-outfit text-[15px] font-extrabold sm:text-[16px] ${signalTextClass}`}>
                 {optical ? optical.label.split(" ")[0] : isOnline ? "Strong" : "Offline"}
               </p>
             </div>
           </div>
+
+          {!activeTicket && (
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E7EB] pt-3.5">
+              <p className="text-[13px] text-zinc-500">
+                Slow speed or frequent WiFi drops?
+              </p>
+              <Link
+                href="/customer/help/new"
+                className="whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-4 py-2 text-[13px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50"
+              >
+                Report a Problem →
+              </Link>
+            </div>
+          )}
         </article>
       </section>
     </div>

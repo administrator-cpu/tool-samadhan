@@ -11,15 +11,12 @@ export function HomePageSkeleton() {
     <div className="flex flex-col gap-6" role="status" aria-label="Loading home overview">
       {/* Welcome bar */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-2">
-          <Sk className="h-8 w-64 rounded-xl" />
-          <Sk className="h-4 w-56 rounded-md" />
-        </div>
-        <Sk className="h-9 w-44 rounded-full" />
+        <Sk className="h-8 w-64 rounded-xl" />
+        <Sk className="hidden h-9 w-44 rounded-full md:block" />
       </div>
 
       {/* Hero Current Plan Card (60% / 40% split when billing enabled) */}
-      <div className="card-elevation flex flex-col gap-5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-6 sm:rounded-[24px] sm:p-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:p-7">
+      <div className="card-elevation flex flex-col gap-5 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:gap-6 sm:rounded-[24px] sm:p-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:p-7">
         <div className={`flex flex-col gap-5 ${BILLING_CONFIG.enabled ? "lg:w-[60%]" : "w-full"}`}>
           <div className="flex items-center gap-3.5">
             <Sk className="h-11 w-11 shrink-0 rounded-2xl" />
@@ -123,7 +120,7 @@ export function WifiPageSkeleton() {
       </div>
 
       {/* Row 1: Full-Width Live Connection Health */}
-      <div className="card-elevation flex flex-col gap-5 rounded-[24px] border border-[#E5E7EB] bg-white p-6 sm:p-7">
+      <div className="card-elevation flex flex-col gap-5 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-6 lg:p-7">
         <div className="flex items-center gap-4">
           <Sk className="h-12 w-12 shrink-0 rounded-2xl" />
           <div className="space-y-2">
@@ -131,9 +128,9 @@ export function WifiPageSkeleton() {
             <Sk className="h-5 w-44 rounded-full" />
           </div>
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 space-y-2">
+        <div className="grid grid-cols-1 gap-4 border-t border-[#E5E7EB] pt-4 sm:grid-cols-3">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="space-y-2">
               <Sk className="h-3.5 w-24 rounded" />
               <Sk className="h-5 w-36 rounded-md" />
             </div>

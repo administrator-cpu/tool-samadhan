@@ -58,6 +58,17 @@ function formatMonthYear(isoDate?: string | null): string {
   return d.toLocaleDateString("en-IN", { month: "short", year: "numeric" });
 }
 
+function getBillingStatusTone(status?: string | null): string {
+  const s = (status || "paid").toLowerCase();
+  if (s === "paid" || s === "captured" || s === "settled" || s === "success" || s === "completed") {
+    return "bg-[#ECFDF5] text-[#065F46]";
+  }
+  if (s === "overdue" || s === "failed" || s === "cancelled" || s === "void") {
+    return "bg-rose-50 text-rose-700";
+  }
+  return "bg-amber-50 text-amber-800";
+}
+
 export default function CustomerBillsPage() {
   const {
     mode,
@@ -167,12 +178,12 @@ export default function CustomerBillsPage() {
           </h2>
           <p className="mt-2 max-w-md text-[14px] leading-relaxed text-zinc-500 sm:text-[15px]">
             Online billing, plan renewals, and invoices are currently turned off for your account.
-            Please contact {profile?.resellerName || "service provider"} to enable this
+            Please contact {profile?.resellerName || "your service provider"} to enable this
             section.
           </p>
           <Link
-            href="/customer/help/new"
-            className="btn-fab5-primary mt-6 inline-flex items-center justify-center rounded-full px-6 py-2.5 text-[14px] font-extrabold shadow-sm transition-opacity hover:opacity-95"
+            href="/customer/help/new?topic=bill-recharge"
+            className="btn-fab5-slate mt-6 inline-flex items-center justify-center rounded-full px-6 py-2.5 text-[14px] font-semibold transition-opacity hover:opacity-95"
           >
             Contact Support →
           </Link>
@@ -196,7 +207,7 @@ export default function CustomerBillsPage() {
       {/* Row 1: 2 Spacious Cards (5 cols Next Recharge + 7 cols Switch/Upgrade Plan) */}
       <section className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12 items-stretch">
         {/* Left 5 cols: Next Recharge */}
-        <article className="card-elevation flex flex-col gap-5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-6 lg:col-span-5 lg:p-7">
+        <article className="card-elevation flex flex-col gap-5 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-6 lg:col-span-5 lg:p-7">
           {isRechargeLoading ? (
             <BillsRechargeCardSkeleton />
           ) : (
@@ -251,8 +262,8 @@ export default function CustomerBillsPage() {
           )}
         </article>
 
-        {/* Right 7 cols: Switch or Upgrade Plan (Concentric: 24px - 14px = 10px mobile; 28px - 16px = 12px desktop) */}
-        <article className="card-elevation flex flex-col gap-3.5 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:rounded-[28px] sm:p-4 lg:col-span-7">
+        {/* Right 7 cols: Switch or Upgrade Plan (Concentric: 20px - 12px = 8px mobile; 24px - 14px = 10px desktop) */}
+        <article className="card-elevation flex flex-col gap-3.5 rounded-[20px] border border-[#E5E7EB] bg-white p-3.5 sm:rounded-[24px] sm:p-4 lg:col-span-7">
           <div className="flex flex-wrap items-baseline justify-between gap-2 px-1.5 pt-1 sm:px-2 sm:pt-2">
             <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
               Switch or Upgrade Plan
@@ -383,7 +394,7 @@ export default function CustomerBillsPage() {
       </section>
 
       {/* Row 2: Full-Width Billing & Payment History (Mobile Cards + Desktop 5-Column Table) */}
-      <section className="card-elevation flex flex-col gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6 lg:p-7">
+      <section className="card-elevation flex flex-col gap-4 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6 lg:p-7">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
           <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
             Billing &amp; Payment History
@@ -443,7 +454,9 @@ export default function CustomerBillsPage() {
                           </p>
                         </div>
                         <div className="flex shrink-0 items-center gap-2">
-                          <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-semibold capitalize text-[#065F46]">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${getBillingStatusTone(inv.status)}`}
+                          >
                             {inv.status || "Paid"}
                           </span>
                           <span className="font-outfit text-[16px] font-extrabold tabular-nums text-zinc-900">
@@ -451,25 +464,15 @@ export default function CustomerBillsPage() {
                           </span>
                         </div>
                       </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          disabled={downloadingId === inv.id}
-                          onClick={() => handleDownloadPdf(inv.id, inv.number)}
-                          className="btn-fab5-slate inline-flex items-center justify-center gap-1 rounded-full px-3 py-2 text-[12px] font-semibold whitespace-nowrap cursor-pointer disabled:opacity-60"
-                        >
-                          <Download className="h-3 w-3" />
-                          <span>{downloadingId === inv.id ? "Saving..." : "Download PDF"}</span>
-                        </button>
-                        <button
-                          type="button"
-                          disabled={downloadingId === inv.id}
-                          onClick={() => handleDownloadPdf(inv.id, `${inv.number}-GST`)}
-                          className="rounded-full border border-[#D4D4D8] bg-white px-3 py-2 text-[12px] font-semibold text-[#3B4254] whitespace-nowrap hover:bg-zinc-50 cursor-pointer"
-                        >
-                          GST Copy
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        disabled={downloadingId === inv.id}
+                        onClick={() => handleDownloadPdf(inv.id, inv.number)}
+                        className="btn-fab5-slate inline-flex w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap cursor-pointer disabled:opacity-60"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        <span>{downloadingId === inv.id ? "Saving..." : "Download GST PDF"}</span>
+                      </button>
                     </div>
                   ))}
                 </div>
@@ -480,10 +483,10 @@ export default function CustomerBillsPage() {
                     <thead>
                       <tr className="border-b border-[#E5E7EB] text-[12px] font-semibold uppercase tracking-wide text-zinc-500">
                         <th className="py-3 pr-4">Month &amp; Invoice</th>
-                        <th className="py-3 px-4">Plan</th>
+                        <th className="py-3 px-4">Issued</th>
                         <th className="py-3 px-4">Amount</th>
                         <th className="py-3 px-4">Status</th>
-                        <th className="py-3 pl-4 text-right">Actions</th>
+                        <th className="py-3 pl-4 text-right">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E5E7EB] text-[15px]">
@@ -496,36 +499,28 @@ export default function CustomerBillsPage() {
                             </span>
                           </td>
                           <td className="py-3.5 px-4 text-zinc-500 whitespace-nowrap">
-                            {profile?.planName || "Fiber Plan"}
+                            {formatDateShort(inv.issueDate)}
                           </td>
                           <td className="py-3.5 px-4 font-semibold tabular-nums text-zinc-900 whitespace-nowrap">
                             {formatInr(inv.totalInr)}
                           </td>
                           <td className="py-3.5 px-4 whitespace-nowrap">
-                            <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[12px] font-semibold capitalize text-[#065F46]">
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold capitalize ${getBillingStatusTone(inv.status)}`}
+                            >
                               {inv.status || "Paid"}
                             </span>
                           </td>
                           <td className="py-3.5 pl-4 text-right whitespace-nowrap">
-                            <div className="inline-flex items-center gap-2">
-                              <button
-                                type="button"
-                                disabled={downloadingId === inv.id}
-                                onClick={() => handleDownloadPdf(inv.id, inv.number)}
-                                className="btn-fab5-slate inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-[12px] font-semibold whitespace-nowrap cursor-pointer disabled:opacity-60"
-                              >
-                                <Download className="h-3 w-3" />
-                                <span>{downloadingId === inv.id ? "Saving..." : "Download PDF"}</span>
-                              </button>
-                              <button
-                                type="button"
-                                disabled={downloadingId === inv.id}
-                                onClick={() => handleDownloadPdf(inv.id, `${inv.number}-GST`)}
-                                className="rounded-full border border-[#D4D4D8] bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[#3B4254] whitespace-nowrap hover:bg-zinc-50 cursor-pointer"
-                              >
-                                GST Copy
-                              </button>
-                            </div>
+                            <button
+                              type="button"
+                              disabled={downloadingId === inv.id}
+                              onClick={() => handleDownloadPdf(inv.id, inv.number)}
+                              className="btn-fab5-slate inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[12px] font-semibold whitespace-nowrap cursor-pointer disabled:opacity-60"
+                            >
+                              <Download className="h-3 w-3" />
+                              <span>{downloadingId === inv.id ? "Saving..." : "Download GST PDF"}</span>
+                            </button>
                           </td>
                         </tr>
                       ))}
@@ -558,7 +553,9 @@ export default function CustomerBillsPage() {
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[12px] font-semibold capitalize text-[#065F46]">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold capitalize ${getBillingStatusTone(pay.status)}`}
+                      >
                         {pay.status || "Captured"}
                       </span>
                       <span className="font-outfit text-[16px] font-extrabold tabular-nums text-zinc-900">

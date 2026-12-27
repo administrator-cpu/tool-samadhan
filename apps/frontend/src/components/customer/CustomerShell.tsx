@@ -398,17 +398,30 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
             {MOBILE_NAV.map((item) => {
               const active = isNavActive(item);
               const Icon = item.icon;
+              const showDot =
+                (item.href === "/customer/help" && activeTicketCount > 0) ||
+                (item.href === "/customer/account" && kycPending);
+              const dotColor = item.href === "/customer/account" ? "bg-[#D97706]" : "bg-[#FF007A]";
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={`flex flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-[10px] whitespace-nowrap transition-colors sm:text-[11px] ${
                     active
                       ? "bg-[#FFF0F6] font-extrabold text-[#B80056]"
                       : "font-medium text-zinc-500"
                   }`}
                 >
-                  <Icon className="h-[18px] w-[18px] sm:h-[19px] sm:w-[19px]" />
+                  <span className="relative inline-flex items-center justify-center">
+                    <Icon className="h-[18px] w-[18px] sm:h-[19px] sm:w-[19px]" />
+                    {showDot && (
+                      <span
+                        aria-hidden="true"
+                        className={`absolute -right-1 -top-0.5 h-[7px] w-[7px] rounded-full ${dotColor} ring-2 ring-white`}
+                      />
+                    )}
+                  </span>
                   <span>{item.label}</span>
                 </Link>
               );

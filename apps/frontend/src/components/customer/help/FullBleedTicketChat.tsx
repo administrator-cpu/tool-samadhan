@@ -123,9 +123,93 @@ const DEMO_DETAIL_EVENTS: ChatEvent[] = [
   },
 ];
 
+interface SelectedFilePreview {
+  file: File;
+  previewUrl: string;
+}
+
+const CHAT_COPY = {
+  en: {
+    backLabel: "Back to Help & Support",
+    handledBy: "Handled by",
+    opened: "Opened",
+    resolved: "Resolved",
+    closed: "Closed",
+    working: "Working on it",
+    workingShort: "Working",
+    open: "Open",
+    you: "You",
+    supportTeam: "Support Team",
+    autoUpdate: "Auto update",
+    resolutionSummary: "Resolution Summary",
+    yourFeedback: "Your feedback:",
+    wasResolved: "Was your issue resolved?",
+    stillFacing: "Still facing the same issue?",
+    reopenBtn: "Reopen Ticket (24h)",
+    reviewPlaceholder: "Share a quick review (optional)...",
+    submitFeedback: "Submit Feedback",
+    submitting: "Submitting...",
+    reviewingNotice: "Our support team is reviewing your request. Replies will open shortly.",
+    replyPlaceholder: "Write a reply in English or Hindi...",
+    send: "Send",
+    sending: "Sending...",
+    today: "Today",
+    yesterday: "Yesterday",
+  },
+  hi: {
+    backLabel: "सहायता और सपोर्ट पर वापस जाएं",
+    handledBy: "सहायक इंजीनियर:",
+    opened: "शुरू हुआ",
+    resolved: "हल हो गया",
+    closed: "बंद",
+    working: "जांच जारी है",
+    workingShort: "जांच जारी",
+    open: "खुला है",
+    you: "आप",
+    supportTeam: "सपोर्ट टीम",
+    autoUpdate: "ऑटो अपडेट",
+    resolutionSummary: "समाधान विवरण",
+    yourFeedback: "आपकी रेटिंग:",
+    wasResolved: "क्या आपकी समस्या हल हो गई?",
+    stillFacing: "क्या अभी भी वही समस्या है?",
+    reopenBtn: "टिकट फिर से खोलें (24 घंटे)",
+    reviewPlaceholder: "संक्षिप्त अनुभव लिखें (वैकल्पिक)...",
+    submitFeedback: "रेटिंग भेजें",
+    submitting: "भेज रहे हैं...",
+    reviewingNotice: "हमारी टीम आपके अनुरोध की जांच कर रही है। जल्द ही जवाब का विकल्प खुलेगा।",
+    replyPlaceholder: "हिंदी या अंग्रेजी में जवाब लिखें...",
+    send: "भेजें",
+    sending: "भेज रहे हैं...",
+    today: "आज",
+    yesterday: "कल",
+  },
+} as const;
+
+function getCalendarDayKey(isoDate?: string | null): string {
+  if (!isoDate) return "";
+  const d = new Date(isoDate);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+
+function formatDayDivider(isoDate: string, lang: "en" | "hi"): string {
+  const d = new Date(isoDate);
+  if (Number.isNaN(d.getTime())) return "";
+  const now = new Date();
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (d.toDateString() === now.toDateString()) return CHAT_COPY[lang].today;
+  if (d.toDateString() === yesterday.toDateString()) return CHAT_COPY[lang].yesterday;
+  return d.toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", {
+    day: "numeric",
+    month: "short",
+    year: d.getFullYear() !== now.getFullYear() ? "numeric" : undefined,
+  });
+}
+
 export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
   const isDemoId = ticketId.startsWith("demo-");
-  const { mode, submitTicketRating } = useCustomerData();
+  const { mode, submitTicketRating, loadTickets } = useCustomerData();
   const isDemoMode = mode === "demo" || isDemoId;
 
   const [ticket, setTicket] = useState<FullTicket | null>(null);
@@ -134,7 +218,7 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
   const [error, setError] = useState<string | null>(null);
 
   const [replyText, setReplyText] = useState("");
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [selectedFiles, setSelectedFiles] = useState<SelectedFilePreview[]>([]);
   const [sending, setSending] = useState(false);
 
   const [ratingVal, setRatingVal] = useState(0);
@@ -143,11 +227,31 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
 
   const [lightbox, setLightbox] = useState<{ images: string[]; currentIndex: number } | null>(null);
   const [reopenOpen, setReopenOpen] = useState(false);
+  const reopenHandledRef = useRef(false);
 
   const { targetLang, setTargetLang } = useLanguageStore();
   const translatingRef = useRef<Set<number>>(new Set());
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const selectedFilesRef = useRef<SelectedFilePreview[]>([]);
+  selectedFilesRef.current = selectedFiles;
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  // Revoke any remaining blob preview URLs on unmount
+  useEffect(() => {
+    return () => {
+      selectedFilesRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+    };
+  }, []);
+
+  // Auto-open Reopen modal when navigated via ?reopen=1
+  useEffect(() => {
+    if (!ticket || reopenHandledRef.current || typeof window === "undefined") return;
+    const shouldReopen = new URLSearchParams(window.location.search).get("reopen") === "1";
+    if (shouldReopen && canReopenWithin24h(ticket.status, ticket.resolved_at)) {
+      reopenHandledRef.current = true;
+      setReopenOpen(true);
+    }
+  }, [ticket]);
 
   const { socket } = useSocket(isDemoMode ? "" : ticketId);
   const markEventSeen = useSocketStore((s) => s.markEventSeen);
@@ -281,8 +385,30 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
       }
       return true;
     });
-    setSelectedFiles((prev) => [...prev, ...files].slice(0, 10));
+    setSelectedFiles((prev) => {
+      const remaining = Math.max(0, 10 - prev.length);
+      const added = files.slice(0, remaining).map((file) => ({
+        file,
+        previewUrl: URL.createObjectURL(file),
+      }));
+      return [...prev, ...added];
+    });
     if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const handleRemoveSelectedFile = (index: number) => {
+    setSelectedFiles((prev) => {
+      const target = prev[index];
+      if (target) URL.revokeObjectURL(target.previewUrl);
+      return prev.filter((_, i) => i !== index);
+    });
+  };
+
+  const clearSelectedFiles = () => {
+    setSelectedFiles((prev) => {
+      prev.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+      return [];
+    });
   };
 
   const handleSendReply = async (e?: React.FormEvent) => {
@@ -301,7 +427,7 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
         },
       ]);
       setReplyText("");
-      setSelectedFiles([]);
+      clearSelectedFiles();
       return;
     }
 
@@ -311,7 +437,7 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
         const fd = new FormData();
         fd.append("event_type", "USER_REPLY");
         if (replyText.trim()) fd.append("message", replyText.trim());
-        selectedFiles.forEach((f) => fd.append("images", f));
+        selectedFiles.forEach((item) => fd.append("images", item.file));
         await api.post(`/tickets/${ticketId}/events`, fd);
       } else {
         await api.post(`/tickets/${ticketId}/events`, {
@@ -320,7 +446,7 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
         });
       }
       setReplyText("");
-      setSelectedFiles([]);
+      clearSelectedFiles();
       const res = await api.get(`/tickets/${ticketId}`);
       if (res?.data?.events) setEvents(res.data.events);
     } catch (err: any) {
@@ -358,8 +484,9 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
       const res = await api.get(`/tickets/${ticketId}`);
       if (res?.data?.ticket) setTicket(res.data.ticket);
       if (res?.data?.events) setEvents(res.data.events);
+      await loadTickets(true);
       setReopenOpen(false);
-      toast.success("Ticket reopened — you can reply below.");
+      toast.success("Ticket reopened. You can reply below.");
     } catch (err: any) {
       toast.error(err?.message || "Could not reopen ticket.");
     }
@@ -380,6 +507,8 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
     );
   }
 
+  const uiLang: "en" | "hi" = targetLang === "hi" ? "hi" : "en";
+  const t = CHAT_COPY[uiLang];
   const isResolved = ticket.status === "RESOLVED" || ticket.status === "CLOSED";
   const canReopen = canReopenWithin24h(ticket.status, ticket.resolved_at);
   const alreadyRated = typeof ticket.rating === "number" && ticket.rating > 0;
@@ -398,14 +527,14 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
             <Link
               href="/customer/help"
-              aria-label="Back to Help & Support"
+              aria-label={t.backLabel}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-[#F7F8FA] text-zinc-900 transition-colors hover:bg-zinc-100"
             >
               <ArrowLeft className="h-[18px] w-[18px] sm:h-[19px] sm:w-[19px]" />
             </Link>
 
             <Sticker
-              name={isResolved ? "slow-wifi" : "slow-wifi"}
+              name={isResolved ? "ticket-resolved" : "slow-wifi"}
               size={40}
               alt=""
               className="hidden sm:block"
@@ -423,12 +552,13 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
               <p className="mt-0.5 hidden truncate text-[13px] text-zinc-500 sm:block">
                 {ticket.assigned_employee?.name ? (
                   <>
-                    Handled by <span className="font-semibold text-zinc-900">{ticket.assigned_employee.name}</span> ·{" "}
+                    {t.handledBy}{" "}
+                    <span className="font-semibold text-zinc-900">{ticket.assigned_employee.name}</span> ·{" "}
                   </>
                 ) : (
                   ""
                 )}
-                Opened {formatRelativeDate(ticket.created_at)}
+                {t.opened} {formatRelativeDate(ticket.created_at)}
               </p>
             </div>
           </div>
@@ -447,12 +577,12 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
                 }`}
               />
               {ticket.status === "RESOLVED"
-                ? "Resolved"
+                ? t.resolved
                 : ticket.status === "CLOSED"
-                  ? "Closed"
+                  ? t.closed
                   : ticket.status === "IN_PROGRESS"
-                    ? "Working on it"
-                    : "Open"}
+                    ? t.working
+                    : t.open}
             </span>
 
             {/* EN / हिंदी Toggle */}
@@ -499,12 +629,12 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
                 }`}
               />
               {ticket.status === "RESOLVED"
-                ? "Resolved"
+                ? t.resolved
                 : ticket.status === "CLOSED"
-                  ? "Closed"
+                  ? t.closed
                   : ticket.status === "IN_PROGRESS"
-                    ? "Working"
-                    : "Open"}
+                    ? t.workingShort
+                    : t.open}
             </span>
             {ticket.assigned_employee?.name && (
               <span className="truncate text-[12px] font-semibold text-zinc-700">
@@ -518,15 +648,17 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
         </div>
       </header>
 
-      {/* Edge-to-Edge Scrollable Chat Stream (Centered 800px on #FAFBFD matching Stitch) */}
+      {/* Edge-to-Edge Scrollable Chat Stream (Centered 800px on #FAFBFD) */}
       <div className="flex-1 overflow-y-auto bg-[#FAFBFD] px-3 py-5 sm:px-8 sm:py-7">
         <div className="mx-auto flex w-full max-w-[800px] flex-col gap-4 sm:gap-5">
-          <div className="flex justify-center">
-            <span className="rounded-full border border-[#E5E7EB] bg-white px-3 py-1 text-[11px] font-semibold text-zinc-500">
-              {formatRelativeDate(ticket.created_at)}
-            </span>
-          </div>
-          {chatMessages.map((ev) => {
+          {chatMessages.length === 0 && (
+            <div className="flex justify-center">
+              <span className="rounded-full border border-[#E5E7EB] bg-white px-3 py-1 text-[11px] font-semibold text-zinc-500">
+                {formatDayDivider(ticket.created_at, uiLang)}
+              </span>
+            </div>
+          )}
+          {chatMessages.map((ev, index) => {
             const eventKind = classifyCustomerEvent(ev);
             const isCustomer = eventKind === "customer";
             const isAi = eventKind === "ai";
@@ -537,84 +669,91 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
             const attachments: string[] = Array.isArray(ev.metadata?.attachments)
               ? ev.metadata!.attachments
               : [];
-
-            if (eventKind === "milestone") {
-              const milestoneText = formatMilestoneText(ev, targetLang === "hi" ? "hi" : "en");
-              return (
-                <div key={ev.id} className="flex justify-center px-2">
-                  <span className="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-center text-[11px] font-medium leading-snug text-zinc-500 sm:rounded-full sm:px-3.5 sm:text-xs">
-                    {milestoneText} ·{" "}
-                    <span className="whitespace-nowrap">{formatTimeShort(ev.created_at)}</span>
-                  </span>
-                </div>
-              );
-            }
+            const prevDayKey = index > 0 ? getCalendarDayKey(chatMessages[index - 1].created_at) : "";
+            const currDayKey = getCalendarDayKey(ev.created_at);
+            const showDayDivider = currDayKey && currDayKey !== prevDayKey;
 
             return (
-              <div
-                key={ev.id}
-                className={`flex flex-col ${isCustomer ? "items-end" : "items-start"}`}
-              >
-                {/* Sender + Timestamp */}
-                <div className="mb-1 flex items-center gap-2 text-xs text-zinc-500">
-                  {isAi ? (
-                    <Sticker name="samadhan-ai" size={28} alt="Samadhan AI" />
-                  ) : !isCustomer ? (
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FFF0F6] text-[10px] font-extrabold text-[#B80056]">
-                      {getInitials(ev.actor_name || ticket.assigned_employee?.name || "Support")}
+              <div key={ev.id} className="flex flex-col gap-4 sm:gap-5">
+                {showDayDivider && (
+                  <div className="flex justify-center">
+                    <span className="rounded-full border border-[#E5E7EB] bg-white px-3 py-1 text-[11px] font-semibold text-zinc-500">
+                      {formatDayDivider(ev.created_at, uiLang)}
                     </span>
-                  ) : null}
-                  <span className="font-semibold text-zinc-700">
-                    {isCustomer
-                      ? "You"
-                      : isAi
-                        ? "Samadhan AI"
-                        : ev.actor_name || ticket.assigned_employee?.name || "Support Team"}
-                  </span>
-                  {isAi && (
-                    <span className="rounded-full border border-amber-200/80 bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-semibold text-amber-800">
-                      Auto update
-                    </span>
-                  )}
-                  <span>{formatTimeShort(ev.created_at)}</span>
-                </div>
-
-                {/* Message Bubble (Soft Rose for Customer, Warm Tint for Samadhan AI, Crisp White for Support Engineer) */}
-                {displayText && (
-                  <div
-                    className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed sm:max-w-[70%] ${
-                      isCustomer
-                        ? "rounded-tr-sm border border-[#FBCFE8] bg-[#FFF0F6] text-zinc-900"
-                        : isAi
-                          ? "rounded-tl-sm border border-amber-200/80 bg-[#FFFDF7] text-zinc-900"
-                          : "rounded-tl-sm border border-zinc-200 bg-white text-zinc-900"
-                    }`}
-                  >
-                    <p className="whitespace-pre-wrap break-words">{displayText}</p>
                   </div>
                 )}
 
-                {/* Inline Square Photo Thumbnails directly beneath bubble */}
-                {attachments.length > 0 && (
-                  <div
-                    className={`mt-2 flex flex-wrap gap-2 ${
-                      isCustomer ? "justify-end" : "justify-start"
-                    }`}
-                  >
-                    {attachments.map((imgUrl, idx) => (
-                      <button
-                        key={`${ev.id}-img-${idx}`}
-                        type="button"
-                        onClick={() => setLightbox({ images: attachments, currentIndex: idx })}
-                        className="group relative h-[136px] w-[136px] overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-sm transition-transform hover:scale-[1.02] cursor-pointer"
+                {eventKind === "milestone" ? (
+                  <div className="flex justify-center px-2">
+                    <span className="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-center text-[11px] font-medium leading-snug text-zinc-500 sm:rounded-full sm:px-3.5 sm:text-xs">
+                      {formatMilestoneText(ev, uiLang)} ·{" "}
+                      <span className="whitespace-nowrap">{formatTimeShort(ev.created_at)}</span>
+                    </span>
+                  </div>
+                ) : (
+                  <div className={`flex flex-col ${isCustomer ? "items-end" : "items-start"}`}>
+                    {/* Sender + Timestamp */}
+                    <div className="mb-1 flex items-center gap-2 text-xs text-zinc-500">
+                      {isAi ? (
+                        <Sticker name="samadhan-ai" size={28} alt="Samadhan AI" />
+                      ) : !isCustomer ? (
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FFF0F6] text-[10px] font-extrabold text-[#B80056]">
+                          {getInitials(ev.actor_name || ticket.assigned_employee?.name || "Support")}
+                        </span>
+                      ) : null}
+                      <span className="font-semibold text-zinc-700">
+                        {isCustomer
+                          ? t.you
+                          : isAi
+                            ? "Samadhan AI"
+                            : ev.actor_name || ticket.assigned_employee?.name || t.supportTeam}
+                      </span>
+                      {isAi && (
+                        <span className="rounded-full border border-amber-200/80 bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                          {t.autoUpdate}
+                        </span>
+                      )}
+                      <span>{formatTimeShort(ev.created_at)}</span>
+                    </div>
+
+                    {/* Message Bubble */}
+                    {displayText && (
+                      <div
+                        className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed sm:max-w-[70%] ${
+                          isCustomer
+                            ? "rounded-tr-sm border border-[#FBCFE8] bg-[#FFF0F6] text-zinc-900"
+                            : isAi
+                              ? "rounded-tl-sm border border-amber-200/80 bg-[#FFFDF7] text-zinc-900"
+                              : "rounded-tl-sm border border-zinc-200 bg-white text-zinc-900"
+                        }`}
                       >
-                        <img
-                          src={imgUrl}
-                          alt={`Attachment ${idx + 1}`}
-                          className="h-full w-full object-cover"
-                        />
-                      </button>
-                    ))}
+                        <p className="whitespace-pre-wrap break-words">{displayText}</p>
+                      </div>
+                    )}
+
+                    {/* Inline Square Photo Thumbnails directly beneath bubble */}
+                    {attachments.length > 0 && (
+                      <div
+                        className={`mt-2 flex flex-wrap gap-2 ${
+                          isCustomer ? "justify-end" : "justify-start"
+                        }`}
+                      >
+                        {attachments.map((imgUrl, idx) => (
+                          <button
+                            key={`${ev.id}-img-${idx}`}
+                            type="button"
+                            onClick={() => setLightbox({ images: attachments, currentIndex: idx })}
+                            className="group relative h-[136px] w-[136px] overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-sm transition-transform hover:scale-[1.02] cursor-pointer"
+                          >
+                            <img
+                              src={imgUrl}
+                              alt={`Attachment ${idx + 1}`}
+                              className="h-full w-full object-cover"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -626,14 +765,14 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
             <div className="rounded-[20px] border border-emerald-200 bg-emerald-50/80 p-3.5 sm:rounded-[24px] sm:p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Sticker name="ticket-resolved" size={26} alt="Resolved" className="sm:h-7 sm:w-7" />
+                  <Sticker name="ticket-resolved" size={26} alt={t.resolved} className="sm:h-7 sm:w-7" />
                   <span className="whitespace-nowrap text-sm font-extrabold text-emerald-950">
-                    Resolution Summary
+                    {t.resolutionSummary}
                   </span>
                 </div>
                 {ticket.resolved_at && (
                   <span className="text-xs text-emerald-800">
-                    Resolved {formatRelativeDate(ticket.resolved_at)}
+                    {t.resolved} {formatRelativeDate(ticket.resolved_at)}
                   </span>
                 )}
               </div>
@@ -671,7 +810,7 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  <span className="text-sm font-semibold text-zinc-900">Your feedback:</span>
+                  <span className="text-sm font-semibold text-zinc-900">{t.yourFeedback}</span>
                   <StarRating value={ticket.rating!} readOnly size={18} />
                   {ticket.rating_feedback && (
                     <span className="text-xs text-zinc-600 italic">
@@ -686,7 +825,7 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
                     className="inline-flex w-fit items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 cursor-pointer"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
-                    <span>Reopen Ticket (24h)</span>
+                    <span>{t.reopenBtn}</span>
                   </button>
                 )}
               </div>
@@ -694,7 +833,7 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
               <form onSubmit={handleSubmitRating} className="space-y-3">
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-sm font-extrabold text-zinc-900">Was your issue resolved?</span>
+                    <span className="text-sm font-extrabold text-zinc-900">{t.wasResolved}</span>
                     <StarRating value={ratingVal} onChange={setRatingVal} size={22} />
                     {ratingVal > 0 && (
                       <span className="text-xs font-semibold text-zinc-600">
@@ -705,7 +844,7 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
                   {canReopen && (
                     <div className="flex items-center gap-2">
                       <span className="hidden md:inline text-xs text-zinc-400">
-                        Still facing the same issue?
+                        {t.stillFacing}
                       </span>
                       <button
                         type="button"
@@ -713,7 +852,7 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
                         className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 cursor-pointer"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
-                        <span>Reopen Ticket (24h)</span>
+                        <span>{t.reopenBtn}</span>
                       </button>
                     </div>
                   )}
@@ -724,7 +863,7 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
                     type="text"
                     value={ratingFeedback}
                     onChange={(e) => setRatingFeedback(e.target.value)}
-                    placeholder="Share a quick review (optional)..."
+                    placeholder={t.reviewPlaceholder}
                     className="flex-1 rounded-full border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#E1006A] focus:bg-white focus:outline-none"
                   />
                   <button
@@ -732,28 +871,29 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
                     disabled={ratingVal < 1 || submittingRating}
                     className="btn-fab5-primary rounded-full px-6 py-2.5 text-sm font-semibold disabled:opacity-50 cursor-pointer"
                   >
-                    {submittingRating ? "Submitting..." : "Submit Feedback"}
+                    {submittingRating ? t.submitting : t.submitFeedback}
                   </button>
                 </div>
               </form>
             )
           ) : ticket.allow_customer_reply === false ? (
             <div className="text-center text-xs font-medium text-zinc-500">
-              Our support team is reviewing your request. Replies will open shortly.
+              {t.reviewingNotice}
             </div>
           ) : (
             <form onSubmit={handleSendReply} className="space-y-2.5">
               {selectedFiles.length > 0 && (
                 <div className="flex flex-wrap gap-2">
-                  {selectedFiles.map((f, idx) => (
+                  {selectedFiles.map((item, idx) => (
                     <div
-                      key={`${f.name}-${idx}`}
+                      key={`${item.file.name}-${idx}`}
                       className="relative h-14 w-14 overflow-hidden rounded-lg border border-zinc-200"
                     >
-                      <img src={URL.createObjectURL(f)} alt={f.name} className="h-full w-full object-cover" />
+                      <img src={item.previewUrl} alt={item.file.name} className="h-full w-full object-cover" />
                       <button
                         type="button"
-                        onClick={() => setSelectedFiles((prev) => prev.filter((_, i) => i !== idx))}
+                        aria-label={`Remove ${item.file.name}`}
+                        onClick={() => handleRemoveSelectedFile(idx)}
                         className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-zinc-900/75 text-white cursor-pointer"
                       >
                         <X className="h-2.5 w-2.5" />
@@ -785,18 +925,18 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
                   type="text"
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
-                  placeholder="Write a reply in English or Hindi..."
+                  placeholder={t.replyPlaceholder}
                   className="min-w-0 flex-1 rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#E1006A] focus:bg-white focus:outline-none sm:px-4"
                 />
 
                 <button
                   type="submit"
                   disabled={sending || (!replyText.trim() && selectedFiles.length === 0)}
-                  aria-label="Send message"
+                  aria-label={t.send}
                   className="btn-fab5-primary inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 rounded-full text-sm font-semibold disabled:opacity-50 cursor-pointer sm:w-auto sm:px-5"
                 >
                   <Send className="h-4 w-4" />
-                  <span className="hidden sm:inline">{sending ? "Sending..." : "Send"}</span>
+                  <span className="hidden sm:inline">{sending ? t.sending : t.send}</span>
                 </button>
               </div>
             </form>

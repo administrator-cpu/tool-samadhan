@@ -27,6 +27,9 @@ export default function CustomerAccountPage() {
   const kycStatus = (kyc?.status || profile?.kycStatus || "pending").toLowerCase();
   const isKycVerified = kycStatus === "verified" || kycStatus === "approved";
   const docCount = kyc?.documents?.length ?? 0;
+  const accountStatusRaw = (profile?.accountStatus || "active").toLowerCase();
+  const isAccountHealthy =
+    accountStatusRaw === "active" || accountStatusRaw === "online" || accountStatusRaw === "enabled";
 
   const handleOpenKycDoc = async (docId: string, kind: string) => {
     if (mode === "demo") {
@@ -75,10 +78,10 @@ export default function CustomerAccountPage() {
       {/* Header */}
       <header className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="font-outfit text-[22px] font-extrabold leading-tight text-zinc-900 sm:text-[26px]">
+          <h1 className="font-outfit text-[22px] font-extrabold leading-tight text-zinc-900 sm:text-[28px] lg:text-[30px]">
             Account &amp; KYC
           </h1>
-          <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[14px]">
+          <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
             Manage your telecom ID documents and installation address.
           </p>
         </div>
@@ -89,7 +92,7 @@ export default function CustomerAccountPage() {
         {/* Left 7 cols */}
         <div className="flex flex-col gap-4 sm:gap-5 lg:col-span-7">
           {/* KYC Verification Hero Card */}
-          <article className="card-elevation flex flex-col gap-3.5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-4 sm:rounded-[24px] sm:p-6">
+          <article className="card-elevation flex flex-col gap-3.5 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:gap-4 sm:rounded-[24px] sm:p-6">
             <div className="flex items-center gap-3 sm:items-start sm:gap-4">
               <Sticker name="kyc-id" size={40} alt="KYC ID verification" className="sm:h-14 sm:w-14" />
               <div className="flex flex-col gap-1.5 min-w-0">
@@ -112,7 +115,7 @@ export default function CustomerAccountPage() {
                     CAF No: {kyc?.cafNo || profile?.kycCafNo || "Pending"}
                   </span>
                   <span className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 font-mono text-[12px] tabular-nums text-zinc-900">
-                    Aadhar: {kyc?.aadhaar || profile?.maskedAadhaar || "Not linked"}
+                    Aadhaar: {kyc?.aadhaar || profile?.maskedAadhaar || "Not linked"}
                   </span>
                 </div>
               </div>
@@ -124,7 +127,7 @@ export default function CustomerAccountPage() {
                 CAF No: {kyc?.cafNo || profile?.kycCafNo || "Pending"}
               </span>
               <span className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 font-mono text-[12px] tabular-nums text-zinc-900">
-                Aadhar: {kyc?.aadhaar || profile?.maskedAadhaar || "Not linked"}
+                Aadhaar: {kyc?.aadhaar || profile?.maskedAadhaar || "Not linked"}
               </span>
             </div>
 
@@ -137,7 +140,7 @@ export default function CustomerAccountPage() {
             {!isKycVerified && (
               <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                 <Link
-                  href="/customer/help/new"
+                  href="/customer/help/new?topic=kyc"
                   className="btn-fab5-primary w-full rounded-full px-5 py-2.5 text-center text-[13px] font-extrabold shadow-sm transition-opacity hover:opacity-95 sm:w-auto"
                 >
                   Submit KYC via Support
@@ -154,9 +157,9 @@ export default function CustomerAccountPage() {
             )}
           </article>
 
-          {/* Submitted Documents Card (Concentric: 24px - 14px = 10px mobile; 28px - 16px = 12px desktop) */}
-          <article className="card-elevation flex flex-col gap-3.5 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:gap-4 sm:rounded-[28px] sm:p-4">
-            <div className="flex flex-wrap items-center justify-between gap-1.5 px-1.5 pt-1 sm:gap-2 sm:px-2 sm:pt-1.5">
+          {/* Submitted Documents Card */}
+          <article className="card-elevation flex flex-col gap-3.5 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:gap-4 sm:rounded-[24px] sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
               <h2 className="font-outfit text-[17px] font-extrabold text-zinc-900 sm:text-[18px]">
                 Your KYC Documents
               </h2>
@@ -169,7 +172,7 @@ export default function CustomerAccountPage() {
             {(!fetched.kyc || loadingKyc) && !kyc ? (
               <KycDocumentsSkeleton />
             ) : docCount === 0 ? (
-              <div className="flex items-start gap-3 rounded-[10px] border border-dashed border-[#D4D4D8] bg-[#F7F8FA] p-3.5 sm:items-center sm:rounded-[12px] sm:p-4">
+              <div className="flex items-start gap-3 rounded-[12px] border border-dashed border-[#D4D4D8] bg-[#F7F8FA] p-3.5 sm:items-center sm:p-4">
                 <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-[#92400E]">
                   <Upload className="h-4 w-4" />
                 </span>
@@ -185,26 +188,47 @@ export default function CustomerAccountPage() {
                 {kyc!.documents.map((doc) => (
                   <div key={doc.id} className="flex items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0">
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#065F46]">
+                      <span
+                        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                          isKycVerified
+                            ? "bg-[#ECFDF5] text-[#065F46]"
+                            : "bg-amber-50 text-amber-700"
+                        }`}
+                      >
                         <FileCheck2 className="h-4 w-4" />
                       </span>
                       <div className="min-w-0">
                         <p className="truncate text-[14px] font-semibold capitalize text-zinc-900">
-                          {doc.kind.replace(/_/g, " ").replace(/aadhaar/gi, "aadhar")}
+                          {doc.kind.replace(/_/g, " ")}
                         </p>
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="truncate font-mono text-[12px] text-zinc-500">
-                            {doc.maskedNumber || (doc.createdAt ? `Verified ${formatDateShort(doc.createdAt)}` : "On file")}
+                            {doc.maskedNumber ||
+                              (doc.createdAt
+                                ? `${isKycVerified ? "Verified" : "Uploaded"} ${formatDateShort(doc.createdAt)}`
+                                : "On file")}
                           </p>
-                          <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-semibold text-[#065F46] sm:hidden">
-                            Verified
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold sm:hidden ${
+                              isKycVerified
+                                ? "bg-[#ECFDF5] text-[#065F46]"
+                                : "bg-amber-50 text-amber-800"
+                            }`}
+                          >
+                            {isKycVerified ? "Verified" : "Uploaded"}
                           </span>
                         </div>
                       </div>
                     </div>
                     <div className="flex items-center gap-2.5 shrink-0">
-                      <span className="hidden rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[12px] font-semibold text-[#065F46] sm:inline-block">
-                        Verified
+                      <span
+                        className={`hidden rounded-full px-2.5 py-0.5 text-[12px] font-semibold sm:inline-block ${
+                          isKycVerified
+                            ? "bg-[#ECFDF5] text-[#065F46]"
+                            : "bg-amber-50 text-amber-800"
+                        }`}
+                      >
+                        {isKycVerified ? "Verified" : "Uploaded"}
                       </span>
                       <button
                         type="button"
@@ -225,7 +249,7 @@ export default function CustomerAccountPage() {
         {/* Right 5 cols */}
         <div className="flex flex-col gap-4 lg:col-span-5">
           {/* Personal & Installation Address */}
-          <article className="card-elevation flex flex-col gap-3 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-5">
+          <article className="card-elevation flex flex-col gap-3 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-5">
             <h2 className="font-outfit text-[16px] font-extrabold text-zinc-900">
               Personal &amp; Installation Address
             </h2>
@@ -264,8 +288,16 @@ export default function CustomerAccountPage() {
               </div>
               <div className="flex items-center justify-between gap-3 pt-2">
                 <dt className="shrink-0 text-zinc-500">Account Status</dt>
-                <dd className="inline-flex items-center gap-1.5 font-semibold text-[#065F46]">
-                  <span className="h-2 w-2 rounded-full bg-[#16A34A]" />
+                <dd
+                  className={`inline-flex items-center gap-1.5 font-semibold ${
+                    isAccountHealthy ? "text-[#065F46]" : "text-rose-700"
+                  }`}
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      isAccountHealthy ? "bg-[#16A34A]" : "bg-rose-600"
+                    }`}
+                  />
                   <span className="capitalize">
                     {profile?.accountStatus || "Active"} ({profile?.billingType || "Prepaid"})
                   </span>
@@ -275,7 +307,7 @@ export default function CustomerAccountPage() {
           </article>
 
           {/* Local Service Partner & Area POP */}
-          <article className="card-elevation flex flex-col gap-3 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-5">
+          <article className="card-elevation flex flex-col gap-3 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:rounded-[24px] sm:p-5">
             <h2 className="font-outfit text-[16px] font-extrabold text-zinc-900">
               Local Service Partner &amp; Area POP
             </h2>

@@ -3,14 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Check, ImagePlus, RefreshCw, X } from "lucide-react";
+import { ArrowLeft, Check, ImagePlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useCategoryStore } from "@/store/useCategoryStore";
 import { useCustomerData } from "@/components/customer/CustomerDataContext";
-import { SUPPORT_PHONE_CONFIG } from "@/components/customer/data/config";
 import { Sticker, StickerName } from "@/components/customer/ui/Sticker";
+
+interface AttachmentPreview {
+  file: File;
+  previewUrl: string;
+}
 
 const DEFAULT_QUICK_CHIPS = [
   "Slow since morning",
@@ -88,7 +92,7 @@ const CUSTOMER_ISSUE_OPTIONS: CustomerIssueOption[] = [
       "New router setup",
     ],
     placeholder:
-      "Example: Shifting to a new flat next week — please help relocate my fiber line.",
+      "Example: Shifting to a new flat next week, please help relocate my fiber line.",
   },
 ];
 
@@ -113,24 +117,49 @@ export default function CustomerReportProblemPage() {
   const router = useRouter();
   const { user } = useAuthStore();
   const { categories, fetchCategories } = useCategoryStore();
-  const { mode, overview, refreshLine, loadTickets } = useCustomerData();
+  const { mode, overview, loadTickets } = useCustomerData();
 
   const [selectedIssue, setSelectedIssue] = useState<CustomerIssueKey | "">("");
   const [selectedChips, setSelectedChips] = useState<string[]>([]);
   const [description, setDescription] = useState("");
-  const [attachments, setAttachments] = useState<File[]>([]);
+  const [attachments, setAttachments] = useState<AttachmentPreview[]>([]);
   const [submitting, setSubmitting] = useState(false);
-  const [refreshingLine, setRefreshingLine] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const attachmentsRef = useRef<AttachmentPreview[]>([]);
+  attachmentsRef.current = attachments;
 
   useEffect(() => {
     fetchCategories();
   }, [fetchCategories]);
 
+  // Prefill topic when linked from Account ("Submit KYC"), Bills, or Home ("WiFi Offline")
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const topic = new URLSearchParams(window.location.search).get("topic");
+    if (!topic) return;
+    if (topic === "kyc") {
+      setSelectedIssue("other-issue");
+      setDescription((cur) => cur || "Need help submitting KYC verification documents.");
+      return;
+    }
+    if (
+      topic === "no-internet" ||
+      topic === "slow-browsing" ||
+      topic === "bill-recharge" ||
+      topic === "other-issue"
+    ) {
+      setSelectedIssue(topic);
+    }
+  }, []);
+
+  // Revoke any remaining blob preview URLs on unmount
+  useEffect(() => {
+    return () => {
+      attachmentsRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+    };
+  }, []);
+
   const profile = overview?.profile;
-  const snapshot = overview?.snapshot;
-  const isOnline = snapshot?.online === true;
-  const helplinePhone = SUPPORT_PHONE_CONFIG.businessNumber;
   const autoConnectionId =
     profile?.pppoeUsername ||
     user?.endUserProfile?.pppoe_username ||
@@ -185,8 +214,23 @@ export default function CustomerReportProblemPage() {
       }
       valid.push(file);
     }
-    setAttachments((prev) => [...prev, ...valid].slice(0, 10));
+    setAttachments((prev) => {
+      const remainingSlots = Math.max(0, 10 - prev.length);
+      const added = valid.slice(0, remainingSlots).map((file) => ({
+        file,
+        previewUrl: URL.createObjectURL(file),
+      }));
+      return [...prev, ...added];
+    });
     if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const handleRemoveAttachment = (index: number) => {
+    setAttachments((prev) => {
+      const target = prev[index];
+      if (target) URL.revokeObjectURL(target.previewUrl);
+      return prev.filter((_, i) => i !== index);
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -229,7 +273,7 @@ export default function CustomerReportProblemPage() {
         fd.append("message", finalMessage);
         fd.append("circuitDescription", autoConnectionId);
         fd.append("issueCategoryId", String(resolved.id));
-        attachments.forEach((f) => fd.append("files", f));
+        attachments.forEach((item) => fd.append("files", item.file));
         res = await api.post("/tickets", fd);
       } else {
         res = await api.post("/tickets", {
@@ -250,15 +294,9 @@ export default function CustomerReportProblemPage() {
     }
   };
 
-  const handleQuickRefresh = async () => {
-    setRefreshingLine(true);
-    await refreshLine();
-    setRefreshingLine(false);
-  };
-
   return (
-    <div className="flex flex-col gap-4 sm:gap-6">
-      {/* Top Back + Title Header + Live Connection Chip (matching Stitch 1:1) */}
+    <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4 sm:gap-6">
+      {/* Top Back + Title Header */}
       <header className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <div className="flex items-center gap-3 min-w-0 sm:gap-3.5">
           <Link
@@ -277,24 +315,13 @@ export default function CustomerReportProblemPage() {
             </p>
           </div>
         </div>
-
-        {/* <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3 py-1.5 font-mono text-[11px] font-medium text-zinc-900 sm:px-3.5 sm:py-2 sm:text-[12px]">
-          <span className={`h-2 w-2 shrink-0 rounded-full ${isOnline ? "bg-[#16A34A]" : "bg-zinc-400"}`} />
-          <span className="truncate">
-            {[profile?.planName || "Fiber", autoConnectionId, profile?.popArea || snapshot?.nasStatus?.popName]
-              .filter(Boolean)
-              .join(" · ")}
-          </span>
-        </span> */}
       </header>
 
-      {/* Calm 2-Column Layout (Left 7 cols Form + Right 5 cols Helpful Guide) */}
-      <section className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12 items-start">
-        {/* Left 7 cols: Step-by-Step Plain-English Form */}
-        <form
-          onSubmit={handleSubmit}
-          className="card-elevation flex flex-col gap-5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-6 sm:rounded-[24px] sm:p-6 lg:col-span-7 lg:p-7"
-        >
+      {/* Focused Single-Column Plain-English Form */}
+      <form
+        onSubmit={handleSubmit}
+        className="card-elevation flex flex-col gap-5 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:gap-6 sm:rounded-[24px] sm:p-6 lg:p-7"
+      >
           {/* Step 1: Curated 4 Customer Issue Cards (1-col at 768px sidebar width so zero labels truncate!) */}
           <div className="flex flex-col gap-3">
             <h2 className="font-outfit text-[16px] font-extrabold text-zinc-900 sm:text-[17px]">
@@ -400,27 +427,27 @@ export default function CustomerReportProblemPage() {
                 onChange={handleFileChange}
               />
 
-              {attachments.map((file, idx) => (
+              {attachments.map((item, idx) => (
                 <div
-                  key={`${file.name}-${idx}`}
+                  key={`${item.file.name}-${idx}`}
                   className="relative flex flex-col justify-between gap-2 rounded-[14px] border border-[#E5E7EB] bg-white p-1.5"
                 >
                   <button
                     type="button"
-                    aria-label={`Remove ${file.name}`}
-                    onClick={() => setAttachments((prev) => prev.filter((_, i) => i !== idx))}
+                    aria-label={`Remove ${item.file.name}`}
+                    onClick={() => handleRemoveAttachment(idx)}
                     className="btn-fab5-slate absolute -right-2 -top-2 inline-flex h-6 w-6 items-center justify-center rounded-full cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
                   <div className="h-16 overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#F7F8FA]">
                     <img
-                      src={URL.createObjectURL(file)}
-                      alt={file.name}
+                      src={item.previewUrl}
+                      alt={item.file.name}
                       className="h-full w-full object-cover"
                     />
                   </div>
-                  <p className="truncate font-mono text-[11px] text-zinc-700">{file.name}</p>
+                  <p className="truncate font-mono text-[11px] text-zinc-700">{item.file.name}</p>
                 </div>
               ))}
             </div>
@@ -442,96 +469,6 @@ export default function CustomerReportProblemPage() {
             </button>
           </div>
         </form>
-
-        {/* Right 5 cols: Calm Self-Help & What Happens Next (1:1 Stitch!) */}
-        {/* <aside className="flex flex-col gap-4 sm:gap-5 lg:col-span-5">
-           <article className="card-elevation flex flex-col gap-3.5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-4 sm:rounded-[24px] sm:p-6">
-            <div className="flex items-center gap-3 sm:gap-3.5">
-              <Sticker name="router-restart" size={36} alt="Quick refresh" className="sm:h-11 sm:w-11" />
-              <div className="min-w-0">
-                <h2 className="font-outfit text-[16px] font-extrabold leading-snug text-zinc-900 sm:text-[17px]">
-                  Try a 10-second line refresh first
-                </h2>
-                <p className="text-[12px] text-zinc-500 sm:text-[13px]">Fixes most slow WiFi issues automatically</p>
-              </div>
-            </div>
-            <p className="text-[13px] text-zinc-500 sm:text-[14px]">
-              Refreshes your fiber port at{" "}
-              {snapshot?.nasStatus?.popName || profile?.popArea || "your local hub"} without changing
-              your WiFi name or password.
-            </p>
-            <div>
-              <button
-                type="button"
-                disabled={refreshingLine}
-                onClick={handleQuickRefresh}
-                className="inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 disabled:opacity-60 cursor-pointer sm:w-auto"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${refreshingLine ? "animate-spin" : ""}`} />
-                <span>{refreshingLine ? "Refreshing..." : "Refresh Connection Now"}</span>
-              </button>
-            </div> 
-          </article> 
-
-          <article className="card-elevation flex flex-col gap-3.5 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-4 sm:rounded-[24px] sm:p-6">
-            <h2 className="font-outfit text-[16px] font-extrabold text-zinc-900 sm:text-[17px]">
-              What happens after you submit?
-            </h2>
-            <ol className="flex flex-col gap-3.5 text-[13px] sm:text-[14px]">
-              <li className="flex items-start gap-3">
-                <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FFF0F6] text-[12px] font-extrabold text-[#B80056]">
-                  1
-                </span>
-                <div>
-                  <p className="font-semibold text-zinc-900">Instant ticket &amp; line diagnostics</p>
-                  <p className="text-[12px] text-zinc-500 sm:text-[13px]">
-                    Your router signal and area hub are checked automatically.
-                  </p>
-                </div>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FFF0F6] text-[12px] font-extrabold text-[#B80056]">
-                  2
-                </span>
-                <div>
-                  <p className="font-semibold text-zinc-900">Local engineer assigned</p>
-                  <p className="text-[12px] text-zinc-500 sm:text-[13px]">
-                    {profile?.resellerName || "Your local fiber team"} gets your request immediately.
-                  </p>
-                </div>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FFF0F6] text-[12px] font-extrabold text-[#B80056]">
-                  3
-                </span>
-                <div>
-                  <p className="font-semibold text-zinc-900">Live chat in English or हिंदी</p>
-                  <p className="text-[12px] text-zinc-500 sm:text-[13px]">
-                    Reply anytime, attach photos, or rate our support once resolved.
-                  </p>
-                </div>
-              </li>
-            </ol>
-          </article> 
-
-          {SUPPORT_PHONE_CONFIG.enabled && (
-            <article className="card-elevation flex flex-col items-start gap-3 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:rounded-[24px] sm:p-5">
-              <div>
-                <p className="text-[13px] font-semibold text-zinc-900">Need urgent phone help?</p>
-                <p className="text-[12px] text-zinc-500">
-                  {profile?.resellerName ? `${profile.resellerName} Helpline` : "Support Helpline"} · {SUPPORT_PHONE_CONFIG.hours}
-                </p>
-              </div>
-              <a
-                href={`tel:${helplinePhone}`}
-                className="w-full whitespace-nowrap rounded-full border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2 text-center font-mono text-[13px] font-semibold tabular-nums text-zinc-900 hover:bg-zinc-100 sm:w-auto"
-              >
-                {helplinePhone}
-              </a>
-            </article>
-          )}
-        </aside> */}
-      </section>
     </div>
   );
 }

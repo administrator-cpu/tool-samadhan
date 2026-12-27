@@ -26,6 +26,13 @@ export default function CustomerWifiPage() {
   const liveIp = snapshot?.lastSession?.framedIp || profile?.staticIp || null;
   const routerMac = snapshot?.lastSession?.mac || device?.mac || profile?.macBinding || null;
   const hasStaticIp = Boolean(profile?.staticIp);
+  const hubDown = snapshot?.nasStatus?.status === "likely_down";
+  const signalPillTone =
+    hubDown || optical?.tone === "bad"
+      ? "bg-rose-50 text-rose-700"
+      : optical?.tone === "warn"
+        ? "bg-amber-50 text-amber-800"
+        : "bg-[#ECFDF5] text-[#065F46]";
 
   if (
     ((!fetched.overview || loadingOverview) && !overview) ||
@@ -56,46 +63,37 @@ export default function CustomerWifiPage() {
             My WiFi
           </h1>
           <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
-            Check your live WiFi health or view your router setup details.
+            Live line health and router setup details.
           </p>
         </div>
         <span
           className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-semibold sm:px-4 sm:py-2 sm:text-[14px] ${
-            isOnline ? "bg-[#ECFDF5] text-[#065F46]" : "bg-zinc-100 text-zinc-600"
+            isOnline ? "bg-[#ECFDF5] text-[#065F46]" : "bg-rose-50 text-rose-700"
           }`}
         >
-          <span className={`h-2.5 w-2.5 rounded-full ${isOnline ? "bg-[#16A34A]" : "bg-zinc-400"}`} />
+          <span className={`h-2.5 w-2.5 rounded-full ${isOnline ? "bg-[#16A34A]" : "bg-rose-600"}`} />
           <span>{isOnline ? `Online · ${uptime}` : "Offline"}</span>
         </span>
       </header>
 
-      {/* Row 1: Full-Width Live Connection Health (Concentric: 24px - 14px = 10px mobile; 28px - 16px = 12px desktop) */}
-      <article className="card-elevation flex flex-col gap-4 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 sm:gap-5 sm:rounded-[28px] sm:p-4">
-        <div className="flex items-center gap-3 px-1 pt-0.5 sm:gap-4 sm:px-1.5 sm:pt-1">
+      {/* Row 1: Full-Width Live Connection Health (De-boxed hairline strip; raw IP/MAC stay once below) */}
+      <article className="card-elevation flex flex-col gap-4 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6 lg:p-7">
+        <div className="flex items-center gap-3 sm:gap-4">
           <Sticker name="fiber-signal" size={40} alt="Fiber signal" className="sm:h-12 sm:w-12" />
           <div className="min-w-0">
             <h2 className="font-outfit text-[18px] font-extrabold leading-snug text-zinc-900 sm:text-[21px]">
               {isOnline ? "Your Fiber Line is Strong" : "Router Currently Offline"}
             </h2>
-            <span className="mt-1 inline-block rounded-full bg-[#ECFDF5] px-3 py-0.5 text-[12px] font-semibold tabular-nums text-[#065F46]">
+            <span className={`mt-1 inline-block rounded-full px-3 py-0.5 text-[12px] font-semibold tabular-nums ${signalPillTone}`}>
               {optical
                 ? `Optical Signal: ${snapshot?.cpe?.opticalRxDbm} dBm`
-                : `Area Hub: ${snapshot?.nasStatus?.popName || profile?.popArea || "Local"} · ${snapshot?.nasStatus?.status === "likely_down" ? "Issue" : "Up"}`}
+                : `Area Hub: ${snapshot?.nasStatus?.popName || profile?.popArea || "Local"} · ${hubDown ? "Issue" : "Up"}`}
             </span>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
-          <div className="rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:rounded-[12px] sm:p-4">
-            <p className="text-[12px] font-medium text-zinc-500">
-              {snapshot?.cpe?.wifi?.ssid ? "WiFi Name (SSID)" : "Live IP Address"}
-            </p>
-            <p className="mt-1 break-all font-outfit text-[16px] font-extrabold tabular-nums text-zinc-900 sm:text-[17px]">
-              {snapshot?.cpe?.wifi?.ssid || liveIp || "—"}
-            </p>
-          </div>
-
-          <div className="rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:rounded-[12px] sm:p-4">
+        <div className="grid grid-cols-1 gap-4 border-t border-[#E5E7EB] pt-4 sm:grid-cols-3 sm:gap-6">
+          <div className="min-w-0">
             <p className="text-[12px] font-medium text-zinc-500">
               {snapshot?.cpe?.wifi?.clients != null ? "Connected Devices" : "Plan Speed"}
             </p>
@@ -108,7 +106,7 @@ export default function CustomerWifiPage() {
             </p>
           </div>
 
-          <div className="rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:rounded-[12px] sm:p-4">
+          <div className="min-w-0">
             <p className="text-[12px] font-medium text-zinc-500">Online Since</p>
             <p className="mt-1 break-words font-outfit text-[15px] font-extrabold leading-snug tabular-nums text-zinc-900 sm:text-[16px]">
               {snapshot?.lastSession?.startedAt
@@ -117,17 +115,23 @@ export default function CustomerWifiPage() {
             </p>
           </div>
 
-          <div className="rounded-[10px] border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:rounded-[12px] sm:p-4">
-            <p className="text-[12px] font-medium text-zinc-500">Area POP Hub</p>
+          <div className="min-w-0">
+            <p className="text-[12px] font-medium text-zinc-500">
+              {snapshot?.cpe?.wifi?.ssid ? "WiFi Name (SSID)" : "Area Hub"}
+            </p>
             <p className="mt-1 break-words font-outfit text-[15px] font-extrabold leading-snug text-zinc-900 sm:text-[16px]">
-              {snapshot?.nasStatus?.nasName || snapshot?.nasStatus?.popName || profile?.popArea || "Local Fiber Hub"}
+              {snapshot?.cpe?.wifi?.ssid ||
+                snapshot?.nasStatus?.nasName ||
+                snapshot?.nasStatus?.popName ||
+                profile?.popArea ||
+                "Local Fiber Hub"}
             </p>
           </div>
         </div>
       </article>
 
       {/* Row 2: Full-Width Technical Setup Details (1-col until lg so 768px never collides; stacks vertically on < sm) */}
-      <section className="card-elevation flex flex-col gap-4 rounded-[18px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6 lg:p-7">
+      <section className="card-elevation flex flex-col gap-4 rounded-[20px] border border-[#E5E7EB] bg-white p-4 sm:gap-5 sm:rounded-[24px] sm:p-6 lg:p-7">
         <div>
           <h2 className="font-outfit text-[18px] font-extrabold text-zinc-900 sm:text-[20px]">
             Technical Setup Details
