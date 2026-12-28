@@ -20,9 +20,17 @@ export const DEMO_OVERVIEW: CustomerOverview = {
     alternatePhone: "+91 98110 42191",
     email: "rajesh.sharma@email.com",
     address: "Flat 402, Tower B, Maple Heights, Sector 18, Gurugram 122015",
+    addressDetails: {
+      line1: "Flat 402, Tower B, Maple Heights",
+      line2: "Sector 18",
+      city: "Gurugram",
+      district: null,
+      state: "Haryana",
+      pincode: "122015",
+    },
     popArea: "Sector 18, Gurugram",
     planId: "665f1c2a9b3e4d0012ab34cf",
-    planName: "FAB5-100",
+    planName: "MetroNet-100",
     planDownloadMbps: 100,
     planUploadMbps: 100,
     planValidityDays: 30,
@@ -40,7 +48,7 @@ export const DEMO_OVERVIEW: CustomerOverview = {
     pppoeUsername: "rajesh_sec18",
     staticIp: null,
     macBinding: "A4:2B:8C:11:9E:04",
-    kycStatus: "pending",
+    kycStatus: "verified",
     kycCafNo: "CAF-100245",
     maskedAadhaar: "XXXX-XXXX-4821",
     maskedPan: null,
@@ -72,7 +80,19 @@ export const DEMO_OVERVIEW: CustomerOverview = {
       popName: "Sector 18, Gurugram",
       openSessions: 412,
     },
-    openIncident: null,
+    openIncident: {
+      id: "inc-demo-01",
+      kind: "maintenance",
+      title: "Area Fiber Maintenance in Progress",
+      status: "investigating",
+      startedAt: hoursAgo(1.2),
+      detectedAt: hoursAgo(1.2),
+      resolvedAt: null,
+      affectedCount: 38,
+      eta: new Date(Date.now() + 2 * 3600 * 1000).toISOString(),
+      message:
+        "Scheduled fiber splicing near Sector 18 Hub-02 may cause brief drops. Our local team is working to restore full speed.",
+    },
     cpe: {
       online: true,
       lastInformAt: new Date().toISOString(),
@@ -176,7 +196,7 @@ export const DEMO_USAGE: CustomerUsageData = {
 export const DEMO_PLANS: CustomerPlanItem[] = [
   {
     id: "665f1c2a9b3e4d0012ab34ce",
-    name: "FAB5-40",
+    name: "MetroNet-40",
     description: null,
     downloadKbps: 40000,
     uploadKbps: 40000,
@@ -191,7 +211,7 @@ export const DEMO_PLANS: CustomerPlanItem[] = [
   },
   {
     id: "665f1c2a9b3e4d0012ab34cf",
-    name: "FAB5-100",
+    name: "MetroNet-100",
     description: null,
     downloadKbps: 100000,
     uploadKbps: 100000,
@@ -206,7 +226,7 @@ export const DEMO_PLANS: CustomerPlanItem[] = [
   },
   {
     id: "665f1c2a9b3e4d0012ab34d0",
-    name: "FAB5-200",
+    name: "MetroNet-200",
     description: "Best for 4K & WFH",
     downloadKbps: 200000,
     uploadKbps: 200000,
@@ -317,7 +337,7 @@ export const DEMO_BILLS: CustomerBillsData = {
   recharges: [
     {
       id: "rch-1",
-      planName: "FAB5-100",
+      planName: "MetroNet-100",
       channel: "online",
       status: "SUCCESS",
       amountPaise: 59900,
@@ -331,7 +351,7 @@ export const DEMO_BILLS: CustomerBillsData = {
 };
 
 export const DEMO_KYC: CustomerKycData = {
-  status: "pending",
+  status: "verified",
   cafNo: "CAF-100245",
   aadhaar: "XXXX-XXXX-4821",
   documents: [
@@ -350,6 +370,14 @@ export const DEMO_KYC: CustomerKycData = {
       sizeBytes: 184320,
       maskedNumber: null,
       createdAt: "2025-03-14T09:06:00.000Z",
+    },
+    {
+      id: "doc-3",
+      kind: "signed_caf",
+      mimeType: "application/pdf",
+      sizeBytes: 512040,
+      maskedNumber: "CAF-100245",
+      createdAt: "2025-03-14T09:08:00.000Z",
     },
   ],
 };

@@ -343,6 +343,12 @@ button:disabled {
   html {
     @apply font-sans;
    }
+  h1, h2 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
 }
 
 @utility bg-brand-gradient {
@@ -379,7 +385,7 @@ button:disabled {
   transform: scale(0.97);
 }
 .card-elevation {
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px rgba(16, 24, 40, 0.03);
+  box-shadow: none;
 }
 .copyable-value {
   cursor: copy;

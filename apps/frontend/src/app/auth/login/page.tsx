@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
+import { getFirstName } from "@/components/customer/data/formatters";
 import {
   ArrowRight,
   Building2,
@@ -17,8 +18,6 @@ import {
   EyeOff,
   AlertTriangle,
 } from "lucide-react";
-import icon from "@/assets/Samadhan-Logo.png";
-import Image from "next/image";
 
 type LoginMode = "email" | "phone";
 
@@ -206,7 +205,8 @@ export default function LoginPage() {
       }
 
       setAuth(loggedInUser, accessToken);
-      toast.success(`Welcome back, ${loggedInUser.name || "User"}!`, { duration: 2200 });
+      const firstName = getFirstName(loggedInUser.name);
+      toast.success(`Welcome back, ${firstName !== "there" ? firstName : "User"}!`, { duration: 2200 });
       const dashboardPath = useAuthStore.getState().getDashboardPath();
       router.replace(dashboardPath);
     } catch (error: any) {
@@ -236,19 +236,19 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-svh bg-slate-50 antialiased selection:bg-primary selection:text-white">
-      {/* Background blobs */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-40">
-        <div className="absolute -left-40 -top-40 h-[800px] w-[800px] rounded-full bg-[#F5821F]/20 blur-[120px] mix-blend-multiply" />
-        <div className="absolute bottom-0 right-0 h-[600px] w-[600px] rounded-full bg-[#D9430F]/20 blur-[100px] mix-blend-multiply" />
-      </div>
-
+    <div className="min-h-svh bg-[#F7F8FA] antialiased selection:bg-primary selection:text-white">
       <main className="relative z-10 flex min-h-svh items-center justify-center px-3 py-6 sm:p-6">
-        <div className="w-full max-w-[440px] rounded-3xl border border-slate-200/70 bg-white px-4 py-5 sm:p-10 shadow-[0_10px_40px_-10px_rgba(42,20,180,0.08)]">
+        <div className="w-full max-w-[440px] rounded-3xl border border-slate-200 bg-white px-4 py-5 sm:p-10">
           {/* Header */}
           <div className="mb-8 flex flex-col items-center text-center">
             <div className="mb-5 flex items-center justify-center">
-              <Image src={icon} alt="Samadhan" width={60} height={60} />
+              <img
+                src="/stickers/samadhan-logo.svg"
+                alt="Samadhan"
+                width={60}
+                height={60}
+                className="h-[60px] w-[60px] object-contain select-none"
+              />
             </div>
 
             <h1 className="mb-2 text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 font-heading">
@@ -473,7 +473,7 @@ export default function LoginPage() {
                       inputMode="numeric"
                       enterKeyHint="go"
                       autoComplete="tel-national"
-                      maxLength={14}
+                      maxLength={18}
                       value={formData.phone}
                       onChange={handleChange}
                       placeholder="98XXX XXX10"

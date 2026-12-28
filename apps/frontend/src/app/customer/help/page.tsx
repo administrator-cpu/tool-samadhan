@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { RefreshCw } from "lucide-react";
 import { useCustomerData } from "@/components/customer/CustomerDataContext";
+import { SUPPORT_PHONE_CONFIG } from "@/components/customer/data/config";
 import {
   canReopenWithin24h,
   formatRelativeDate,
@@ -17,11 +17,25 @@ import { formatTicketPreviewText } from "@/components/customer/help/formatCustom
 
 type FilterTab = "all" | "active" | "past";
 
+function formatActiveStatusLabel(status: string): string {
+  switch (status) {
+    case "IN_PROGRESS":
+      return "In Progress";
+    case "OPEN":
+      return "Open";
+    case "REOPENED":
+      return "Reopened";
+    case "ESCALATED":
+      return "Escalated";
+    default:
+      return status.replace(/_/g, " ");
+  }
+}
+
 export default function CustomerHelpPage() {
-  const { fetched, overview, loadingOverview, tickets, loadingTickets, loadTickets, refreshLine, submitTicketRating } =
+  const { fetched, overview, tickets, loadingTickets, loadTickets, submitTicketRating } =
     useCustomerData();
   const [filter, setFilter] = useState<FilterTab>("all");
-  const [refreshingLine, setRefreshingLine] = useState(false);
   const [editRatingTarget, setEditRatingTarget] = useState<CustomerTicketListItem | null>(null);
 
   // Per-ticket inline outside rating state (so unrated resolved tickets can be rated right from the list — 1:1 Stitch!)
@@ -31,10 +45,8 @@ export default function CustomerHelpPage() {
     loadTickets();
   }, [loadTickets]);
 
-  const snapshot = overview?.snapshot;
-  const profile = overview?.profile;
-  const isOnline = snapshot?.online === true;
-  const helplinePhone = profile?.resellerPhone || "1800-120-5544";
+  const providerName = overview?.profile?.resellerName;
+  const helplinePhone = SUPPORT_PHONE_CONFIG.businessNumber;
 
   const activeList = tickets.filter((t) =>
     ["OPEN", "IN_PROGRESS", "ESCALATED", "REOPENED"].includes(t.status)
@@ -43,12 +55,6 @@ export default function CustomerHelpPage() {
     (t) => !["OPEN", "IN_PROGRESS", "ESCALATED", "REOPENED"].includes(t.status)
   );
   const visibleTickets = filter === "active" ? activeList : filter === "past" ? pastList : tickets;
-
-  const handleQuickRefresh = async () => {
-    setRefreshingLine(true);
-    await refreshLine();
-    setRefreshingLine(false);
-  };
 
   const setDraft = (id: string, patch: Partial<{ stars: number; text: string; saving: boolean }>) => {
     setDraftRatings((prev) => {
@@ -73,25 +79,11 @@ export default function CustomerHelpPage() {
       {/* Top Header */}
       <header className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-            <h1 className="font-outfit text-[22px] font-extrabold leading-tight text-zinc-900 sm:text-[28px] lg:text-[30px]">
-              Help &amp; Support
-            </h1>
-            {(!fetched.overview || loadingOverview) && !overview ? (
-              <span className="skeleton-shimmer hidden h-7 w-36 rounded-full md:inline-block" aria-hidden="true" />
-            ) : (
-              <span
-                className={`hidden md:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[12px] font-semibold ${
-                  isOnline ? "bg-[#ECFDF5] text-[#065F46]" : "bg-zinc-100 text-zinc-600"
-                }`}
-              >
-                <span className={`h-2 w-2 rounded-full ${isOnline ? "bg-[#16A34A]" : "bg-zinc-400"}`} />
-                <span>{isOnline ? "Your WiFi is Working" : "WiFi Offline"}</span>
-              </span>
-            )}
-          </div>
+          <h1 className="font-outfit text-[22px] font-extrabold leading-tight text-zinc-900 sm:text-[28px] lg:text-[30px]">
+            Help &amp; Support
+          </h1>
           <p className="mt-0.5 text-[13px] text-zinc-500 sm:text-[15px]">
-            Track your live and past requests — click any ticket to open chat and details.
+            Track your live and past requests. Click any ticket to open chat and details.
           </p>
         </div>
 
@@ -103,53 +95,30 @@ export default function CustomerHelpPage() {
         </Link>
       </header>
 
-      {/* Quick Utility Strip (stacks cleanly on < sm so 320px/375px never crush text!) */}
-      <section className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
-        <article className="card-elevation flex flex-col items-start gap-3 rounded-[22px] border border-[#E5E7EB] bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-[24px] sm:p-4">
-          <div className="flex items-center gap-3 min-w-0 sm:gap-3.5">
-            <Sticker name="router-restart" size={34} alt="Refresh connection" className="sm:h-10 sm:w-10" />
-            <div className="min-w-0">
-              <p className="font-outfit text-[15px] font-extrabold text-zinc-900 sm:text-[16px]">
-                WiFi acting slow?
-              </p>
-              <p className="text-[12px] text-zinc-500 sm:text-[13px]">
-                Try a quick 10-second line refresh before raising a ticket
-              </p>
+      {/* Helpline Utility Strip (disabled until SUPPORT_PHONE_CONFIG.enabled is true) */}
+      {SUPPORT_PHONE_CONFIG.enabled && (
+        <section className="grid grid-cols-1">
+          <article className="card-elevation flex flex-col items-start gap-3 rounded-[22px] border border-[#E5E7EB] bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-[24px] sm:p-4">
+            <div className="flex items-center gap-3 min-w-0 sm:gap-3.5">
+              <Sticker name="help-chat" size={34} alt="Helpline support" className="sm:h-10 sm:w-10" />
+              <div className="min-w-0">
+                <p className="font-outfit text-[15px] font-extrabold text-zinc-900 sm:text-[16px]">
+                  Prefer calling support?
+                </p>
+                <p className="text-[12px] text-zinc-500 sm:text-[13px]">
+                  {providerName ? `${providerName} Helpline` : "Support Helpline"} · {SUPPORT_PHONE_CONFIG.hours}
+                </p>
+              </div>
             </div>
-          </div>
-          <button
-            type="button"
-            disabled={refreshingLine}
-            onClick={handleQuickRefresh}
-            className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-4 py-2 text-[13px] font-semibold text-[#3B4254] transition-colors hover:bg-zinc-50 disabled:opacity-60 cursor-pointer sm:w-auto"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${refreshingLine ? "animate-spin" : ""}`} />
-            <span>{refreshingLine ? "Refreshing..." : "Refresh Line"}</span>
-          </button>
-        </article>
-
-        <article className="card-elevation flex flex-col items-start gap-3 rounded-[22px] border border-[#E5E7EB] bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-[24px] sm:p-4">
-          <div className="flex items-center gap-3 min-w-0 sm:gap-3.5">
-            <Sticker name="help-chat" size={34} alt="Helpline support" className="sm:h-10 sm:w-10" />
-            <div className="min-w-0">
-              <p className="font-outfit text-[15px] font-extrabold text-zinc-900 sm:text-[16px]">
-                Prefer calling support?
-              </p>
-              <p className="text-[12px] text-zinc-500 sm:text-[13px]">FAB5 Helpline · 8 AM – 10 PM daily</p>
-            </div>
-          </div>
-          {(!fetched.overview || loadingOverview) && !overview ? (
-            <span className="skeleton-shimmer inline-block h-9 w-36 shrink-0 rounded-full" aria-hidden="true" />
-          ) : (
             <a
               href={`tel:${helplinePhone}`}
               className="w-full shrink-0 whitespace-nowrap rounded-full border border-[#E5E7EB] bg-[#F7F8FA] px-4 py-2 text-center font-mono text-[13px] font-semibold tabular-nums text-zinc-900 hover:bg-zinc-100 sm:w-auto sm:text-[14px]"
             >
               {helplinePhone}
             </a>
-          )}
-        </article>
-      </section>
+          </article>
+        </section>
+      )}
 
       {/* Clean 2-Layer Ticket List (No redundant outer card border — individual ticket cards sit directly on #F7F8FA with exact concentric corners!) */}
       <section className="flex flex-col gap-4">
@@ -202,7 +171,7 @@ export default function CustomerHelpPage() {
               {filter === "active" ? "No live complaints right now" : "No support tickets yet"}
             </h3>
             <p className="mt-1 max-w-sm text-[14px] text-zinc-500">
-              Your WiFi looks healthy. If anything ever slows down, report a problem in under 1 minute.
+              If you face any WiFi issue, raise a request anytime and our team will help you out.
             </p>
             <Link
               href="/customer/help/new"
@@ -223,7 +192,7 @@ export default function CustomerHelpPage() {
               return (
                 <article
                   key={ticket.id}
-                  className="card-elevation flex flex-col gap-3.5 rounded-[24px] border border-[#E5E7EB] bg-white p-3.5 transition-colors hover:border-[#F9A8D4] sm:rounded-[28px] sm:p-4"
+                  className="card-elevation flex flex-col gap-3.5 rounded-[20px] border border-[#E5E7EB] bg-white p-4 transition-colors hover:border-[#F9A8D4] sm:rounded-[24px] sm:p-5"
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                     <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-3.5">
@@ -253,9 +222,7 @@ export default function CustomerHelpPage() {
                               ? `Resolved · ${formatRelativeDate(ticket.resolved_at || ticket.updated_at)}`
                               : ticket.status === "CLOSED"
                                 ? `Closed · ${formatRelativeDate(ticket.resolved_at || ticket.updated_at)}`
-                                : ticket.status === "IN_PROGRESS"
-                                  ? "In Progress"
-                                  : ticket.status.replace(/_/g, " ")}
+                                : formatActiveStatusLabel(ticket.status)}
                           </span>
                           {isResolved && !hasRating && (
                             <span className="whitespace-nowrap rounded-full bg-[#FFF0F6] px-2.5 py-0.5 text-[11px] font-semibold text-[#B80056]">
@@ -300,7 +267,7 @@ export default function CustomerHelpPage() {
                     <div className="flex flex-wrap shrink-0 items-center gap-2">
                       {isResolved && canReopen && (
                         <Link
-                          href={`/customer/help/${ticket.id}`}
+                          href={`/customer/help/${ticket.id}?reopen=1`}
                           className="whitespace-nowrap rounded-full border border-[#D4D4D8] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#3B4254] hover:bg-zinc-50"
                         >
                           Reopen (24h)

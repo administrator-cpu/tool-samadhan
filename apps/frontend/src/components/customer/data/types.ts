@@ -1,3 +1,12 @@
+export interface CustomerAddressDetails {
+  line1: string | null;
+  line2: string | null;
+  city: string | null;
+  district: string | null;
+  state: string | null;
+  pincode: string | null;
+}
+
 export interface CustomerProfile {
   subscriberId: string;
   customerNumber: string | null;
@@ -6,6 +15,7 @@ export interface CustomerProfile {
   alternatePhone: string | null;
   email: string | null;
   address: string | null;
+  addressDetails?: CustomerAddressDetails | null;
   popArea: string | null;
   planId: string | null;
   planName: string | null;

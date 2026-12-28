@@ -8,6 +8,7 @@ export type StickerName =
   | "fiber-signal"
   | "router-restart"
   | "kyc-id"
+  | "kyc-doc"
   | "help-chat"
   | "slow-wifi"
   | "no-internet"
