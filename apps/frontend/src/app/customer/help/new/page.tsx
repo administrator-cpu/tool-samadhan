@@ -126,7 +126,10 @@ export default function CustomerReportProblemPage() {
   const [submitting, setSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const attachmentsRef = useRef<AttachmentPreview[]>([]);
-  attachmentsRef.current = attachments;
+
+  useEffect(() => {
+    attachmentsRef.current = attachments;
+  }, [attachments]);
 
   useEffect(() => {
     fetchCategories();

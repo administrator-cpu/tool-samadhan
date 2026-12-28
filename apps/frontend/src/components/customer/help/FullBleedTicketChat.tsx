@@ -233,8 +233,11 @@ export function FullBleedTicketChat({ ticketId }: { ticketId: string }) {
   const translatingRef = useRef<Set<number>>(new Set());
   const fileInputRef = useRef<HTMLInputElement>(null);
   const selectedFilesRef = useRef<SelectedFilePreview[]>([]);
-  selectedFilesRef.current = selectedFiles;
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    selectedFilesRef.current = selectedFiles;
+  }, [selectedFiles]);
 
   // Revoke any remaining blob preview URLs on unmount
   useEffect(() => {

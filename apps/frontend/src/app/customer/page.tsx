@@ -49,6 +49,7 @@ export default function CustomerHomePage() {
   const [paying, setPaying] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [bannerView, setBannerView] = useState<"branding" | "ads">("branding");
+  const [mountedAt] = useState(() => Date.now());
 
   useEffect(() => {
     if (!BILLING_CONFIG.enabled) return;
@@ -72,7 +73,6 @@ export default function CustomerHomePage() {
       ? snapshot.openIncident
       : null;
 
-  const kycPending = (profile?.kycStatus || "").toLowerCase() === "pending";
   const activeTicket = tickets.find((t) =>
     ["OPEN", "IN_PROGRESS", "ESCALATED", "REOPENED"].includes(t.status)
   );
@@ -85,7 +85,7 @@ export default function CustomerHomePage() {
   const showDevSwitch = process.env.NODE_ENV !== "production" || mode === "demo";
   const activeResellerAd = RESELLER_ADS_CONFIG.enabled
     ? RESELLER_ADS_CONFIG.demoAds.find(
-        (ad) => !ad.expiresAt || new Date(ad.expiresAt).getTime() > Date.now()
+        (ad) => !ad.expiresAt || new Date(ad.expiresAt).getTime() > mountedAt
       ) ?? null
     : null;
   const displayedAd = showDevSwitch
