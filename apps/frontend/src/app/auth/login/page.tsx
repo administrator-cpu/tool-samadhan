@@ -276,7 +276,7 @@ export default function LoginPage() {
           </div>
 
           {/* Segmented Login Mode Toggle (GPU transform-only sliding thumb) */}
-          <div
+          {/* <div
             role="tablist"
             aria-label="Sign in method"
             className="relative mb-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1"
@@ -316,7 +316,7 @@ export default function LoginPage() {
               <Wifi className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
               <span className="truncate">Retail</span>
             </button>
-          </div>
+          </div> */}
 
           {/* Form */}
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
